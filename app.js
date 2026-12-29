@@ -257,7 +257,7 @@
     var solved = exSolved(lid, i);
     var steps = (e.steps || []).map(function (s) { return "<li>" + s + "</li>"; }).join("");
     var docHtml = e.doc ? '<figure class="ex-doc">' +
-      '<img src="' + esc(e.doc) + '.png" alt="' + esc(e.docTitle || "مستند") + '" loading="lazy" data-zoom="' + esc(e.doc) + '.png">' +
+      '<img src="' + esc(e.doc) + '.png?v=2" alt="' + esc(e.docTitle || "مستند") + '" loading="lazy" data-zoom="' + esc(e.doc) + '.png?v=2">' +
       '<figcaption><span class="d-cap">' + esc(e.docTitle || "") + '</span><span class="d-hint">اضغط الصورة للتكبير</span></figcaption></figure>' : "";
     return '<div class="ex-item' + (solved ? " solved" : "") + '" data-ex="' + lid + '#' + i + '">' + docHtml +
       '<div class="ex-q"><span class="n">' + (i + 1) + '.</span><span>' + e.q + '</span>' +
