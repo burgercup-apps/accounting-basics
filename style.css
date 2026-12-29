@@ -649,3 +649,21 @@ table.xls td.active{outline:2px solid #7C3AED;outline-offset:-2px}
 .co-kpis .kpi b{direction:ltr;text-align:right;display:block}
 
 .co-kpis .kpi b{direction:ltr;unicode-bidi:isolate;text-align:right;display:block}
+
+/* دفتر اليومية اليدوي */
+.jform{background:#fff;border:1px solid var(--line-2);border-radius:14px;padding:10px}
+.jrow2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.jrow2.tight{margin-top:6px;align-items:end}
+.jform label,.jrow2 label{display:flex;flex-direction:column;gap:4px;font-size:11.5px;color:var(--ink-2)}
+.jdesc{display:flex;flex-direction:column;gap:4px;font-size:11.5px;color:var(--ink-2);margin-top:8px}
+.jform input,.jrow2 input{font:inherit;font-size:13px;padding:8px;border:1.5px solid var(--line-2);border-radius:10px;background:#fff;width:100%}
+.jlines{display:grid;gap:6px;margin-top:10px}
+.jr{display:grid;grid-template-columns:1fr 62px 62px 26px;gap:4px;align-items:center}
+.jr select{font:inherit;font-size:11.5px;padding:7px 4px;border:1.5px solid var(--line-2);border-radius:10px;background:#fff;width:100%}
+.jr input{font-size:12px;padding:7px 4px;text-align:center;direction:ltr}
+.jr-x{border:0;background:#F3EEFF;color:#7C3AED;border-radius:8px;width:26px;height:30px;font-size:15px}
+.jacts{display:flex;gap:8px;margin-top:10px}
+.jacts .btn{flex:1}
+.lc-fb{font-weight:700}
+.lc-fb.ok{color:#0E9F6E}
+.lc-fb.no{color:#B3261E}

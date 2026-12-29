@@ -721,7 +721,14 @@
         '<li><span>نتيجة الشهر</span><b class="' + (bs.net < 0 ? "neg" : "pos") + '">' + money2(bs.net) + '</b></li>' +
         '<li class="strong"><span>الأصول − (الالتزامات + حقوق الملكية)</span><b>' + money2(bs.diff) + '</b></li>' +
       '</ul><p class="co-note ' + (Math.abs(bs.diff) < 0.01 ? "ok" : "no") + '">' + (Math.abs(bs.diff) < 0.01 ? "الميزانية متوازنة ✓" : "فيه فرق " + money2(bs.diff)) + '</p></section>' +
-      '<section class="co-sec"><h2>قيود يناير ٢٠٢٦ (' + C.refEntries.length + ')</h2>' + entRows + '</section>';
+      '<section class="co-sec"><h2>قيود يناير ٢٠٢٦ (' + C.refEntries.length + ')</h2>' + entRows + '</section>' +
+      '<p style="margin:14px 0 26px"><a class="btn primary" href="#/journal">ابدأ الترحيل اليدوي →</a></p>';
+    window.scrollTo(0, 0);
+  }
+
+  function renderJournal() {
+    main.innerHTML = '<div id="journal-root"></div>';
+    if (window.COMPANY_UI) window.COMPANY_UI.render(document.getElementById("journal-root"));
     window.scrollTo(0, 0);
   }
 
@@ -749,6 +756,7 @@
     else if (parts[0] === "glossary") { renderGlossary(parts[1] ? decodeURIComponent(parts[1]) : ""); setNav("glossary"); }
     else if (parts[0] === "progress") { renderProgress(); setNav("progress"); }
     else if (parts[0] === "company") { renderCompany(); setNav("company"); }
+    else if (parts[0] === "journal") { renderJournal(); setNav("company"); }
     else { renderNotFound(); setNav(""); }
     document.body.classList.remove("route-in");
     void document.body.offsetWidth;
