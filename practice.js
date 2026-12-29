@@ -122,7 +122,6 @@
         ["مبيعات", 300000],
         ["تكلفة المبيعات", 180000],
         ["مصروفات تشغيلية", 90000],
-        ["", null],
         ["إجمالي الربح", null],
         ["صافي الربح", null]
       ],
@@ -305,7 +304,6 @@
     fxAddr.textContent = active;
     var gridEl = el.querySelector(".xls");
     var wrapEl = el.querySelector(".xls-wrap");
-    wrapEl.scrollLeft = wrapEl.scrollWidth;
     var cellEl = function (ref) { return gridEl.querySelector('[data-ref="' + ref + '"]'); };
 
     function paint() {
