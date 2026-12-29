@@ -131,9 +131,20 @@
       });
       var v = C.validateEntry(entry);
       if (!v.ok) { fb.className = "co-note no"; fb.textContent = "✗ " + v.msg; return; }
+      var ref = (C.refEntries || []).filter(function (r) { return entry.doc && r.doc === entry.doc; })[0];
       state.entries.push(entry);
       save(state);
+      window.__lastEntryMsg = ref
+        ? (C.compareEntry(entry, ref).ok ? "ok|✓ القيد متوازن ومطابق للحل المرجعي (" + entry.doc + ")." : "warn|القيد متوازن، بس مش مطابق للحل المرجعي (" + entry.doc + "). راجع الحسابات أو المبالغ.")
+        : "ok|✓ القيد متوازن واتسجل.";
       rerender();
+      var fb2 = root.querySelector("#j-fb");
+      if (fb2 && window.__lastEntryMsg) {
+        var p = window.__lastEntryMsg.split("|");
+        fb2.className = "co-note " + (p[0] === "ok" ? "ok" : "warn");
+        fb2.textContent = p[1];
+        window.__lastEntryMsg = null;
+      }
     });
 
     root.addEventListener("click", function (ev) {

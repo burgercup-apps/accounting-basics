@@ -667,3 +667,5 @@ table.xls td.active{outline:2px solid #7C3AED;outline-offset:-2px}
 .lc-fb{font-weight:700}
 .lc-fb.ok{color:#0E9F6E}
 .lc-fb.no{color:#B3261E}
+
+.co-note.warn{color:#B26A00;font-weight:700}
