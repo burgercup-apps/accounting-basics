@@ -545,3 +545,6 @@ a.lesson-card:hover{border-color:rgba(124,58,237,.45);background:#FBF7FF}
 .prog-more{font-size:11.5px;padding:5px 8px}
 
 .brand-mark svg{display:block}
+/* سطر لكل رقم — يمنع قلب الأرقام على ٣٢٥ */
+.prog-line{display:block;white-space:nowrap}
+.prog-txt .prog-line{font-size:11.5px}

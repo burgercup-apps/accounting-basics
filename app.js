@@ -230,7 +230,7 @@
           ring(t.pct) +
           '<div class="prog-txt">' +
             '<strong>تقدمك</strong>' +
-            '<span>' + t.lessons + ' من ' + t.lessonsTotal + ' حلقة · ' + t.ex + ' من ' + t.exTotal + ' تمرين</span>' +
+            '<span class="prog-line">' + t.lessons + ' من ' + t.lessonsTotal + ' حلقة</span>' + '<span class="prog-line">' + t.ex + ' من ' + t.exTotal + ' تمرين</span>' +
             '<span class="bar"><i style="width:' + t.pct + '%"></i></span>' +
           '</div>' +
           '<a class="prog-more" href="#/progress">التفاصيل</a>' +
@@ -415,7 +415,7 @@
     var t = totals();
     var html = '<div class="hero" style="padding-bottom:0"><p class="kicker">تمارين عملية</p>' +
       '<h1>تمارين وحلول</h1>' +
-      '<p class="lede">اكتب إجابتك وشوف التصحیح فورًا، والحل خطوة بخطوة تحت كل تمرين. محلول: <b>' + t.ex + '</b> من <b>' + t.exTotal + '</b>.</p></div>';
+      '<p class="lede">اكتب إجابتك وشوف التصحيح فورًا، والحل خطوة بخطوة تحت كل تمرين.</p>' + '<p class="lede prog-line">محلول: <b>' + t.ex + '</b> من <b>' + t.exTotal + '</b></p></div>';
 
     SITE.parts.forEach(function (p) {
       var blocks = p.lessons.map(function (l) {
@@ -576,7 +576,7 @@
         '<stop offset="0%" stop-color="#8B5CF6"/><stop offset="100%" stop-color="#E0329E"/></linearGradient></defs></svg>' +
         ring(t.pct, 124, 11) +
         '<div class="prog-txt"><strong>' + t.lessons + ' من ' + t.lessonsTotal + ' حلقة</strong>' +
-          '<span>' + t.ex + ' من ' + t.exTotal + ' تمرين محلول</span>' +
+          '<span class="prog-line">' + t.ex + ' من ' + t.exTotal + ' تمرين محلول</span>' +
           '<span class="bar"><i style="width:' + t.pct + '%"></i></span></div>' +
       '</div>' +
       '<div class="transfer">' +
