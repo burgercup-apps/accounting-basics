@@ -641,3 +641,9 @@ table.xls td.active{outline:2px solid #7C3AED;outline-offset:-2px}
 .ce-date{color:var(--ink-2);font-size:11px;margin-inline-start:auto;direction:ltr}
 .ce-line{display:flex;justify-content:space-between;gap:8px;padding:5px 0 0;color:var(--ink-2)}
 .ce-line .c-num{direction:ltr;font-variant-numeric:tabular-nums}
+
+/* شريط سفلي بخمس تابات */
+.tabbar{gap:2px}
+.tabbar a{padding:6px 4px;font-size:10.5px}
+.tabbar a .ic{font-size:15px}
+.co-kpis .kpi b{direction:ltr;text-align:right;display:block}

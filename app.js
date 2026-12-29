@@ -671,7 +671,7 @@
 
 
   /* ================= ملف الشركة ================= */
-  function money2(n) { return (Number(n) || 0).toLocaleString("en-US", { minimumFractionDigits: 0, maximumFractionDigits: 2 }); }
+  function money2(n) { var v = Number(n) || 0; var s = Math.abs(v).toLocaleString("en-US", { minimumFractionDigits: 0, maximumFractionDigits: 2 }); return (v < 0 ? "-" : "") + s; }
 
   function renderCompany() {
     var C = window.COMPANY;
