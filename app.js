@@ -268,8 +268,8 @@
     var solved = exSolved(lid, i);
     var tried = exTried(lid, i);
     var steps = (e.steps || []).map(function (s) { return "<li>" + s + "</li>"; }).join("");
-    var docHtml = e.doc ? '<figure class="ex-doc">' +
-      '<img src="' + esc(e.doc) + '.png?v=2" alt="' + esc(e.docTitle || "مستند") + '" loading="lazy" data-zoom="' + esc(e.doc) + '.png?v=2">' +
+    var docHtml = e.doc ? '<figure class="ex-doc' + (e.photo ? ' docshot' : '') + '">' +
+      '<img src="' + esc(e.doc) + (e.docExt || '.png') + '?v=3" alt="' + esc(e.docTitle || "مستند") + '" loading="lazy" data-zoom="' + esc(e.doc) + (e.docExt || '.png') + '?v=3">' +
       '<figcaption><span class="d-cap">' + esc(e.docTitle || "") + '</span><span class="d-hint">اضغط الصورة للتكبير</span></figcaption></figure>' : "";
     return '<div class="ex-item' + (solved ? " solved" : "") + '" data-ex="' + lid + '#' + i + '">' + docHtml +
       '<div class="ex-q"><span class="n">' + (i + 1) + '.</span><span>' + e.q + '</span>' +
@@ -325,6 +325,7 @@
           (window.PRACTICE && window.PRACTICE.sheets[l.id] ? '<div id="practice-slot"></div>' : "") +
           (ex.length ? '<h2>تمارين (' + ex.length + ')</h2><p class="muted">اكتب إجابتك واضغط «تحقق» وشوف النتيجة فورًا، أو افتح الحل خطوة بخطوة.</p>' +
             '<div class="ex">' + ex.map(function (e, i) { return exBlock(e, l.id, i); }).join("") + '</div>' : "") +
+          '<div id="iv-slot"></div>' +
           (terms.length ? '<p class="lgloss">مصطلحات الحلقة: ' + terms.map(function (g) {
             return '<a href="#/glossary/' + encodeURIComponent(g.t) + '">' + esc(g.t) + '</a>';
           }).join(' · ') + '</p>' : "") +
@@ -334,6 +335,8 @@
         (prev ? '<p class="muted" style="margin:0 0 24px"><a href="#/lesson/' + prev.id + '">→ الحلقة السابقة: ' + esc(prev.title) + '</a></p>' : "") +
       '</article>';
 
+    var iv = $("#iv-slot");
+    if (iv && window.INTERVIEW) window.INTERVIEW.render(iv, l.id);
     var pslot = $("#practice-slot");
     if (pslot && window.PRACTICE) window.PRACTICE.render(pslot, l.id);
 

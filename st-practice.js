@@ -71,9 +71,15 @@
   }
 
   window.PRACTICE = {
-    sheets: Object.assign({}, origSheets, MY),
+    sheets: Object.assign({}, origSheets, MY, (window.STAGE_TIMER || {})),
     render: function (slot, lid) {
       if (!MY[lid]) {
+        if (window.STAGE_TIMER && window.STAGE_TIMER[lid] && window.TIMER) {
+          slot.innerHTML = '<h2>تمرين بالوقت</h2><p class="muted">شغّل المؤقت، ونفّذ البنود بالترتيب، وسجل وقتك.</p>';
+          var host = document.createElement("div");
+          slot.appendChild(host);
+          return window.TIMER.render(host, lid);
+        }
         if (orig && typeof orig.render === "function") return orig.render(slot, lid);
         return;
       }
