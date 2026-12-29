@@ -595,3 +595,13 @@ table.xls td.active{outline:2px solid #7C3AED;outline-offset:-2px}
 .lterm:active{transform:scale(.97)}
 .lgloss{margin:18px 0 4px;font-size:13.5px;color:var(--ink-2);line-height:2}
 .lgloss a{color:var(--gold-2);font-weight:700;text-decoration:none;border-bottom:1.5px dotted rgba(124,58,237,.45)}
+
+/* صور المستندات في التمارين */
+.ex-doc{margin:0 0 10px}
+.ex-doc img{width:100%;height:auto;display:block;border:1px solid var(--line-2);border-radius:12px;background:#fff;box-shadow:0 6px 18px rgba(91,33,182,.10)}
+.ex-doc figcaption{display:flex;justify-content:space-between;gap:8px;margin-top:6px;font-size:11.5px;color:var(--ink-2)}
+.ex-doc .d-hint{color:#7C3AED;font-weight:700}
+.zoom{position:fixed;inset:0;z-index:99;background:rgba(18,14,26,.95);overflow:auto;padding:8px 8px 40px;-webkit-overflow-scrolling:touch}
+.zoom img{width:190%;max-width:none;display:block;background:#fff;border-radius:8px}
+.zoom-x{position:fixed;top:10px;left:10px;z-index:100;width:40px;height:40px;border-radius:50%;border:0;background:#fff;color:#2A2140;font-size:22px;line-height:1;box-shadow:0 4px 12px rgba(0,0,0,.35)}
+.zoom-hint{position:fixed;bottom:10px;right:0;left:0;text-align:center;color:#fff;font-size:12px;opacity:.85;margin:0}

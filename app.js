@@ -256,7 +256,10 @@
   function exBlock(e, lid, i) {
     var solved = exSolved(lid, i);
     var steps = (e.steps || []).map(function (s) { return "<li>" + s + "</li>"; }).join("");
-    return '<div class="ex-item' + (solved ? " solved" : "") + '" data-ex="' + lid + '#' + i + '">' +
+    var docHtml = e.doc ? '<figure class="ex-doc">' +
+      '<img src="' + esc(e.doc) + '.png" alt="' + esc(e.docTitle || "مستند") + '" loading="lazy" data-zoom="' + esc(e.doc) + '.png">' +
+      '<figcaption><span class="d-cap">' + esc(e.docTitle || "") + '</span><span class="d-hint">اضغط الصورة للتكبير</span></figcaption></figure>' : "";
+    return '<div class="ex-item' + (solved ? " solved" : "") + '" data-ex="' + lid + '#' + i + '">' + docHtml +
       '<div class="ex-q"><span class="n">' + (i + 1) + '.</span><span>' + e.q + '</span>' +
         (solved ? '<span class="ok-badge" title="محلول">✓</span>' : "") + '</div>' +
       '<div class="ex-answer">' +
@@ -667,6 +670,18 @@
     void document.body.offsetWidth;
     document.body.classList.add("route-in");
   }
+
+  /* تكبير صور المستندات */
+  (function () {
+    var z = document.getElementById("zoom");
+    if (!z) return;
+    var zi = z.querySelector("img");
+    document.addEventListener("click", function (ev) {
+      var img = ev.target.closest("[data-zoom]");
+      if (img) { zi.src = img.getAttribute("data-zoom"); z.hidden = false; document.body.style.overflow = "hidden"; return; }
+      if (ev.target === z || ev.target.closest(".zoom-x")) { z.hidden = true; zi.removeAttribute("src"); document.body.style.overflow = ""; }
+    });
+  })();
 
   window.addEventListener("hashchange", route);
   route();
