@@ -298,7 +298,8 @@
         '<p class="lesson-tag">' + esc(part.step) + ' · ' + esc(part.title) + ' · الحلقة ' + l.num + '</p>' +
         '<h1>' + esc(l.title) + '</h1>' +
         '<p class="en">' + esc(l.en) + ' · ' + fmt(l.duration) + '</p>' +
-        '<div class="player"><video id="player" controls playsinline preload="metadata" poster="' + esc(l.poster || "") + '" src="' + esc(l.video) + '"></video></div>' +
+        (l.video ? '<div class="player"><video id="player" controls playsinline preload="metadata" poster="' + esc(l.poster || "") + '" src="' + esc(l.video) + '"></video></div>'
+                 : '<div class="player-soon"><b>الحلقة بالنص والتمارين جاهزة</b><span>الفيديو هيتضاف أول ما يوصل الصوت</span></div>') +
         (terms.length ? '<div class="lterms" aria-label="مصطلحات الحلقة">' + terms.map(chip).join("") + '</div>' : "") +
         '<div class="lesson-actions">' +
           '<button class="btn-done' + (done ? " is-done" : "") + '" id="btn-done" type="button">' +
