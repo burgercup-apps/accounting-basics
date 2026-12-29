@@ -168,7 +168,7 @@
     var c = 2 * Math.PI * r;
     var off = c * (1 - Math.max(0, Math.min(100, pct)) / 100);
     return '<svg class="ring ' + (cls || "") + '" width="' + size + '" height="' + size + '" viewBox="0 0 ' + size + ' ' + size + '" aria-hidden="true">' +
-      '<circle cx="' + size / 2 + '" cy="' + size / 2 + '" r="' + r + '" fill="none" stroke="rgba(255,255,255,.10)" stroke-width="' + stroke + '"/>' +
+      '<circle cx="' + size / 2 + '" cy="' + size / 2 + '" r="' + r + '" fill="none" stroke="rgba(124,58,237,.14)" stroke-width="' + stroke + '"/>' +
       '<circle cx="' + size / 2 + '" cy="' + size / 2 + '" r="' + r + '" fill="none" stroke="url(#gold)" stroke-width="' + stroke + '" stroke-linecap="round" ' +
       'stroke-dasharray="' + c.toFixed(1) + '" stroke-dashoffset="' + off.toFixed(1) + '" transform="rotate(-90 ' + size / 2 + ' ' + size / 2 + ')"/>' +
       '<text x="50%" y="50%" text-anchor="middle" dy=".36em" class="ring-t">' + pct + '%</text></svg>';
@@ -222,11 +222,11 @@
     main.innerHTML =
       '<section class="hero">' +
         '<p class="kicker">مسار كامل · عربي · مجاني</p>' +
-        '<h1>' + esc(SITE.title) + ' · <span>' + esc(SITE.tagline) + '</span></h1>' +
+        '<h1>' + esc(SITE.title) + ' <span>' + esc(SITE.tagline) + '</span></h1>' +
         '<p class="lede">' + esc(SITE.intro) + '</p>' +
         '<div class="prog-card">' +
           '<svg width="0" height="0" aria-hidden="true"><defs><linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">' +
-          '<stop offset="0%" stop-color="#f0d79a"/><stop offset="100%" stop-color="#d4a94a"/></linearGradient></defs></svg>' +
+          '<stop offset="0%" stop-color="#8B5CF6"/><stop offset="100%" stop-color="#E0329E"/></linearGradient></defs></svg>' +
           ring(t.pct) +
           '<div class="prog-txt">' +
             '<strong>تقدمك</strong>' +
@@ -573,7 +573,7 @@
         '<p class="lede">محفوظ في المتصفح ده، وبيفضل موجود بعد ما تقفل وتفتح.</p></div>' +
       '<div class="prog-card big">' +
         '<svg width="0" height="0" aria-hidden="true"><defs><linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">' +
-        '<stop offset="0%" stop-color="#f0d79a"/><stop offset="100%" stop-color="#d4a94a"/></linearGradient></defs></svg>' +
+        '<stop offset="0%" stop-color="#8B5CF6"/><stop offset="100%" stop-color="#E0329E"/></linearGradient></defs></svg>' +
         ring(t.pct, 124, 11) +
         '<div class="prog-txt"><strong>' + t.lessons + ' من ' + t.lessonsTotal + ' حلقة</strong>' +
           '<span>' + t.ex + ' من ' + t.exTotal + ' تمرين محلول</span>' +
