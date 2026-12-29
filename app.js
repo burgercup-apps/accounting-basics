@@ -177,7 +177,7 @@
   function lessonCard(l) {
     if (l.planned) {
       return '<li><div class="lesson-card planned">' +
-        '<span class="num" aria-hidden="true">•</span>' +
+        '<span class="num" aria-hidden="true">' + (l.num || '•') + '</span>' +
         '<span class="info"><span class="l-title">' + esc(l.title) + '</span>' +
         '<span class="l-sub">' + esc(l.desc || "") + '</span></span>' +
         '<span class="state">خطة درس</span></div></li>';
