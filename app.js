@@ -669,6 +669,62 @@
     window.scrollTo(0, 0);
   }
 
+
+  /* ================= ملف الشركة ================= */
+  function money2(n) { return (Number(n) || 0).toLocaleString("en-US", { minimumFractionDigits: 0, maximumFractionDigits: 2 }); }
+
+  function renderCompany() {
+    var C = window.COMPANY;
+    if (!C) { main.innerHTML = '<div class="hero"><h1>ملف الشركة لسه بيتحمّل</h1></div>'; return; }
+    var tb = C.trialBalance(C.refEntries);
+    var is = C.incomeStatement(C.refEntries);
+    var bs = C.balanceSheet(C.refEntries);
+
+    var tbRows = tb.rows.map(function (r) {
+      return '<tr><td class="c-code">' + r.code + '</td><td>' + esc(r.name) + '</td><td class="c-num">' + (r.debit ? money2(r.debit) : "—") + '</td><td class="c-num">' + (r.credit ? money2(r.credit) : "—") + '</td></tr>';
+    }).join("");
+
+    var entRows = C.refEntries.map(function (e) {
+      var lines = e.lines.map(function (l) {
+        var acc = C.accounts[l[0]];
+        return '<div class="ce-line"><span>' + esc(acc ? acc.name : l[0]) + '</span><span class="c-num">' + (l[1] ? money2(l[1]) + " مدين" : money2(l[2]) + " دائن") + '</span></div>';
+      }).join("");
+      return '<details class="ce"><summary><b>' + esc(e.id) + '</b> · ' + esc(e.desc) + '<span class="ce-date">' + e.date + '</span></summary>' + lines + '</details>';
+    }).join("");
+
+    main.innerHTML =
+      '<div class="hero" style="padding-bottom:6px"><p class="kicker">ملف الشركة</p><h1>' + esc(C.data.name) + '</h1>' +
+        '<p class="lede">' + esc(C.data.activity) + ' · ' + esc(C.data.address) + '<br>س.ت ' + esc(C.data.cr) + ' · تسجيل ضريبي ' + esc(C.data.taxId) + ' · ض.ق.م ' + C.data.vat + '٪ · فترة ' + esc(C.data.period) + '</p></div>' +
+      '<div class="co-kpis">' +
+        '<div class="kpi"><span>إجمالي الأصول</span><b>' + money2(bs.assets) + '</b></div>' +
+        '<div class="kpi"><span>الالتزامات</span><b>' + money2(bs.liabilities) + '</b></div>' +
+        '<div class="kpi"><span>حقوق الملكية</span><b>' + money2(bs.equity) + '</b></div>' +
+        '<div class="kpi"><span>صافي الشهر</span><b class="' + (bs.net < 0 ? "neg" : "pos") + '">' + money2(bs.net) + '</b></div>' +
+      '</div>' +
+      '<section class="co-sec"><h2>ميزان المراجعة</h2>' +
+        '<table class="co-table"><thead><tr><th>الكود</th><th>الحساب</th><th>مدين</th><th>دائن</th></tr></thead><tbody>' + tbRows + '</tbody>' +
+        '<tfoot><tr><td></td><td>الإجمالي</td><td class="c-num">' + money2(tb.totalDebit) + '</td><td class="c-num">' + money2(tb.totalCredit) + '</td></tr></tfoot></table>' +
+        '<p class="co-note ' + (tb.balanced ? "ok" : "no") + '">' + (tb.balanced ? "الميزان متوازن ✓" : "الميزان فيه فرق " + money2(tb.diff)) + '</p></section>' +
+      '<section class="co-sec"><h2>قائمة الدخل</h2><ul class="co-list">' +
+        '<li><span>المبيعات</span><b>' + money2(is.sales) + '</b></li>' +
+        '<li><span>مردودات المبيعات</span><b>-' + money2(is.salesReturns) + '</b></li>' +
+        '<li class="strong"><span>صافي المبيعات</span><b>' + money2(is.netSales) + '</b></li>' +
+        '<li><span>تكلفة البضاعة المباعة</span><b>-' + money2(is.cogs) + '</b></li>' +
+        '<li class="strong"><span>إجمالي الربح</span><b>' + money2(is.gross) + '</b></li>' +
+        '<li><span>مصروفات تشغيلية</span><b>-' + money2(is.opex) + '</b></li>' +
+        '<li class="strong"><span>صافي الربح / (الخسارة)</span><b class="' + (is.net < 0 ? "neg" : "pos") + '">' + money2(is.net) + '</b></li>' +
+      '</ul></section>' +
+      '<section class="co-sec"><h2>المركز المالي</h2><ul class="co-list">' +
+        '<li><span>إجمالي الأصول</span><b>' + money2(bs.assets) + '</b></li>' +
+        '<li><span>إجمالي الالتزامات</span><b>' + money2(bs.liabilities) + '</b></li>' +
+        '<li><span>حقوق الملكية قبل نتيجة الشهر</span><b>' + money2(bs.capitalEquity) + '</b></li>' +
+        '<li><span>نتيجة الشهر</span><b class="' + (bs.net < 0 ? "neg" : "pos") + '">' + money2(bs.net) + '</b></li>' +
+        '<li class="strong"><span>الأصول − (الالتزامات + حقوق الملكية)</span><b>' + money2(bs.diff) + '</b></li>' +
+      '</ul><p class="co-note ' + (Math.abs(bs.diff) < 0.01 ? "ok" : "no") + '">' + (Math.abs(bs.diff) < 0.01 ? "الميزانية متوازنة ✓" : "فيه فرق " + money2(bs.diff)) + '</p></section>' +
+      '<section class="co-sec"><h2>قيود يناير ٢٠٢٦ (' + C.refEntries.length + ')</h2>' + entRows + '</section>';
+    window.scrollTo(0, 0);
+  }
+
   function renderNotFound() {
     main.innerHTML = '<div class="hero"><h1>الصفحة مش موجودة</h1><p class="lede">الرابط غلط أو الدرس اتشال.</p>' +
       '<p><a class="continue" style="display:inline-flex" href="#/"><span class="txt"><strong>رجوع للمسار</strong></span></a></p></div>';
@@ -692,6 +748,7 @@
     else if (parts[0] === "exercises") { renderExercises(); setNav("exercises"); }
     else if (parts[0] === "glossary") { renderGlossary(parts[1] ? decodeURIComponent(parts[1]) : ""); setNav("glossary"); }
     else if (parts[0] === "progress") { renderProgress(); setNav("progress"); }
+    else if (parts[0] === "company") { renderCompany(); setNav("company"); }
     else { renderNotFound(); setNav(""); }
     document.body.classList.remove("route-in");
     void document.body.offsetWidth;
