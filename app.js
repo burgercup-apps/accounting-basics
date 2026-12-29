@@ -132,6 +132,17 @@
     return out;
   }
 
+  function exTried(lid, i) {
+    var r = state.ex[lid + "#" + i];
+    return !!(r && (r.tried || r.solved));
+  }
+
+  function markTried(lid, i) {
+    var k = lid + "#" + i;
+    state.ex[k] = state.ex[k] || { solved: false, self: false, at: Date.now() };
+    if (!state.ex[k].tried) { state.ex[k].tried = true; save(); }
+  }
+
   function checkAnswer(e, input) {
     var v = norm(input);
     if (!v) return false;
@@ -255,6 +266,7 @@
   /* ================= الدرس ================= */
   function exBlock(e, lid, i) {
     var solved = exSolved(lid, i);
+    var tried = exTried(lid, i);
     var steps = (e.steps || []).map(function (s) { return "<li>" + s + "</li>"; }).join("");
     var docHtml = e.doc ? '<figure class="ex-doc">' +
       '<img src="' + esc(e.doc) + '.png?v=2" alt="' + esc(e.docTitle || "مستند") + '" loading="lazy" data-zoom="' + esc(e.doc) + '.png?v=2">' +
@@ -268,7 +280,8 @@
       '</div>' +
       '<p class="ex-fb" role="status" aria-live="polite"></p>' +
       '<div class="ex-actions">' +
-        '<button class="ex-toggle" type="button" aria-expanded="false">شوف الحل<span aria-hidden="true">＋</span></button>' +
+        '<button class="ex-toggle' + (tried || solved ? "" : " locked") + '" type="button" aria-expanded="false"' + (tried || solved ? "" : " disabled") + '>' +
+          (tried || solved ? "شوف الحل" : "حاول الأول") + '<span aria-hidden="true">＋</span></button>' +
         '<button class="ex-self" type="button">حسبتها صح ✓</button>' +
       '</div>' +
       '<div class="ex-sol"><ol>' + steps + '</ol>' +
@@ -383,9 +396,18 @@
         pill.textContent = exSolvedIn(lid) + " من " + list.length + " تمرين محلول";
       }
 
+      function unlock() {
+        if (!toggle) return;
+        toggle.classList.remove("locked");
+        toggle.disabled = false;
+        toggle.innerHTML = "شوف الحل" + '<span aria-hidden="true">＋</span>';
+      }
+
       function runCheck() {
         var val = input ? input.value : "";
         if (!norm(val)) { fb.className = "ex-fb warn"; fb.textContent = "اكتب إجابتك الأول، وبعدين اضغط تحقق."; return; }
+        markTried(lid, idx);
+        unlock();
         if (checkAnswer(e, val)) {
           fb.className = "ex-fb ok";
           fb.textContent = "صح ✓ إجابتك مطابقة.";
@@ -417,6 +439,7 @@
       }
       if (toggle) {
         toggle.addEventListener("click", function () {
+          if (toggle.disabled) return;
           var open = sol.classList.toggle("open");
           toggle.setAttribute("aria-expanded", open ? "true" : "false");
           toggle.firstChild.textContent = open ? "اقفل الحل" : "شوف الحل";

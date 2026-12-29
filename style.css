@@ -609,3 +609,6 @@ table.xls td.active{outline:2px solid #7C3AED;outline-offset:-2px}
 .player-soon{display:flex;flex-direction:column;gap:4px;padding:18px 16px;border-radius:16px;background:#F7F2FF;border:1.5px dashed rgba(124,58,237,.45);color:#3B0E8C}
 .player-soon b{font-size:14px}
 .player-soon span{font-size:12px;color:var(--ink-2)}
+
+.ex-toggle.locked{opacity:.55;cursor:not-allowed}
+.ex-toggle[disabled]{opacity:.55}
