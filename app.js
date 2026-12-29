@@ -282,7 +282,7 @@
     var next = idx > -1 && idx < avail.length - 1 ? avail[idx + 1] : null;
 
     var ex = EX[l.id] || [];
-    var terms = GL.filter(function (g) { return g.ref === l.id; });
+    var terms = GL.filter(function (g) { return g.ref === l.id || (g.also && g.also.split(',').indexOf(l.id) !== -1); });
     function chip(g) {
       return '<a class="lterm" href="#/glossary/' + encodeURIComponent(g.t) + '"><b>' + esc(g.t) + '</b><span>' + esc(g.ar) + '</span></a>';
     }
@@ -530,8 +530,12 @@
         return (g.t + " " + g.ar + " " + g.ex).toLowerCase().indexOf(q) !== -1;
       });
       $("#gl-list").innerHTML = out.map(function (g) {
-        var lesson = lessonById[g.ref];
-        var ref = lesson ? (lesson.planned ? esc(lesson.title) + ' · خطة درس' : '<a href="#/lesson/' + lesson.id + '">' + esc(lesson.title) + '</a>') : "";
+        var refs = [g.ref].concat((g.also || "").split(',')).filter(function (x) { return x; });
+        var ref = refs.map(function (id) {
+          var lesson = lessonById[id];
+          if (!lesson) return "";
+          return lesson.planned ? esc(lesson.title) + ' · خطة درس' : '<a href="#/lesson/' + lesson.id + '">' + esc(lesson.title) + '</a>';
+        }).filter(function (x) { return x; }).join(' · ');
         return '<div class="gl"><div class="term"><b>' + esc(g.t) + '</b><span>' + esc(g.ar) + '</span></div>' +
           '<div class="mean">' + esc(g.ex) + '</div>' + (ref ? '<span class="src">' + ref + '</span>' : "") + '</div>';
       }).join("") || '<p class="empty">مفيش مصطلح مطابق. جرّب كلمة تانية.</p>';
