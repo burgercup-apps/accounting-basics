@@ -300,6 +300,7 @@
         '<div class="lesson-body">' +
           '<h2>ملخص الحلقة</h2><p>' + esc(l.summary) + '</p>' +
           '<h2>أهم النقاط</h2><ul class="points">' + l.points.map(function (p) { return "<li>" + esc(p) + "</li>"; }).join("") + '</ul>' +
+          (window.PRACTICE && window.PRACTICE.sheets[l.id] ? '<div id="practice-slot"></div>' : "") +
           (ex.length ? '<h2>تمارين (' + ex.length + ')</h2><p class="muted">اكتب إجابتك واضغط «تحقق» وشوف النتيجة فورًا، أو افتح الحل خطوة بخطوة.</p>' +
             '<div class="ex">' + ex.map(function (e, i) { return exBlock(e, l.id, i); }).join("") + '</div>' : "") +
         '</div>' +
@@ -307,6 +308,9 @@
               : '<p class="muted" style="margin:6px 0 24px">دي آخر حلقة متاحة دلوقتي.</p>') +
         (prev ? '<p class="muted" style="margin:0 0 24px"><a href="#/lesson/' + prev.id + '">→ الحلقة السابقة: ' + esc(prev.title) + '</a></p>' : "") +
       '</article>';
+
+    var pslot = $("#practice-slot");
+    if (pslot && window.PRACTICE) window.PRACTICE.render(pslot, l.id);
 
     var v = $("#player");
     if (v) {
