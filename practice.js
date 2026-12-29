@@ -184,7 +184,7 @@
         '<div class="pr-head"><span class="pr-tag">تدريب عملي</span><h2>' + sh.title + "</h2></div>" +
         "<p class=\"pr-intro\">" + sh.intro + "</p>" +
         '<div class="fxbar"><span class="fx">fx</span><span class="fx-addr" id="fxAddr">D13</span>' +
-          '<input class="fx-in" id="fxIn" placeholder="اكتب المعادلة هنا… مثال: =SUM(D2:D11)" autocomplete="off" spellcheck="false" dir="ltr"></div>' +
+          '<input class="fx-in" id="fxIn" placeholder="اكتب المعادلة…" autocomplete="off" spellcheck="false" dir="ltr"></div>' +
         grid +
         '<div class="pr-tasks">' + sh.tasks.map(function (t, i) {
           return '<div class="pr-task" data-i="' + i + '">' +
@@ -200,6 +200,8 @@
     var active = sh.tasks[0].cell;
     fxAddr.textContent = active;
     var gridEl = el.querySelector(".xls");
+    var wrapEl = el.querySelector(".xls-wrap");
+    wrapEl.scrollLeft = wrapEl.scrollWidth;
     var cellEl = function (ref) { return gridEl.querySelector('[data-ref="' + ref + '"]'); };
 
     function paint() {
