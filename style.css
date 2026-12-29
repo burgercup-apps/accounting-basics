@@ -165,6 +165,7 @@ a.lesson-card:hover{border-color:var(--line);transform:translateY(-1px)}
   .brand-text strong{font-size:12.5px;letter-spacing:0}
   .brand-text small{font-size:10px}
   .site-nav a{padding:5px 7px;font-size:12px}
+  .site-nav a[data-nav="home"]{display:none}
   h1{font-size:23px}
   .lesson-card{padding:11px}
   .lesson-card .dur{display:none}
