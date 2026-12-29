@@ -219,7 +219,7 @@ window.SITE = {
       desc: "من الشيت اليدوي لميزان مراجعة آلي وقوائم مالية بتتحدث لوحدها · كله بمعادلات.",
       lessons: [
         {
-          id: "x1", num: 19, title: "أساسيات إكسل للمحاسب", en: "Excel Basics: SUM, SUMIF, VLOOKUP",
+          id: "x1", num: 17, title: "أساسيات إكسل للمحاسب", en: "Excel Basics: SUM, SUMIF, VLOOKUP",
           duration: 96, video: "ep19.mp4", poster: "poster19.jpg",
           summary: "تلات دوال بتغطي أغلب شغل المحاسب على إكسل: SUM بتجمع العمود، SUMIF بتجمع بشرط زي الفئة أو الفرع، وVLOOKUP بتجيب سعر أو قيمة من جدول تاني بالكود.",
           points: [
@@ -232,7 +232,7 @@ window.SITE = {
           ]
         },
         {
-          id: "x2", num: 17, title: "ميزان مراجعة آلي على إكسل", en: "Automated Trial Balance",
+          id: "x2", num: 18, title: "ميزان مراجعة آلي على إكسل", en: "Automated Trial Balance",
           duration: 100, video: "ep17.mp4", poster: "poster17.jpg",
           summary: "ميزان المراجعة على إكسل بيتحقق من نفسه: عمودين للمدين والدائن، معادلة SUM للإجماليات، خلية فرق، وتنسيق شرطي بيوضح الفرق من أول نظرة.",
           points: [
@@ -245,7 +245,7 @@ window.SITE = {
           ]
         },
         {
-          id: "x3", num: 18, title: "قوائم مالية بمعادلات", en: "Financial Statements with Formulas",
+          id: "x3", num: 19, title: "قوائم مالية بمعادلات", en: "Financial Statements with Formulas",
           duration: 82, video: "ep18.mp4", poster: "poster18.jpg",
           summary: "قائمة الدخل والميزانية بيتعملوا مرة واحدة بمعادلات مربوطة بميزان المراجعة، فأي رقم يتغير بينعكس على القوائم كلها، وخلية تحقق بتأكد إن الميزانية متوازنة.",
           points: [
