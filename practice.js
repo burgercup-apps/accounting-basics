@@ -28,7 +28,7 @@
           hint: "=SUM(D2:D11)",
           expect: 9800,
           check: function (f) {
-            if (!/^=sum\(/i.test(f)) return "البداية لازم تكون دالة جمع: =SUM(";
+            if (!/^=sum\(/i.test(f)) return "المطلوب هنا دالة جمع =SUM( — بتجمع عمود المبلغ.";
             var m = f.match(/sum\(\s*([a-d]\d+)\s*:\s*([a-d]\d+)\s*\)/i);
             if (!m) return "اكتب المدى جوه القوسين بالشكل D2:D11 (خلية بداية : خلية نهاية).";
             if (m[1].toUpperCase() !== "D2" || m[2].toUpperCase() !== "D11")
@@ -43,7 +43,7 @@
           hint: '=SUMIF(B2:B11,"إيجار",D2:D11)',
           expect: 3300,
           check: function (f) {
-            if (!/^=sumif\(/i.test(f)) return "المطلوب دالة شرطية: =SUMIF(";
+            if (!/^=sumif\(/i.test(f)) return "المطلوب هنا دالة شرطية =SUMIF( — بتجمع بشرط.";
             var m = f.match(/sumif\(\s*([a-d]\d+)\s*:\s*([a-d]\d+)\s*,\s*["“]?([^"”,]+)["”]?\s*,\s*([a-d]\d+)\s*:\s*([a-d]\d+)\s*\)/i);
             if (!m) return 'الصيغة: =SUMIF(مدى الشرط, "إيجار", مدى المبالغ).';
             if (m[1].toUpperCase() !== "B2" || m[2].toUpperCase() !== "B11")
@@ -164,7 +164,12 @@
     var grid = '<div class="xls-wrap"><table class="xls"><thead><tr><th class="xls-corner"></th>';
     sh.cols.forEach(function (c) { grid += '<th class="xls-col">' + c + "</th>"; });
     grid += "</tr></thead><tbody>";
-    for (var r = 1; r <= sh.rows.length + 3; r++) {
+    var maxRow = sh.rows.length + 3;
+    sh.tasks.forEach(function (t) {
+      var n = parseInt(String(t.cell).replace(/\D/g, ""), 10);
+      if (n > maxRow) maxRow = n;
+    });
+    for (var r = 1; r <= maxRow; r++) {
       grid += '<tr><th class="xls-row">' + r + "</th>";
       for (var c = 0; c < sh.cols.length; c++) {
         var ref = sh.cols[c] + r;
