@@ -144,7 +144,7 @@
         '<p class="lesson-tag">' + esc(part.step) + ' · ' + esc(part.title) + ' · الحلقة ' + l.num + '</p>' +
         '<h1>' + esc(l.title) + '</h1>' +
         '<p class="en">' + esc(l.en) + ' · ' + fmt(l.duration) + '</p>' +
-        '<div class="player"><video id="player" controls playsinline preload="metadata" src="' + esc(l.video) + '"></video></div>' +
+        '<div class="player"><video id="player" controls playsinline preload="metadata" poster="' + esc(l.poster || "") + '" src="' + esc(l.video) + '"></video></div>' +
         '<div class="lesson-body">' +
           '<h2>ملخص الحلقة</h2><p>' + esc(l.summary) + '</p>' +
           '<h2>أهم النقاط</h2><ul class="points">' + l.points.map(function (p) { return "<li>" + esc(p) + "</li>"; }).join("") + '</ul>' +
