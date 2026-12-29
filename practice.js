@@ -153,6 +153,153 @@
           ok: "تمام — صافي الربح 30,000."
         }
       ]
+    },
+    x4: {
+      title: "تدريب عملي · تحليل بالفروع",
+      intro: "نفس اللي PivotTable بيعمله، بس بالمعادلات: إجمالي كل عمود، والربح، ونسبة المصروفات من المبيعات.",
+      cols: ["A", "B", "C"],
+      head: ["الفرع", "المبيعات", "المصروفات"],
+      rows: [
+        ["القاهرة", 120000, 70000],
+        ["الجيزة", 80000, 55000],
+        ["الإسكندرية", 60000, 40000]
+      ],
+      tasks: [
+        {
+          cell: "B5",
+          ask: "في B5 اجمع مبيعات الفروع التلاتة من B2 لـ B4.",
+          hint: "=SUM(B2:B4)",
+          expect: 260000,
+          check: function (f) {
+            if (!/^=sum\(/i.test(f)) return "المطلوب دالة جمع =SUM( على عمود المبيعات.";
+            var m = f.match(/sum\(\s*([a-d]\d+)\s*:\s*([a-d]\d+)\s*\)/i);
+            if (!m) return "اكتب المدى بالشكل B2:B4.";
+            if (m[1].toUpperCase() !== "B2" || m[2].toUpperCase() !== "B4") return "المدى غلط: عايز مبيعات كل الفروع من B2 لـ B4.";
+            return "";
+          },
+          ok: "صح — إجمالي المبيعات 260,000."
+        },
+        {
+          cell: "C5",
+          ask: "وفي C5 اجمع المصروفات من C2 لـ C4.",
+          hint: "=SUM(C2:C4)",
+          expect: 165000,
+          check: function (f) {
+            if (!/^=sum\(/i.test(f)) return "المطلوب دالة جمع =SUM( على عمود المصروفات.";
+            var m = f.match(/sum\(\s*([a-d]\d+)\s*:\s*([a-d]\d+)\s*\)/i);
+            if (!m) return "اكتب المدى بالشكل C2:C4.";
+            if (m[1].toUpperCase() !== "C2" || m[2].toUpperCase() !== "C4") return "المدى غلط: عايز مصروفات الفروع من C2 لـ C4.";
+            return "";
+          },
+          ok: "صح — إجمالي المصروفات 165,000."
+        },
+        {
+          cell: "B6",
+          ask: "في B6 احسب الربح: إجمالي المبيعات ناقص إجمالي المصروفات (بمرجع الخليتين).",
+          hint: "=B5-C5",
+          expect: 95000,
+          check: function (f) {
+            var m = String(f).replace(/\s+/g, "").match(/^=([a-d]\d+)-([a-d]\d+)$/i);
+            if (!m) return "المطلوب طرح خليتين بالشكل =B5-C5.";
+            if (m[1].toUpperCase() !== "B5" || m[2].toUpperCase() !== "C5") return "استخدم B5 و C5 (الإجماليين).";
+            return "";
+          },
+          ok: "تمام — الربح 95,000."
+        }
+      ]
+    },
+    x5: {
+      title: "تدريب عملي · موديل What-if",
+      intro: "سعر وتكلفة وكمية، والربح بيتحسب لوحده. غيّر أي رقم في الشيت وشوف أثره على الربح وعلى الكمية اللي توصلك لهدفك.",
+      cols: ["A", "B"],
+      head: ["البند", "القيمة"],
+      rows: [
+        ["سعر البيع", 100],
+        ["التكلفة المتغيرة", 60],
+        ["الكمية", 500],
+        ["الربح", null],
+        ["هامش الوحدة", null],
+        ["الكمية المطلوبة لربح 25,000", null]
+      ],
+      tasks: [
+        {
+          cell: "B5",
+          ask: "في B5 احسب الربح: (سعر البيع ناقص التكلفة) × الكمية — بمراجع الخلايا.",
+          hint: "=(B2-B3)*B4",
+          expect: 20000,
+          check: function (f) {
+            var n = String(f).replace(/\s+/g, "").replace(/^=/, "").toUpperCase();
+            if (!/^\(B2-B3\)\*B4$/.test(n)) return "الصيغة المطلوبة: =(B2-B3)*B4 — الهامش في قوسين مضروب في الكمية.";
+            return "";
+          },
+          ok: "صح — الربح 20,000 في الشهر."
+        },
+        {
+          cell: "B6",
+          ask: "وفي B6 احسب هامش الوحدة: سعر البيع ناقص التكلفة المتغيرة.",
+          hint: "=B2-B3",
+          expect: 40,
+          check: function (f) {
+            var n = String(f).replace(/\s+/g, "").toUpperCase();
+            if (n !== "=B2-B3") return "المطلوب =B2-B3 (فرق الخليتين).";
+            return "";
+          },
+          ok: "صح — هامش الوحدة 40 جنيه."
+        },
+        {
+          cell: "B7",
+          ask: "في B7 اعمل عكس الحساب: الربح المستهدف 25,000 ÷ هامش الوحدة = الكمية المطلوبة.",
+          hint: "=25000/B6",
+          expect: 625,
+          check: function (f) {
+            var n = String(f).replace(/\s+/g, "").toUpperCase();
+            if (n !== "=25000/B6") return "المطلوب =25000/B6 — الهدف مقسوم على هامش الوحدة.";
+            return "";
+          },
+          ok: "تمام — 625 وحدة. ده اللي Goal Seek بيعمله."
+        }
+      ]
+    },
+    x6: {
+      title: "تدريب عملي · لوحة المؤشرات",
+      intro: "ست أرقام بس في شاشة واحدة. الربح ونسبة المصروفات بيتحسبوا من الأرقام اللي فوق، فأي قيد جديد بيتحرك فيهم.",
+      cols: ["A", "B"],
+      head: ["المؤشر", "القيمة"],
+      rows: [
+        ["المبيعات", 250000],
+        ["المصروفات", 155000],
+        ["المخزون", 120000],
+        ["مستحق على العملاء", 45000],
+        ["الكاش", 60000],
+        ["الربح", null],
+        ["نسبة المصروفات %", null]
+      ],
+      tasks: [
+        {
+          cell: "B7",
+          ask: "في B7 احسب الربح: المبيعات ناقص المصروفات (بمرجع الخليتين).",
+          hint: "=B2-B3",
+          expect: 95000,
+          check: function (f) {
+            var n = String(f).replace(/\s+/g, "").toUpperCase();
+            if (n !== "=B2-B3") return "المطلوب =B2-B3 (مبيعات ناقص مصروفات).";
+            return "";
+          },
+          ok: "صح — الربح 95,000."
+        },
+        {
+          cell: "B8",
+          ask: "وفي B8 احسب نسبة المصروفات من المبيعات بالنسبة المئوية: (المصروفات ÷ المبيعات) × 100.",
+          hint: "=B3/B2*100",
+          expect: 62,
+          check: function (f) {
+            var n = String(f).replace(/\s+/g, "").toUpperCase();
+            if (n !== "=B3/B2*100") return "المطلوب =B3/B2*100 — قسمة ثم ضرب في 100 عشان تطلع نسبة.";
+            return "";
+          },
+          ok: "تمام — 62%. لو النسبة دي بتزيد شهر بعد شهر، المشكلة في التكلفة."
+        }
+      ]
     }
   };
 
@@ -190,7 +337,8 @@
   function evaluate(sh, formula, extra) {
     var f = String(formula).replace(/^=/, "").trim();
     if (!f) return { err: "فاضية" };
-    var scope = extra || {};
+    var ctx = extra || {};
+    var depth = ctx.depth || 0;
     var norm = f.replace(/[٠-٩]/g, function (d) { return String("٠١٢٣٤٥٦٧٨٩".indexOf(d)); });
 
     // الدوال المدعومة
@@ -234,10 +382,16 @@
     if (/[A-Z]{2,}/i.test(norm.replace(/E[+-]?\d/g, ""))) return { err: "الدالة مش معروفة" };
 
     norm = norm.replace(/([A-D]\d+)/gi, function (ref) {
+      if (ctx.cells && depth < 8) {
+        var key = String(ref).toUpperCase();
+        var typed = ctx.cells[key];
+        if (typed) {
+          var sub = evaluate(sh, typed, { cells: ctx.cells, depth: depth + 1 });
+          return sub.err ? "0" : String(sub.value);
+        }
+      }
       var v = cellValue(sh, ref);
-      if (typeof v === "number") return String(v);
-      if (v == null) return "0";
-      return "0";
+      return typeof v === "number" ? String(v) : "0";
     });
 
     if (!/^[\d+\-*/(). ]+$/.test(norm)) return { err: "الصيغة مش مفهومة" };
@@ -309,7 +463,7 @@
     function paint() {
       Object.keys(cells).forEach(function (ref) {
         var cell = cellEl(ref); if (!cell) return;
-        var res = evaluate(sh, cells[ref]);
+        var res = evaluate(sh, cells[ref], { cells: cells });
         cell.textContent = res.err ? "#خطأ" : money(res.value);
         cell.classList.toggle("has-f", true);
       });
@@ -341,7 +495,7 @@
       var ti = sh.tasks.findIndex(function (t) { return t.cell === active; });
       if (!f) { cells[active] = ""; paint(); return; }
       cells[active] = f;
-      var res = evaluate(sh, f);
+      var res = evaluate(sh, f, { cells: cells });
       paint();
       if (ti < 0) return;                    // خلية حرة: تتحسب وخلاص
       var fb = el.querySelector('[data-fb="' + ti + '"]');
