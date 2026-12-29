@@ -282,6 +282,10 @@
     var next = idx > -1 && idx < avail.length - 1 ? avail[idx + 1] : null;
 
     var ex = EX[l.id] || [];
+    var terms = GL.filter(function (g) { return g.ref === l.id; });
+    function chip(g) {
+      return '<a class="lterm" href="#/glossary/' + encodeURIComponent(g.t) + '"><b>' + esc(g.t) + '</b><span>' + esc(g.ar) + '</span></a>';
+    }
     var done = lessonDone(l.id);
     var exDone = exSolvedIn(l.id);
 
@@ -292,6 +296,7 @@
         '<h1>' + esc(l.title) + '</h1>' +
         '<p class="en">' + esc(l.en) + ' · ' + fmt(l.duration) + '</p>' +
         '<div class="player"><video id="player" controls playsinline preload="metadata" poster="' + esc(l.poster || "") + '" src="' + esc(l.video) + '"></video></div>' +
+        (terms.length ? '<div class="lterms" aria-label="مصطلحات الحلقة">' + terms.map(chip).join("") + '</div>' : "") +
         '<div class="lesson-actions">' +
           '<button class="btn-done' + (done ? " is-done" : "") + '" id="btn-done" type="button">' +
             (done ? "✓ الحلقة دي مكتملة" : "علّم الحلقة كـ مكتملة") + '</button>' +
@@ -303,6 +308,9 @@
           (window.PRACTICE && window.PRACTICE.sheets[l.id] ? '<div id="practice-slot"></div>' : "") +
           (ex.length ? '<h2>تمارين (' + ex.length + ')</h2><p class="muted">اكتب إجابتك واضغط «تحقق» وشوف النتيجة فورًا، أو افتح الحل خطوة بخطوة.</p>' +
             '<div class="ex">' + ex.map(function (e, i) { return exBlock(e, l.id, i); }).join("") + '</div>' : "") +
+          (terms.length ? '<p class="lgloss">مصطلحات الحلقة: ' + terms.map(function (g) {
+            return '<a href="#/glossary/' + encodeURIComponent(g.t) + '">' + esc(g.t) + '</a>';
+          }).join(' · ') + '</p>' : "") +
         '</div>' +
         (next ? '<a class="next" href="#/lesson/' + next.id + '"><span><small>الحلقة اللي بعدها</small><strong>' + esc(next.title) + '</strong></span><span class="arrow" aria-hidden="true">←</span></a>'
               : '<p class="muted" style="margin:6px 0 24px">دي آخر حلقة متاحة دلوقتي.</p>') +
@@ -491,7 +499,8 @@
   /* ================= المصطلحات ================= */
   var glState = { q: "", letter: "" };
 
-  function renderGlossary() {
+  function renderGlossary(term) {
+    glState = { q: term || "", letter: "" };
     main.innerHTML = '<div class="hero" style="padding-bottom:0"><p class="kicker">مصطلحات</p>' +
       '<h1>قاموس المصطلحات المحاسبية</h1>' +
       '<p class="lede">' + GL.length + ' مصطلح إنجليزي بمعناه العربي ومثال سطر، ومربوط بالحلقة اللي بيظهر فيها.</p></div>' +
@@ -500,6 +509,11 @@
         '<div class="letters" id="gl-letters" role="group" aria-label="فلتر بالحرف"></div>' +
       '</div>' +
       '<div class="gl-list" id="gl-list"></div>';
+
+    if (term) {
+      var q0 = document.getElementById("gl-search");
+      if (q0) q0.value = term;
+    }
 
     var letters = {};
     GL.forEach(function (g) { letters[g.t[0].toUpperCase()] = true; });
@@ -642,7 +656,7 @@
     if (!h) { renderHome(); setNav("home"); }
     else if (parts[0] === "lesson" && parts[1]) { renderLesson(parts[1]); setNav("home"); }
     else if (parts[0] === "exercises") { renderExercises(); setNav("exercises"); }
-    else if (parts[0] === "glossary") { renderGlossary(); setNav("glossary"); }
+    else if (parts[0] === "glossary") { renderGlossary(parts[1] ? decodeURIComponent(parts[1]) : ""); setNav("glossary"); }
     else if (parts[0] === "progress") { renderProgress(); setNav("progress"); }
     else { renderNotFound(); setNav(""); }
     document.body.classList.remove("route-in");

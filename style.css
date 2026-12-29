@@ -585,3 +585,14 @@ table.xls td.active{outline:2px solid #7C3AED;outline-offset:-2px}
 
 .xls-wrap{max-width:100%}
 table.xls thead th.xls-col:nth-child(2){width:72px}
+
+/* شرائح المصطلحات تحت كل فيديو + سطر مصطلحات الحلقة */
+.lterms{display:flex;gap:8px;overflow-x:auto;padding:10px 2px 2px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.lterms::-webkit-scrollbar{display:none}
+.lterm{flex:0 0 auto;display:flex;flex-direction:column;gap:2px;padding:8px 12px;border-radius:14px;
+  background:#fff;border:1.5px solid var(--line-2);text-decoration:none;box-shadow:0 4px 12px rgba(91,33,182,.08)}
+.lterm b{font-size:13px;line-height:1.15;color:#3B0E8C;direction:ltr;text-align:left}
+.lterm span{font-size:11.5px;color:var(--ink-2);white-space:nowrap}
+.lterm:active{transform:scale(.97)}
+.lgloss{margin:18px 0 4px;font-size:13.5px;color:var(--ink-2);line-height:2}
+.lgloss a{color:var(--gold-2);font-weight:700;text-decoration:none;border-bottom:1.5px dotted rgba(124,58,237,.45)}
