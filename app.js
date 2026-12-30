@@ -185,6 +185,91 @@
     return false;
   }
 
+
+  function docFigure(e) {
+    if (!e.doc) return "";
+    var src = esc(e.doc) + (e.docExt || '.png') + '?v=3';
+    return '<figure class="ex-doc' + (e.photo ? ' docshot' : '') + '">' +
+      '<img src="' + src + '" alt="' + esc(e.docTitle || "مستند") + '" loading="lazy" data-zoom="' + src + '">' +
+      '<figcaption><span class="d-cap">' + esc(e.docTitle || "") + '</span><span class="d-hint">اضغط الصورة للتكبير</span></figcaption>' +
+      (abbrKey(e.doc) ? '<p class="d-abbr"><span dir="ltr">' + esc(abbrKey(e.doc)) + ' = ' + esc(AB[abbrKey(e.doc)].en) + '</span> · ' + esc(AB[abbrKey(e.doc)].ar) + '</p>' : "") +
+      '</figure>';
+  }
+
+  function exBlock(e, lid, i) {
+    var solved = exSolved(lid, i);
+    var tried = exTried(lid, i);
+    var steps = (e.steps || []).map(function (s) { return "<li>" + s + "</li>"; }).join("");
+    var docHtml = e.doc ? '<figure class="ex-doc' + (e.photo ? ' docshot' : '') + '">' +
+      '<img src="' + esc(e.doc) + (e.docExt || '.png') + '?v=3" alt="' + esc(e.docTitle || "مستند") + '" loading="lazy" data-zoom="' + esc(e.doc) + (e.docExt || '.png') + '?v=3">' +
+      '<figcaption><span class="d-cap">' + esc(e.docTitle || "") + '</span><span class="d-hint">اضغط الصورة للتكبير</span></figcaption>' +
+      (abbrKey(e.doc) ? '<p class="d-abbr"><span dir="ltr">' + esc(abbrKey(e.doc)) + ' = ' + esc(AB[abbrKey(e.doc)].en) + '</span> · ' + esc(AB[abbrKey(e.doc)].ar) + '</p>' : "") +
+      '</figure>' : "";
+    return '<div class="ex-item' + (solved ? " solved" : "") + '" data-ex="' + lid + '#' + i + '">' + docHtml +
+      '<div class="ex-q"><span class="n">' + (i + 1) + '.</span><span>' + e.q + '</span>' +
+        (solved ? '<span class="ok-badge" title="محلول">✓</span>' : "") + '</div>' +
+      (e.t ? window.TASKUI.render(e) : '<div class="ex-answer">' +
+        '<input class="ex-input" type="text" inputmode="text" autocomplete="off" spellcheck="false" placeholder="اكتب إجابتك…" aria-label="إجابة التمرين ' + (i + 1) + '">' +
+        '<button class="ex-check" type="button">تحقق</button>' +
+      '</div>') +
+      '<p class="ex-fb" role="status" aria-live="polite"></p>' +
+      '<div class="ex-actions">' +
+        '<button class="ex-toggle' + (tried || solved ? "" : " locked") + '" type="button" aria-expanded="false"' + (tried || solved ? "" : " disabled") + '>' +
+          (tried || solved ? "شوف الحل" : "حاول الأول") + '<span aria-hidden="true">＋</span></button>' +
+        '<button class="ex-self" type="button">حسبتها صح ✓</button>' +
+      '</div>' +
+      '<div class="ex-sol">' + (e.t ? '<p class="ex-final tk-sol"><b>الإجابة:</b> ' + window.TASKUI.solution(e) + '</p>' : "") + '<ol>' + steps + '</ol>' +
+        (e.final ? '<p class="ex-final"><b>النتيجة:</b> ' + e.final + '</p>' : "") + '</div></div>';
+  }
+
+  function docLine(l) {
+    var keys = [];
+    (EX[l.id] || []).forEach(function (e) {
+      var k = abbrKey(e.doc);
+      if (k && keys.indexOf(k) === -1) keys.push(k);
+    });
+    if (!keys.length) return "";
+    return '<p class="doc-line"><span class="dl-t">مستندات الحلقة:</span>' + keys.map(function (k) {
+      var first = DOC_FIRST[k] === l.id;
+      return '<span class="dl-item' + (first ? ' is-new' : '') + '"><span dir="ltr"><b>' + esc(k) + '</b> = ' + esc(AB[k].en) + '</span><span class="dl-ar">' + esc(AB[k].ar) + '</span>' + (first ? '<em>أول مرة</em>' : '') + '</span>';
+    }).join("") + '<a class="dl-all" href="#/glossary">كل الاختصارات ←</a></p>';
+  }
+
+  function workedBlock(e) {
+    var steps = (e.steps || []).map(function (x) { return "<li>" + x + "</li>"; }).join("");
+    return '<div class="worked">' + docFigure(e) +
+      '<p class="wq">' + e.q + '</p>' +
+      '<ol class="wsteps">' + steps + '</ol>' +
+      (e.t && window.TASKUI ? '<p class="ex-final"><b>الإجابة:</b> ' + window.TASKUI.solution(e) + '</p>'
+        : (e.final ? '<p class="ex-final"><b>النتيجة:</b> ' + e.final + '</p>' : "")) +
+      '</div>';
+  }
+
+  function stepCard(n, title, meta, body, open) {
+    return '<section class="stepc' + (open ? " open" : "") + '">' +
+      '<button class="steph" type="button" aria-expanded="' + (open ? "true" : "false") + '">' +
+        '<span class="sn">' + n + '</span><b>' + esc(title) + '</b><span class="sm">' + esc(meta) + '</span><span class="chev" aria-hidden="true">⌄</span>' +
+      '</button><div class="sb">' + body + '</div></section>';
+  }
+
+  function partOf(l) {
+    return SITE.parts.filter(function (p) { return p.id === l.partId; })[0] || { step: "", title: "" };
+  }
+
+  function stageMapHtml() {
+    var nl = nextLesson();
+    return SITE.parts.map(function (p) {
+      var av = p.lessons.filter(function (l) { return !l.planned; });
+      var dn = av.filter(function (l) { return lessonDone(l.id); }).length;
+      var pp = av.length ? Math.round((dn / av.length) * 100) : 0;
+      var planned = p.lessons.length - av.length;
+      return '<li class="smap' + (nl && nl.partId === p.id ? " here" : "") + '">' +
+        '<a href="#/path"><span class="sm-t">' + esc(p.step) + ' · ' + esc(p.title) + '</span>' +
+        '<span class="sm-c">' + dn + ' من ' + av.length + (planned ? ' · ' + planned + ' خطة' : '') + '</span></a>' +
+        '<span class="bar"><i style="width:' + pp + '%"></i></span></li>';
+    }).join("");
+  }
+
   /* ================= هوم ================= */
   function nextLesson() {
     for (var i = 0; i < available.length; i++) {
@@ -226,101 +311,40 @@
   function renderHome() {
     var nl = nextLesson();
     var t = totals();
+    main.innerHTML =
+      (nl ? '<a class="continue big" href="#/lesson/' + nl.id + '">' +
+        '<span class="play" aria-hidden="true">▶</span>' +
+        '<span class="txt"><small>كمّل من هنا</small>' +
+        '<strong>' + esc(nl.title) + '</strong>' +
+        '<em>' + esc(partOf(nl).step) + ' · المحاضرة ' + fmt(nl.duration) + ' · ' + ((EX[nl.id] || []).length) + ' تمارين</em></span></a>' : "") +
+      '<div class="section-head"><h2>خريطة المراحل</h2><span class="hint">' + t.lessons + ' من ' + t.lessonsTotal + ' مكتمل</span></div>' +
+      '<ul class="smap-list">' + stageMapHtml() + '</ul>';
+  }
 
-    var pathHtml = SITE.parts.map(function (p) {
+  function renderPath() {
+    var html = '<div class="hero" style="padding-bottom:0"><p class="kicker">المسار</p>' +
+      '<h1>المراحل والدروس</h1>' +
+      '<p class="lede">' + SITE.parts.length + ' مراحل. كل مرحلة بتفتح اللي بعدها لما تخلصها، وكل درس ٤ خطوات: محاضرة، ملخص، حل معايا، تمارين.</p></div>';
+    html += SITE.parts.map(function (p) {
       var av = p.lessons.filter(function (l) { return !l.planned; });
       var dn = av.filter(function (l) { return lessonDone(l.id); }).length;
       var pp = av.length ? Math.round((dn / av.length) * 100) : 0;
-      var here = nl && nl.partId === p.id;
-      return '<li class="' + (here ? "here" : "") + '">' +
-        (here ? '<span class="here-tag">أنت هنا</span>' : "") +
-        '<span class="step">' + esc(p.step) + '</span>' +
-        '<span class="p-title">' + esc(p.title) + '</span>' +
-        '<span class="p-desc">' + esc(p.desc) + '</span>' +
-        '<span class="p-count">' + dn + ' من ' + av.length + ' مكتمل' + (av.length < p.lessons.length ? ' · ' + (p.lessons.length - av.length) + ' خطة' : "") + '</span>' +
-        '<span class="bar"><i style="width:' + pp + '%"></i></span></li>';
+      var planned = p.lessons.length - av.length;
+      return '<section class="stage' + (planned === p.lessons.length ? ' is-plan' : '') + '">' +
+        '<div class="stage-h"><b>' + esc(p.step) + ' · ' + esc(p.title) + '</b>' +
+        '<span class="stage-c">' + dn + ' من ' + av.length + (planned ? ' · ' + planned + ' خطة' : '') + '</span></div>' +
+        '<p class="stage-d">' + esc(p.desc) + '</p>' +
+        '<span class="bar"><i style="width:' + pp + '%"></i></span>' +
+        '<ul class="stage-l">' + p.lessons.map(function (l) {
+          var st = lessonDone(l.id) ? 'مكتمل ✓' : (l.planned ? 'خطة' : 'مفتوح');
+          return '<li><span class="ln">' + l.num + '</span>' +
+            (l.planned ? '<span class="lt plan">' + esc(l.title) + '</span>'
+                       : '<a class="lt" href="#/lesson/' + l.id + '">' + esc(l.title) + '</a>') +
+            '<span class="ls ' + (lessonDone(l.id) ? 'ok' : (l.planned ? 'pl' : '')) + '">' + st + '</span></li>';
+        }).join("") + '</ul></section>';
     }).join("");
-
-    var partsHtml = SITE.parts.map(function (p) {
-      return '<section class="part" id="part-' + p.id + '">' +
-        '<div class="part-head"><h2>' + esc(p.step) + ' · ' + esc(p.title) + '</h2>' +
-        '<span class="badge">' + p.lessons.length + ' دروس</span></div>' +
-        '<p class="part-desc">' + esc(p.desc) + '</p>' +
-        '<ul class="lesson-list">' + p.lessons.map(lessonCard).join("") + '</ul>' +
-        '</section>';
-    }).join("");
-
-    main.innerHTML =
-      '<section class="hero">' +
-        '<p class="kicker">مسار كامل · عربي · مجاني</p>' +
-        '<h1>' + esc(SITE.title) + ' <span>' + esc(SITE.tagline) + '</span></h1>' +
-        '<p class="lede">' + esc(SITE.intro) + '</p>' +
-        '<div class="prog-card">' +
-          '<svg width="0" height="0" aria-hidden="true"><defs><linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">' +
-          '<stop offset="0%" stop-color="#8B5CF6"/><stop offset="100%" stop-color="#E0329E"/></linearGradient></defs></svg>' +
-          ring(t.pct) +
-          '<div class="prog-txt">' +
-            '<strong>تقدمك</strong>' +
-            '<span class="prog-line">' + t.lessons + ' من ' + t.lessonsTotal + ' حلقة</span>' + '<span class="prog-line">' + t.ex + ' من ' + t.exTotal + ' تمرين</span>' +
-            '<span class="bar"><i style="width:' + t.pct + '%"></i></span>' +
-          '</div>' +
-          '<a class="prog-more" href="#/progress">التفاصيل</a>' +
-        '</div>' +
-        (nl ? '<a class="continue" href="#/lesson/' + nl.id + '">' +
-          '<span class="play" aria-hidden="true">▶</span>' +
-          '<span class="txt"><small>' + (t.lessons ? "كمّل من حيث وقفت" : "ابدأ من هنا") + '</small>' +
-          '<strong>' + esc(nl.title) + '</strong></span>' +
-          '<span class="go">' + fmt(nl.duration) + '</span></a>' : "") +
-        '<ul class="stats">' +
-          '<li><b>' + available.length + '</b> حلقة فيديو</li>' +
-          '<li><b>' + SITE.parts.length + '</b> أجزاء</li>' +
-          '<li><b>' + EX_TOTAL + '</b> تمرين</li>' +
-          '<li><b>' + GL.length + '</b> مصطلح</li>' +
-        '</ul>' +
-      '</section>' +
-      '<div class="section-head"><h2>المسار</h2><span class="hint">' + t.lessons + ' من ' + t.lessonsTotal + ' مكتمل</span></div>' +
-      '<ol class="path">' + pathHtml + '</ol>' +
-      partsHtml;
-  }
-
-  /* ================= الدرس ================= */
-  function exBlock(e, lid, i) {
-    var solved = exSolved(lid, i);
-    var tried = exTried(lid, i);
-    var steps = (e.steps || []).map(function (s) { return "<li>" + s + "</li>"; }).join("");
-    var docHtml = e.doc ? '<figure class="ex-doc' + (e.photo ? ' docshot' : '') + '">' +
-      '<img src="' + esc(e.doc) + (e.docExt || '.png') + '?v=3" alt="' + esc(e.docTitle || "مستند") + '" loading="lazy" data-zoom="' + esc(e.doc) + (e.docExt || '.png') + '?v=3">' +
-      '<figcaption><span class="d-cap">' + esc(e.docTitle || "") + '</span><span class="d-hint">اضغط الصورة للتكبير</span></figcaption>' +
-      (abbrKey(e.doc) ? '<p class="d-abbr"><span dir="ltr">' + esc(abbrKey(e.doc)) + ' = ' + esc(AB[abbrKey(e.doc)].en) + '</span> · ' + esc(AB[abbrKey(e.doc)].ar) + '</p>' : "") +
-      '</figure>' : "";
-    return '<div class="ex-item' + (solved ? " solved" : "") + '" data-ex="' + lid + '#' + i + '">' + docHtml +
-      '<div class="ex-q"><span class="n">' + (i + 1) + '.</span><span>' + e.q + '</span>' +
-        (solved ? '<span class="ok-badge" title="محلول">✓</span>' : "") + '</div>' +
-      (e.t ? window.TASKUI.render(e) : '<div class="ex-answer">' +
-        '<input class="ex-input" type="text" inputmode="text" autocomplete="off" spellcheck="false" placeholder="اكتب إجابتك…" aria-label="إجابة التمرين ' + (i + 1) + '">' +
-        '<button class="ex-check" type="button">تحقق</button>' +
-      '</div>') +
-      '<p class="ex-fb" role="status" aria-live="polite"></p>' +
-      '<div class="ex-actions">' +
-        '<button class="ex-toggle' + (tried || solved ? "" : " locked") + '" type="button" aria-expanded="false"' + (tried || solved ? "" : " disabled") + '>' +
-          (tried || solved ? "شوف الحل" : "حاول الأول") + '<span aria-hidden="true">＋</span></button>' +
-        '<button class="ex-self" type="button">حسبتها صح ✓</button>' +
-      '</div>' +
-      '<div class="ex-sol">' + (e.t ? '<p class="ex-final tk-sol"><b>الإجابة:</b> ' + window.TASKUI.solution(e) + '</p>' : "") + '<ol>' + steps + '</ol>' +
-        (e.final ? '<p class="ex-final"><b>النتيجة:</b> ' + e.final + '</p>' : "") + '</div></div>';
-  }
-
-  function docLine(l) {
-    var keys = [];
-    (EX[l.id] || []).forEach(function (e) {
-      var k = abbrKey(e.doc);
-      if (k && keys.indexOf(k) === -1) keys.push(k);
-    });
-    if (!keys.length) return "";
-    return '<p class="doc-line"><span class="dl-t">مستندات الحلقة:</span>' + keys.map(function (k) {
-      var first = DOC_FIRST[k] === l.id;
-      return '<span class="dl-item' + (first ? ' is-new' : '') + '"><span dir="ltr"><b>' + esc(k) + '</b> = ' + esc(AB[k].en) + '</span><span class="dl-ar">' + esc(AB[k].ar) + '</span>' + (first ? '<em>أول مرة</em>' : '') + '</span>';
-    }).join("") + '<a class="dl-all" href="#/glossary">كل الاختصارات ←</a></p>';
+    main.innerHTML = html;
+    window.scrollTo(0, 0);
   }
 
   function renderLesson(id) {
@@ -335,40 +359,58 @@
     var ex = EX[l.id] || [];
     var terms = GL.filter(function (g) { return g.ref === l.id || (g.also && g.also.split(',').indexOf(l.id) !== -1); });
     function chip(g) {
-      return '<a class="lterm" href="#/glossary/' + encodeURIComponent(g.t) + '"><b>' + esc(g.t) + '</b><span>' + esc(g.ar) + '</span></a>';
+      return '<a class="lterm" href="#/library/' + encodeURIComponent(g.t) + '"><b>' + esc(g.t) + '</b><span>' + esc(g.ar) + '</span></a>';
     }
     var done = lessonDone(l.id);
     var exDone = exSolvedIn(l.id);
 
+    var lecture = l.video
+      ? '<div class="player"><video id="player" controls playsinline preload="metadata" poster="' + esc(l.poster || "") + '" src="' + esc(l.video) + '"></video></div>'
+      : '<div class="player-soon"><b>المحاضرة لسه بتترندر</b><span>الشرح الكامل تحت في الملخص وحل معايا، والفيديو هيتحط هنا أول ما يخلص.</span></div>';
+
+    var summary = '<p>' + esc(l.summary) + '</p><ul class="points">' +
+      l.points.map(function (p) { return "<li>" + esc(p) + "</li>"; }).join("") + '</ul>' +
+      (terms.length ? '<div class="lterms" aria-label="مصطلحات الدرس">' + terms.map(chip).join("") + '</div>' : "") +
+      (window.PRACTICE && window.PRACTICE.sheets[l.id] ? '<div id="practice-slot"></div>' : "");
+
+    var worked = ex.length ? workedBlock(ex[0]) : '<p class="muted">مفيش تمرين محلول في الدرس ده.</p>';
+
+    var exBody = ex.length
+      ? '<p class="muted">كل تمرين فعل واحد: اكتب رقم أو اختار أو صنّف. التصحيح بيقولك الخانة الغلط، والحل الكامل تحت كل تمرين.</p>' + docLine(l) +
+        '<div class="ex">' + ex.map(function (e, i) { return exBlock(e, l.id, i); }).join("") + '</div>'
+      : '<p class="muted">مفيش تمارين في الدرس ده.</p>';
+
     main.innerHTML =
       '<article class="lesson">' +
-        '<a class="back" href="#/">→ رجوع للمسار</a>' +
-        '<p class="lesson-tag">' + esc(part.step) + ' · ' + esc(part.title) + ' · الحلقة ' + l.num + '</p>' +
+        '<a class="back" href="#/path">→ رجوع للمسار</a>' +
+        '<p class="lesson-tag">' + esc(part.step) + ' · ' + esc(part.title) + ' · الدرس ' + l.num + '</p>' +
         '<h1>' + esc(l.title) + '</h1>' +
-        '<p class="en">' + esc(l.en) + ' · ' + fmt(l.duration) + '</p>' +
-        (l.video ? '<div class="player"><video id="player" controls playsinline preload="metadata" poster="' + esc(l.poster || "") + '" src="' + esc(l.video) + '"></video></div>'
-                 : '<div class="player-soon"><b>درس مكتوب</b><span>الشرح كامل تحت: مستندات وخطوات وتمارين بتصحيح — الفيديو هيتضاف لما يوصل الصوت.</span></div>') +
-        (terms.length ? '<div class="lterms" aria-label="مصطلحات الحلقة">' + terms.map(chip).join("") + '</div>' : "") +
+        '<p class="en">' + esc(l.en) + '</p>' +
+        '<div class="lsteps">' +
+          stepCard(1, "المحاضرة", l.video ? fmt(l.duration) : "قيد الرندر", lecture, true) +
+          stepCard(2, "الملخص", l.points.length + " نقاط", summary, false) +
+          stepCard(3, "حل معايا", ex.length ? "تمرين محلول" : "—", worked, false) +
+          stepCard(4, "التمارين", ex.length ? ex.length + " تمارين" : "—", exBody, false) +
+        '</div>' +
         '<div class="lesson-actions">' +
           '<button class="btn-done' + (done ? " is-done" : "") + '" id="btn-done" type="button">' +
-            (done ? "✓ الحلقة دي مكتملة" : "علّم الحلقة كـ مكتملة") + '</button>' +
+            (done ? "✓ الدرس ده مكتمل" : "علّم الدرس كـ مكتمل") + '</button>' +
           (ex.length ? '<span class="ex-pill">' + exDone + ' من ' + ex.length + ' تمرين محلول</span>' : "") +
         '</div>' +
-        '<div class="lesson-body">' +
-          '<h2>ملخص الحلقة</h2><p>' + esc(l.summary) + '</p>' +
-          '<h2>أهم النقاط</h2><ul class="points">' + l.points.map(function (p) { return "<li>" + esc(p) + "</li>"; }).join("") + '</ul>' +
-          (window.PRACTICE && window.PRACTICE.sheets[l.id] ? '<div id="practice-slot"></div>' : "") +
-          (ex.length ? '<h2>تمارين (' + ex.length + ')</h2><p class="muted">اكتب إجابتك واضغط «تحقق» وشوف النتيجة فورًا، أو افتح الحل خطوة بخطوة.</p>' + docLine(l) +
-            '<div class="ex">' + ex.map(function (e, i) { return exBlock(e, l.id, i); }).join("") + '</div>' : "") +
-          '<div id="iv-slot"></div>' +
-          (terms.length ? '<p class="lgloss">مصطلحات الحلقة: ' + terms.map(function (g) {
-            return '<a href="#/glossary/' + encodeURIComponent(g.t) + '">' + esc(g.t) + '</a>';
-          }).join(' · ') + '</p>' : "") +
-        '</div>' +
-        (next ? '<a class="next" href="#/lesson/' + next.id + '"><span><small>الحلقة اللي بعدها</small><strong>' + esc(next.title) + '</strong></span><span class="arrow" aria-hidden="true">←</span></a>'
+        '<div id="iv-slot"></div>' +
+        (next ? '<a class="next" href="#/lesson/' + next.id + '"><span><small>الدرس اللي بعده</small><strong>' + esc(next.title) + '</strong></span><span class="arrow" aria-hidden="true">←</span></a>'
               : '<p class="muted" style="margin:6px 0 24px">دي آخر حلقة متاحة دلوقتي.</p>') +
-        (prev ? '<p class="muted" style="margin:0 0 24px"><a href="#/lesson/' + prev.id + '">→ الحلقة السابقة: ' + esc(prev.title) + '</a></p>' : "") +
+        (prev ? '<p class="muted" style="margin:0 0 24px"><a href="#/lesson/' + prev.id + '">→ الدرس السابق: ' + esc(prev.title) + '</a></p>' : "") +
       '</article>';
+
+    $$(".steph").forEach(function (h) {
+      h.addEventListener("click", function () {
+        var card = h.parentNode;
+        var open = !card.classList.contains("open");
+        card.classList.toggle("open", open);
+        h.setAttribute("aria-expanded", open ? "true" : "false");
+      });
+    });
 
     var iv = $("#iv-slot");
     if (iv && window.INTERVIEW) window.INTERVIEW.render(iv, l.id);
@@ -386,18 +428,12 @@
     }
 
     var btn = $("#btn-done");
-    if (btn) {
-      btn.addEventListener("click", function () {
-        if (lessonDone(l.id)) { markLesson(l.id); }
-        else { markLesson(l.id); }
-        refreshDoneButton();
-      });
-    }
+    if (btn) btn.addEventListener("click", function () { markLesson(l.id); refreshDoneButton(); });
     function refreshDoneButton() {
       var b = $("#btn-done");
       if (!b) return;
       b.classList.toggle("is-done", lessonDone(l.id));
-      b.textContent = lessonDone(l.id) ? "✓ الحلقة دي مكتملة" : "علّم الحلقة كـ مكتملة";
+      b.textContent = lessonDone(l.id) ? "✓ الدرس ده مكتمل" : "علّم الدرس كـ مكتمل";
     }
 
     bindExercises(l.id);
@@ -800,36 +836,51 @@
     }).join("");
 
     main.innerHTML =
-      '<div class="hero" style="padding-bottom:6px"><p class="kicker">ملف الشركة</p><h1>' + esc(C.data.name) + '</h1>' +
-        '<p class="lede">' + esc(C.data.activity) + ' · ' + esc(C.data.address) + '<br>س.ت ' + esc(C.data.cr) + ' · تسجيل ضريبي ' + esc(C.data.taxId) + ' · ض.ق.م ' + C.data.vat + '٪ · فترة ' + esc(C.data.period) + '</p></div>' +
-      '<div class="co-kpis">' +
-        '<div class="kpi"><span>إجمالي الأصول</span><b>' + money2(bs.assets) + '</b></div>' +
-        '<div class="kpi"><span>الالتزامات</span><b>' + money2(bs.liabilities) + '</b></div>' +
-        '<div class="kpi"><span>حقوق الملكية</span><b>' + money2(bs.equity) + '</b></div>' +
-        '<div class="kpi"><span>صافي الشهر</span><b class="' + (bs.net < 0 ? "neg" : "pos") + '">' + money2(bs.net) + '</b></div>' +
-      '</div>' +
-      '<section class="co-sec"><h2>ميزان المراجعة</h2>' +
+      '<div class="hero" style="padding-bottom:0"><p class="kicker">شغلي في الشركة</p><h1>' + esc(C.data.name) + '</h1>' +
+        '<p class="lede">كل اللي هتشتغل عليه في الشهر ده في مكان واحد: القيود والدفاتر والقوائم، وآخر حاجة تكتب القيد بإيدك.</p></div>' +
+
+      '<section class="co-sec"><h2>1 · نظرة سريعة</h2>' +
+        '<p class="ctx">ده ملف الشركة اللي هتشتغل عليه: نشاطها وحجمها وحالة الشهر — لو الشهر مقفول مش هتقدر تسجل فيه.</p>' +
+        '<p class="co-id">' + esc(C.data.activity) + ' · ' + esc(C.data.address) + '<br>س.ت ' + esc(C.data.cr) + ' · تسجيل ضريبي ' + esc(C.data.taxId) + ' · ض.ق.م ' + C.data.vat + '٪ · ' + esc(C.data.period) + '</p>' +
+        '<div class="co-kpis">' +
+          '<div class="kpi"><span>إجمالي الأصول</span><b>' + money2(bs.assets) + '</b></div>' +
+          '<div class="kpi"><span>الالتزامات</span><b>' + money2(bs.liabilities) + '</b></div>' +
+          '<div class="kpi"><span>حقوق الملكية</span><b>' + money2(bs.equity) + '</b></div>' +
+          '<div class="kpi"><span>صافي الشهر</span><b class="' + (bs.net < 0 ? "neg" : "pos") + '">' + money2(bs.net) + '</b></div>' +
+        '</div></section>' +
+
+      '<section class="co-sec"><h2>2 · القيود</h2>' +
+        '<p class="ctx">كل عملية في الشهر بترجع لمستندها: اضغط أي قيد تشوف طرفيه، وبعدين تكتبه بنفسك في الترحيل.</p>' +
+        entRows + '</section>' +
+
+      '<section class="co-sec"><h2>3 · الدفاتر</h2>' +
+        '<p class="ctx">بعد ما تتسجل القيود، بتترحّل على الأستاذ، وميزان المراجعة تحت بيقولك الدفاتر متوازنة ولا لأ قبل أي قائمة.</p>' +
         '<table class="co-table"><thead><tr><th>الكود</th><th>الحساب</th><th>مدين</th><th>دائن</th></tr></thead><tbody>' + tbRows + '</tbody>' +
         '<tfoot><tr><td></td><td>الإجمالي</td><td class="c-num">' + money2(tb.totalDebit) + '</td><td class="c-num">' + money2(tb.totalCredit) + '</td></tr></tfoot></table>' +
         '<p class="co-note ' + (tb.balanced ? "ok" : "no") + '">' + (tb.balanced ? "الميزان متوازن ✓" : "الميزان فيه فرق " + money2(tb.diff)) + '</p></section>' +
-      '<section class="co-sec"><h2>قائمة الدخل</h2><ul class="co-list">' +
-        '<li><span>المبيعات</span><b>' + money2(is.sales) + '</b></li>' +
-        '<li><span>مردودات المبيعات</span><b>-' + money2(is.salesReturns) + '</b></li>' +
-        '<li class="strong"><span>صافي المبيعات</span><b>' + money2(is.netSales) + '</b></li>' +
-        '<li><span>تكلفة البضاعة المباعة</span><b>-' + money2(is.cogs) + '</b></li>' +
-        '<li class="strong"><span>إجمالي الربح</span><b>' + money2(is.gross) + '</b></li>' +
-        '<li><span>مصروفات تشغيلية</span><b>-' + money2(is.opex) + '</b></li>' +
-        '<li class="strong"><span>صافي الربح / (الخسارة)</span><b class="' + (is.net < 0 ? "neg" : "pos") + '">' + money2(is.net) + '</b></li>' +
-      '</ul></section>' +
-      '<section class="co-sec"><h2>المركز المالي</h2><ul class="co-list">' +
-        '<li><span>إجمالي الأصول</span><b>' + money2(bs.assets) + '</b></li>' +
-        '<li><span>إجمالي الالتزامات</span><b>' + money2(bs.liabilities) + '</b></li>' +
-        '<li><span>حقوق الملكية قبل نتيجة الشهر</span><b>' + money2(bs.capitalEquity) + '</b></li>' +
-        '<li><span>نتيجة الشهر</span><b class="' + (bs.net < 0 ? "neg" : "pos") + '">' + money2(bs.net) + '</b></li>' +
-        '<li class="strong"><span>الأصول − (الالتزامات + حقوق الملكية)</span><b>' + money2(bs.diff) + '</b></li>' +
-      '</ul><p class="co-note ' + (Math.abs(bs.diff) < 0.01 ? "ok" : "no") + '">' + (Math.abs(bs.diff) < 0.01 ? "الميزانية متوازنة ✓" : "فيه فرق " + money2(bs.diff)) + '</p></section>' +
-      '<section class="co-sec"><h2>قيود يناير ٢٠٢٦ (' + C.refEntries.length + ')</h2>' + entRows + '</section>' +
-      '<p style="margin:14px 0 26px"><a class="btn primary" href="#/journal">ابدأ الترحيل اليدوي →</a></p>';
+
+      '<section class="co-sec"><h2>4 · القوائم</h2>' +
+        '<p class="ctx">من الميزان بتطلع القوائم: قائمة الدخل بتقول كسبت ولا خسرت، والمركز المالي بيقول ملكك وواجبك.</p>' +
+        '<h3 class="co-sub">قائمة الدخل</h3><ul class="co-list">' +
+          '<li><span>المبيعات</span><b>' + money2(is.sales) + '</b></li>' +
+          '<li><span>مردودات المبيعات</span><b>-' + money2(is.salesReturns) + '</b></li>' +
+          '<li class="strong"><span>صافي المبيعات</span><b>' + money2(is.netSales) + '</b></li>' +
+          '<li><span>تكلفة البضاعة المباعة</span><b>-' + money2(is.cogs) + '</b></li>' +
+          '<li class="strong"><span>إجمالي الربح</span><b>' + money2(is.gross) + '</b></li>' +
+          '<li><span>مصروفات تشغيلية</span><b>-' + money2(is.opex) + '</b></li>' +
+          '<li class="strong"><span>صافي الربح / (الخسارة)</span><b class="' + (is.net < 0 ? "neg" : "pos") + '">' + money2(is.net) + '</b></li>' +
+        '</ul>' +
+        '<h3 class="co-sub">المركز المالي</h3><ul class="co-list">' +
+          '<li><span>إجمالي الأصول</span><b>' + money2(bs.assets) + '</b></li>' +
+          '<li><span>إجمالي الالتزامات</span><b>' + money2(bs.liabilities) + '</b></li>' +
+          '<li><span>حقوق الملكية قبل نتيجة الشهر</span><b>' + money2(bs.capitalEquity) + '</b></li>' +
+          '<li><span>نتيجة الشهر</span><b class="' + (bs.net < 0 ? "neg" : "pos") + '">' + money2(bs.net) + '</b></li>' +
+          '<li class="strong"><span>الأصول − (الالتزامات + حقوق الملكية)</span><b>' + money2(bs.diff) + '</b></li>' +
+        '</ul><p class="co-note ' + (Math.abs(bs.diff) < 0.01 ? "ok" : "no") + '">' + (Math.abs(bs.diff) < 0.01 ? "الميزانية متوازنة ✓" : "فيه فرق " + money2(bs.diff)) + '</p></section>' +
+
+      '<section class="co-sec"><h2>5 · الترحيل</h2>' +
+        '<p class="ctx">هنا بتشتغل بإيدك: تكتب القيد سطرين وتختار الحساب والطرف والمبلغ، والمنصة بتصحح بس — أي طريقة ترحيل صحيحة مقبولة.</p>' +
+        '<a class="btn primary wide" href="#/journal">اشتغل</a></section>';
     window.scrollTo(0, 0);
   }
 
@@ -858,9 +909,10 @@
     var h = location.hash.replace(/^#\/?/, "");
     var parts = h.split("/");
     if (!h) { renderHome(); setNav("home"); }
-    else if (parts[0] === "lesson" && parts[1]) { renderLesson(parts[1]); setNav("home"); }
+    else if (parts[0] === "path") { renderPath(); setNav("path"); }
+    else if (parts[0] === "lesson" && parts[1]) { renderLesson(parts[1]); setNav("path"); }
     else if (parts[0] === "exercises") { renderExercises(); setNav("exercises"); }
-    else if (parts[0] === "glossary") { renderGlossary(parts[1] ? decodeURIComponent(parts[1]) : ""); setNav("glossary"); }
+    else if (parts[0] === "library" || parts[0] === "glossary") { renderGlossary(parts[1] ? decodeURIComponent(parts[1]) : ""); setNav("library"); }
     else if (parts[0] === "progress") { renderProgress(); setNav("progress"); }
     else if (parts[0] === "company") { renderCompany(); setNav("company"); }
     else if (parts[0] === "journal") { renderJournal(); setNav("company"); }
