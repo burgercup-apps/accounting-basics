@@ -285,6 +285,6 @@
   /* ترقيم متسلسل لكل المراحل بعد الإضافة */
   var n = 0;
   (S.parts || []).forEach(function (p) {
-    (p.lessons || []).forEach(function (l) { n += 1; l.num = n; });
+    (p.lessons || []).forEach(function (l) { if (typeof l.num === "string") return; n += 1; l.num = n; });
   });
 })();
