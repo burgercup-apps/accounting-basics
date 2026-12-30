@@ -18,8 +18,8 @@ window.SITE = {
           "num": 1,
           "title": "المعادلة المحاسبية",
           "en": "The Accounting Equation",
-          "duration": 82,
-          "video": "ep1.mp4",
+          "duration": 859,
+          "video": "lecture1.mp4",
           "poster": "poster1.jpg",
           "summary": "كل حاجة المشروع بيملكها (Assets) جاية من مصدرين: فلوس عليه لناس تانية (Liabilities)، أو فلوس صاحب المشروع والأرباح اللي اتحجزت (Equity). المعادلة لازم تفضل متساوية بعد أي عملية.",
           "points": [
