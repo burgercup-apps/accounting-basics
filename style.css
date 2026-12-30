@@ -716,3 +716,27 @@ table.abbr td:nth-child(2){color:var(--ink);font-weight:600}
   .abbr-sec{padding:14px 11px}
   .d-abbr{font-size:11px}
 }
+
+/* ===== محرك التمارين العملية (tasks.js) ===== */
+.tk{margin:10px 0 2px}
+.tk-row{display:flex;align-items:center;gap:8px;justify-content:space-between;padding:8px 0;border-bottom:1px dashed var(--line)}
+.tk-row:last-child{border-bottom:0}
+.tk-lbl{font-size:13px;font-weight:700;color:var(--ink)}
+.tk-in{display:flex;align-items:center;gap:5px}
+.tk-num{width:126px;text-align:left;direction:ltr;font-variant-numeric:tabular-nums;font-size:14px;font-weight:800;padding:8px 10px;border-radius:10px;border:1.5px solid var(--line-2);background:var(--tint);color:var(--ink)}
+.tk-num:focus{outline:none;border-color:var(--gold);background:#fff}
+.tk-unit{font-size:11px;color:var(--ink-3);font-weight:700}
+.tk-opts{display:flex;flex-direction:column;gap:7px;margin:6px 0}
+.tk-opt{display:flex;align-items:flex-start;gap:8px;text-align:right;font:inherit;font-size:13.5px;line-height:1.6;padding:10px 12px;border-radius:12px;border:1.5px solid var(--line-2);background:#fff;color:var(--ink);cursor:pointer}
+.tk-opt.on{border-color:var(--gold);background:var(--tint);box-shadow:0 0 0 2px rgba(var(--acc-rgb),.14)}
+.tk-num-i{flex:0 0 18px;height:18px;border-radius:50%;background:var(--tint);color:var(--gold-2);font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;margin-top:1px}
+.tk-opt.on .tk-num-i{background:var(--gold);color:#fff}
+.tk-grid{display:flex;flex-direction:column;gap:2px}
+.tk-sel{font:inherit;font-size:13px;font-weight:700;padding:8px 10px;border-radius:10px;border:1.5px solid var(--line-2);background:#fff;color:var(--ink);max-width:100%}
+.tk-post{display:flex;flex-direction:column;gap:7px}
+.tk-pline{display:grid;grid-template-columns:1fr 70px 88px;gap:6px}
+.tk-pline .tk-acc{min-width:0}
+.tk-pline .tk-amt{width:100%}
+.tk-foot{display:flex;align-items:center;gap:10px;margin-top:10px;flex-wrap:wrap}
+.tk-note{font-size:11.5px;color:var(--ink-3)}
+.tk-sol{margin-bottom:8px}

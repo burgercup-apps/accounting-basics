@@ -296,17 +296,17 @@
     return '<div class="ex-item' + (solved ? " solved" : "") + '" data-ex="' + lid + '#' + i + '">' + docHtml +
       '<div class="ex-q"><span class="n">' + (i + 1) + '.</span><span>' + e.q + '</span>' +
         (solved ? '<span class="ok-badge" title="محلول">✓</span>' : "") + '</div>' +
-      '<div class="ex-answer">' +
+      (e.t ? window.TASKUI.render(e) : '<div class="ex-answer">' +
         '<input class="ex-input" type="text" inputmode="text" autocomplete="off" spellcheck="false" placeholder="اكتب إجابتك…" aria-label="إجابة التمرين ' + (i + 1) + '">' +
         '<button class="ex-check" type="button">تحقق</button>' +
-      '</div>' +
+      '</div>') +
       '<p class="ex-fb" role="status" aria-live="polite"></p>' +
       '<div class="ex-actions">' +
         '<button class="ex-toggle' + (tried || solved ? "" : " locked") + '" type="button" aria-expanded="false"' + (tried || solved ? "" : " disabled") + '>' +
           (tried || solved ? "شوف الحل" : "حاول الأول") + '<span aria-hidden="true">＋</span></button>' +
         '<button class="ex-self" type="button">حسبتها صح ✓</button>' +
       '</div>' +
-      '<div class="ex-sol"><ol>' + steps + '</ol>' +
+      '<div class="ex-sol">' + (e.t ? '<p class="ex-final tk-sol"><b>الإجابة:</b> ' + window.TASKUI.solution(e) + '</p>' : "") + '<ol>' + steps + '</ol>' +
         (e.final ? '<p class="ex-final"><b>النتيجة:</b> ' + e.final + '</p>' : "") + '</div></div>';
   }
 
@@ -519,9 +519,59 @@
     window.scrollTo(0, 0);
   }
 
+  function bindTask(item, lid, idx, e) {
+    var box = $(".tk", item), fb = $(".ex-fb", item), self = $(".ex-self", item), toggle = $(".ex-toggle", item), sol = $(".ex-sol", item);
+    var btn = box ? $(".tk-check", box) : null;
+    $$(".tk-opt", box).forEach(function (b) {
+      b.addEventListener("click", function () {
+        $$(".tk-opt", box).forEach(function (x) { x.classList.remove("on"); x.setAttribute("aria-checked", "false"); });
+        b.classList.add("on"); b.setAttribute("aria-checked", "true");
+      });
+    });
+    function paint() {
+      item.classList.add("solved");
+      var q = $(".ex-q", item);
+      if (q && !$(".ok-badge", q)) {
+        var b = document.createElement("span");
+        b.className = "ok-badge"; b.title = "محلول"; b.textContent = "✓";
+        q.appendChild(b);
+      }
+      var head = item.closest(".part");
+      var badge = head ? $(".part-head .badge", head) : null;
+      if (badge) badge.textContent = exSolvedIn(lid) + "/" + (EX[lid] || []).length + " محلول";
+    }
+    function unlock() {
+      if (!toggle) return;
+      toggle.disabled = false; toggle.classList.remove("locked");
+      if (toggle.firstChild) toggle.firstChild.nodeValue = "شوف الحل";
+    }
+    if (btn) btn.addEventListener("click", function () {
+      var r = window.TASKUI.check(e, box);
+      if (r.state === "empty") { fb.className = "ex-fb warn"; fb.textContent = "لسه فيه خانة فاضية — كمّلها الأول."; return; }
+      if (r.state === "ok") {
+        fb.className = "ex-fb ok"; fb.textContent = "صح ✓";
+        markEx(lid, idx, false); paint(); unlock();
+      } else {
+        fb.className = "ex-fb no";
+        fb.textContent = "مش مظبوط في: " + r.wrong.join(" · ") + " — راجع الخانة دي.";
+        unlock();
+      }
+    });
+    if (toggle) toggle.addEventListener("click", function () {
+      var open = !sol.classList.contains("show");
+      sol.classList.toggle("show", open);
+      toggle.setAttribute("aria-expanded", open ? "true" : "false");
+    });
+    if (self) self.addEventListener("click", function () {
+      markEx(lid, idx, true); paint(); unlock();
+      fb.className = "ex-fb ok"; fb.textContent = "اتسجلت محلولة ✓";
+    });
+  }
+
   function bindOneExercise(item, lid, idx) {
     var e = (EX[lid] || [])[idx];
     if (!e) return;
+    if (e.t && window.TASKUI) { bindTask(item, lid, idx, e); return; }
     var input = $(".ex-input", item), fb = $(".ex-fb", item), self = $(".ex-self", item), toggle = $(".ex-toggle", item), sol = $(".ex-sol", item);
     function paint() {
       item.classList.add("solved");
