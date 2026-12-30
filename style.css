@@ -669,3 +669,7 @@ table.xls td.active{outline:2px solid #7C3AED;outline-offset:-2px}
 .lc-fb.no{color:#B3261E}
 
 .co-note.warn{color:#B26A00;font-weight:700}
+
+.jr-head{font-size:11px;color:var(--ink-2);font-weight:700;padding:0 2px}
+.jr-head span:nth-child(2),.jr-head span:nth-child(3){text-align:center}
+.jr-head span:nth-child(1){text-align:right}

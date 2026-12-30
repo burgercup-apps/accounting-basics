@@ -38,10 +38,14 @@
 
   function lineRow(i) {
     return '<div class="jr" data-i="' + i + '">' +
-      '<select class="jr-acc">' + accountOptions() + '</select>' +
-      '<input class="jr-dr" inputmode="decimal" placeholder="مدين" aria-label="مدين">' +
-      '<input class="jr-cr" inputmode="decimal" placeholder="دائن" aria-label="دائن">' +
+      '<select class="jr-acc" aria-label="الحساب">' + accountOptions() + '</select>' +
+      '<input class="jr-dr" inputmode="decimal" placeholder="0" aria-label="مدين">' +
+      '<input class="jr-cr" inputmode="decimal" placeholder="0" aria-label="دائن">' +
       '<button class="jr-x" type="button" aria-label="احذف السطر">×</button></div>';
+  }
+
+  function headRow() {
+    return '<div class="jr jr-head" aria-hidden="true"><span>الحساب</span><span>مدين</span><span>دائن</span><span></span></div>';
   }
 
   function render(root) {
@@ -58,7 +62,7 @@
           '<div class="jrow2"><label>التاريخ<input id="j-date" type="date" value="2026-01-05"></label>' +
           '<label>المستند (اختياري)<input id="j-doc" placeholder="SI-2026-0142"></label></div>' +
           '<label class="jdesc">البيان<input id="j-desc" placeholder="مثال: شراء ورق A4 من المصنع المصري"></label>' +
-          '<div class="jlines" id="j-lines">' + lineRow(0) + lineRow(1) + '</div>' +
+          '<div class="jlines" id="j-lines">' + headRow() + lineRow(0) + lineRow(1) + '</div>' +
           '<div class="jacts"><button class="btn" id="j-add" type="button">+ سطر</button>' +
           '<button class="btn primary" id="j-post" type="button">سجّل القيد</button></div>' +
           '<p class="co-note" id="j-fb" role="status" aria-live="polite"></p>' +
