@@ -87,9 +87,9 @@ window.SITE = {
           "num": 5,
           "title": "قيود اليومية",
           "en": "Journal Entries",
-          "duration": 94,
-          "video": "ep4.mp4",
-          "poster": "poster4.jpg",
+          "duration": 348,
+          "video": "lecture5.mp4",
+          "poster": "poster5.jpg",
           "summary": "قيد اليومية هو أول تسجيل للعملية في الدفاتر: التاريخ، الحساب المدين، الحساب الدائن، المبلغ، وشرح قصير. من غيره مفيش دورة محاسبية أصلًا.",
           "points": [
             "نسجّل العملية يوم ما تحصل، مش يوم ما الكاش يتحرك.",
