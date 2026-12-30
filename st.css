@@ -2,16 +2,16 @@
 
 /* ===== درس بدون فيديو ===== */
 .novideo{display:flex;gap:12px;align-items:center;border:1px solid var(--line-2);border-radius:var(--r-lg);
-  background:linear-gradient(135deg,#F7F2FF,#FFF7FB);padding:16px 14px;margin:0 0 18px}
+  background:var(--tint);padding:16px 14px;margin:0 0 18px}
 .novideo .nv-ic{flex:0 0 42px;width:42px;height:42px;border-radius:14px;display:grid;place-items:center;
-  background:#fff;color:#7C3AED;font-size:20px;box-shadow:0 4px 14px rgba(91,33,182,.12)}
+  background:#fff;color:var(--gold);font-size:20px;box-shadow:0 4px 14px rgba(var(--acc-rgb),.12)}
 .novideo .nv-t{display:flex;flex-direction:column;gap:3px}
 .novideo .nv-t b{font-size:14px}
 .novideo .nv-t span{font-size:12px;color:var(--ink-2);line-height:1.6}
 
 /* ===== الشيت ===== */
 .xl{border:1px solid #D9D2EA;border-radius:14px;background:#fff;margin:18px 0 6px;overflow:hidden;
-  box-shadow:0 8px 24px rgba(91,33,182,.08)}
+  box-shadow:0 8px 24px rgba(var(--acc-rgb),.08)}
 .xl-head{display:flex;align-items:center;gap:8px;padding:7px 10px;background:#F6F3FC;border-bottom:1px solid #E4DDF2}
 .xl-dots{display:flex;gap:4px}
 .xl-dots i{width:7px;height:7px;border-radius:50%;background:#D6CEE9;display:block}
@@ -23,19 +23,19 @@
 .xl-bar{display:flex;align-items:center;gap:6px;padding:5px 8px;border-bottom:1px solid #E4DDF2;background:#FBFAFE}
 .xl-name{font-size:11px;font-weight:700;color:#3A2D57;background:#fff;border:1px solid #D9D2EA;border-radius:5px;
   padding:2px 0;width:46px;text-align:center;font-variant-numeric:tabular-nums}
-.xl-fx{font-size:11px;color:#7C3AED;font-style:italic;font-family:Georgia,serif;padding:0 2px}
+.xl-fx{font-size:11px;color:var(--gold);font-style:italic;font-family:Georgia,serif;padding:0 2px}
 .xl-formula{flex:1;min-width:0;font-size:11.5px;color:#2A2140;direction:ltr;text-align:left;
   overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:ui-monospace,Menlo,Consolas,monospace}
 .xl-formula.muted{color:#867AA6}
 .xl-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;background:#fff;direction:ltr}
 table.xl-grid{border-collapse:collapse;width:auto;min-width:100%;direction:ltr;background:#fff;table-layout:auto}
-table.xl-grid th,table.xl-grid td{border:1px solid #E7E1F3;height:27px;font-size:11px;padding:0 5px;white-space:nowrap}
+table.xl-grid th,table.xl-grid td{border:1px solid var(--tint-line);height:27px;font-size:11px;padding:0 5px;white-space:nowrap}
 table.xl-grid thead th{background:#F1EDF9;color:#5B4B85;font-weight:700;font-size:10px;text-align:center;height:20px;padding:0}
 table.xl-grid th.xl-corner{background:#E8E2F5;width:22px}
 table.xl-grid th.xl-row{background:#F6F3FC;color:#8A7FA8;font-weight:600;font-size:9.5px;width:22px;text-align:center;padding:0}
 table.xl-grid td{color:#2A2140;direction:rtl;text-align:right;white-space:nowrap;padding:0 7px}
 table.xl-grid td.num{direction:ltr;text-align:right;font-variant-numeric:tabular-nums}
-table.xl-grid td.sel{outline:2px solid #7C3AED;outline-offset:-2px;background:#FBF8FF}
+table.xl-grid td.sel{outline:2px solid var(--gold);outline-offset:-2px;background:var(--tint)}
 table.xl-grid td.task{background:#FFFCE6;box-shadow:inset 0 0 0 2px #EFC63E;padding:0}
 table.xl-grid td.task.ok{background:#E9FAF1;box-shadow:inset 0 0 0 2px #0E9F6E}
 table.xl-grid td.task.bad{background:#FDEDEE;box-shadow:inset 0 0 0 2px #E0455E}
@@ -45,36 +45,36 @@ table.xl-grid td.task.bad{background:#FDEDEE;box-shadow:inset 0 0 0 2px #E0455E}
 .xl-tabs{display:flex;gap:4px;padding:6px 8px 0;background:#F6F3FC;border-top:1px solid #E4DDF2;overflow-x:auto}
 .xl-tab{font-size:11px;font-weight:600;color:#6B5B95;background:#EDE8F8;border:1px solid #DDD5EE;border-bottom:0;
   border-radius:8px 8px 0 0;padding:4px 10px;cursor:pointer;white-space:nowrap;font-family:inherit}
-.xl-tab.on{background:#fff;color:#5B21B6;font-weight:700}
+.xl-tab.on{background:#fff;color:var(--gold-2);font-weight:700}
 .xl-tasks{padding:12px}
-.xl-tasks-h{font-size:12px;font-weight:700;color:#5B21B6;margin:0 0 8px}
-.xl-task{border:1px solid #E7E1F3;border-radius:11px;padding:9px 10px;margin-bottom:8px;background:#FDFCFF}
+.xl-tasks-h{font-size:12px;font-weight:700;color:var(--gold-2);margin:0 0 8px}
+.xl-task{border:1px solid var(--tint-line);border-radius:11px;padding:9px 10px;margin-bottom:8px;background:#FDFCFF}
 .xl-task.ok{border-color:#BEEBD9;background:#F4FDF9}
 .xl-task-q{display:flex;gap:8px;align-items:flex-start;font-size:12.5px;line-height:1.7}
 .xl-cell-btn{flex:0 0 auto;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:10.5px;font-weight:700;
-  color:#5B21B6;background:#F1EAFF;border:1px solid #D9C9FA;border-radius:6px;padding:2px 7px;cursor:pointer}
+  color:var(--gold-2);background:var(--tint);border:1px solid var(--tint-line);border-radius:6px;padding:2px 7px;cursor:pointer}
 .xl-task.ok .xl-cell-btn{color:#0E7C5A;background:#E4F7EF;border-color:#BEEBD9}
 .xl-fb{font-size:11.5px;line-height:1.65;margin:6px 0 0;min-height:0}
 .xl-fb:empty{display:none}
 .xl-fb.ok{color:#0E7C5A;font-weight:600}
 .xl-fb.no{color:#C22A44}
 .xl-fb.warn{color:#A5731A}
-.xl-fb.hint{color:#5B21B6}
-.xl-fb code{background:#F1EAFF;border-radius:5px;padding:1px 5px;font-size:11px;direction:ltr;display:inline-block}
+.xl-fb.hint{color:var(--gold-2)}
+.xl-fb code{background:var(--tint);border-radius:5px;padding:1px 5px;font-size:11px;direction:ltr;display:inline-block}
 .xl-task-acts{display:flex;gap:6px;margin-top:6px}
-.xl-hint{font-size:11px;font-family:inherit;color:#5B21B6;background:#fff;border:1px solid #D9C9FA;
+.xl-hint{font-size:11px;font-family:inherit;color:var(--gold-2);background:#fff;border:1px solid var(--tint-line);
   border-radius:7px;padding:3px 9px;cursor:pointer}
 
 /* ===== أسئلة اختيار (مهارات مش معادلات) ===== */
-.qz{border:1px solid #E7E1F3;border-radius:12px;padding:11px 12px;margin:0 0 10px;background:#fff}
+.qz{border:1px solid var(--tint-line);border-radius:12px;padding:11px 12px;margin:0 0 10px;background:#fff}
 .qz-q{font-size:12.5px;line-height:1.7;margin:0 0 8px;font-weight:600}
 .qz-opts{display:flex;flex-direction:column;gap:6px}
 .qz-opt{display:flex;gap:8px;align-items:flex-start;text-align:right;font-family:inherit;font-size:12px;line-height:1.6;
-  background:#FBF9FF;border:1px solid #E7E1F3;border-radius:9px;padding:7px 9px;cursor:pointer;color:var(--ink)}
+  background:#FBF9FF;border:1px solid var(--tint-line);border-radius:9px;padding:7px 9px;cursor:pointer;color:var(--ink)}
 .qz-opt:hover{border-color:#C9B6F5}
 .qz-opt.ok{border-color:#0E9F6E;background:#F1FBF6;color:#0A6B4B;font-weight:600}
 .qz-opt.no{border-color:#E0455E;background:#FDF1F3;color:#A81E33}
-.qz-opt b{color:#7C3AED}
+.qz-opt b{color:var(--gold)}
 .qz-fb{font-size:11.5px;line-height:1.7;margin:8px 0 0}
 .qz-fb:empty{display:none}
 
@@ -83,28 +83,28 @@ table.xl-grid td.task.bad{background:#FDEDEE;box-shadow:inset 0 0 0 2px #E0455E}
 .docshot img{width:100%;height:auto;display:block;border-radius:10px;border:1px solid #E3DCCB;
   box-shadow:0 10px 26px rgba(40,30,15,.18);transform:rotate(-.7deg);background:#FCFAF3}
 .docshot figcaption{display:flex;justify-content:space-between;gap:8px;margin-top:8px;font-size:11.5px;color:var(--ink-2)}
-.docshot .d-hint{color:#7C3AED;font-weight:700}
+.docshot .d-hint{color:var(--gold);font-weight:700}
 
 /* ===== شريط تدريب بالوقت ===== */
-.tmr{border:1px solid #E7E1F3;border-radius:14px;background:linear-gradient(135deg,#FFF8FB,#F7F2FF);padding:14px;margin:18px 0}
+.tmr{border:1px solid var(--tint-line);border-radius:14px;background:var(--tint);padding:14px;margin:18px 0}
 .tmr-top{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .tmr-clock{font-size:30px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:1px;color:#3A2D57;direction:ltr}
 .tmr-clock.warn{color:#C22A44}
 .tmr-btn{font-family:inherit;font-size:12.5px;font-weight:700;border-radius:10px;padding:8px 14px;cursor:pointer;
-  border:1px solid #7C3AED;background:#7C3AED;color:#fff}
-.tmr-btn.ghost{background:#fff;color:#5B21B6}
+  border:1px solid var(--gold);background:var(--gold);color:#fff}
+.tmr-btn.ghost{background:#fff;color:var(--gold-2)}
 .tmr-note{font-size:11.5px;color:var(--ink-2);line-height:1.6;margin:8px 0 0}
 .tmr-list{list-style:none;padding:0;margin:10px 0 0;display:flex;flex-direction:column;gap:6px}
 .tmr-list li{display:flex;gap:8px;align-items:flex-start;font-size:12.5px;line-height:1.6;background:#fff;
   border:1px solid #EDE7F8;border-radius:9px;padding:7px 9px}
-.tmr-list input{margin-top:3px;accent-color:#7C3AED;width:16px;height:16px}
+.tmr-list input{margin-top:3px;accent-color:var(--gold);width:16px;height:16px}
 
 /* ===== مستندات متعددة ===== */
 .docrow{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 12px}
 .docrow .docshot{margin:0}
 @media(max-width:520px){.docrow{grid-template-columns:1fr}}
 
-.xl-tabtag{display:inline-block;font-size:10px;font-weight:700;color:#5B21B6;background:#F1EAFF;border:1px solid #D9C9FA;
+.xl-tabtag{display:inline-block;font-size:10px;font-weight:700;color:var(--gold-2);background:var(--tint);border:1px solid var(--tint-line);
   border-radius:6px;padding:1px 6px;margin-left:6px}
 .xl-prog{font-size:12px;font-weight:700;color:#6B5B95;margin:8px 0 0}
 .xl-prog.all{color:#0E7C5A}
@@ -114,9 +114,9 @@ table.xl-grid td.task.bad{background:#FDEDEE;box-shadow:inset 0 0 0 2px #E0455E}
 /* ===== سؤالين مقابلة ===== */
 .iv{margin:26px 0 8px}
 .iv h2{font-size:16px;margin:0 0 6px}
-.iv-card{border:1px solid #E7E1F3;border-radius:12px;background:#fff;padding:12px;margin:10px 0}
+.iv-card{border:1px solid var(--tint-line);border-radius:12px;background:#fff;padding:12px;margin:10px 0}
 .iv-q{font-size:13px;font-weight:700;line-height:1.7;margin:0 0 8px;display:flex;gap:8px}
-.iv-n{flex:0 0 20px;width:20px;height:20px;border-radius:50%;background:#7C3AED;color:#fff;font-size:11px;
+.iv-n{flex:0 0 20px;width:20px;height:20px;border-radius:50%;background:var(--gold);color:#fff;font-size:11px;
   display:grid;place-items:center;font-weight:700}
 .iv-ans{border-radius:9px;padding:8px 10px;margin-bottom:6px;font-size:12.5px;line-height:1.7}
 .iv-ans b{display:block;font-size:11.5px;margin-bottom:2px}
@@ -126,5 +126,5 @@ table.xl-grid td.task.bad{background:#FDEDEE;box-shadow:inset 0 0 0 2px #E0455E}
 .iv-ans.bad{background:#FDF2F4;border:1px solid #F6D3DA}
 .iv-ans.bad b{color:#A81E33}
 .iv-why{font-size:12px;line-height:1.7;color:var(--ink-2);margin:0}
-.iv-why b{color:#5B21B6}
+.iv-why b{color:var(--gold-2)}
 .tmr-prog{font-size:12px;font-weight:700;color:#6B5B95;margin-right:auto}

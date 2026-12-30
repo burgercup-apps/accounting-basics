@@ -1,0 +1,20 @@
+/* طبقة تنظيم مشتركة للتلات نسخ: عناوين أكبر، فواصل أوضح، مساحة تنفس */
+.hero h1{font-size:27px;line-height:1.4;letter-spacing:-.2px}
+.lede{font-size:14px;line-height:1.85}
+.section-head{margin:34px 0 14px;padding-top:20px;border-top:2px solid var(--line-2)}
+.section-head h2{font-size:19px}
+.part{margin-top:34px;padding-top:24px;border-top:2px solid var(--line-2)}
+.part-head{margin-bottom:10px}
+.part-head h2{font-size:17px;line-height:1.6}
+.part-desc{font-size:13px;line-height:1.85;margin-bottom:14px}
+.path li{padding:15px 14px;margin-bottom:10px}
+.lesson h1{font-size:25px;line-height:1.45}
+.lesson-body h2{font-size:18px;margin:30px 0 12px;padding-top:16px;border-top:1px solid var(--line)}
+.lesson-body h2:first-child{border-top:0;padding-top:0;margin-top:18px}
+.lesson-body p{line-height:1.9}
+.points li{margin-bottom:9px;line-height:1.85}
+.ex-item{padding:16px 14px;margin-bottom:14px}
+.ex-q{line-height:1.85}
+.site-foot{margin-top:30px;padding-top:18px;border-top:1px solid var(--line)}
+.abbr-sec{margin:26px 0 14px}
+.part-desc+.path{margin-top:6px}
