@@ -673,3 +673,45 @@ table.xls td.active{outline:2px solid #7C3AED;outline-offset:-2px}
 .jr-head{font-size:11px;color:var(--ink-2);font-weight:700;padding:0 2px}
 .jr-head span:nth-child(2),.jr-head span:nth-child(3){text-align:center}
 .jr-head span:nth-child(1){text-align:right}
+
+/* ============ اختصارات المستندات (جدول + سطر تحت كل مستند) ============ */
+.abbr-sec{margin:18px 0 10px;padding:16px 14px;border:1px solid var(--line-2);border-radius:18px;background:var(--card);box-shadow:var(--shadow)}
+.abbr-sec h2{margin:0 0 6px;font-size:17px}
+.abbr-lede{margin:0 0 12px;font-size:12.5px;line-height:1.75;color:var(--ink-2)}
+.abbr-h3{margin:18px 0 8px;font-size:14.5px}
+.abbr-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table.abbr{width:100%;border-collapse:collapse;font-size:12.5px}
+table.abbr th,table.abbr td{padding:8px 9px;text-align:right;border-bottom:1px solid var(--line);vertical-align:top;line-height:1.6}
+table.abbr th{background:var(--grad);color:#fff;font-size:11.5px;font-weight:800}
+table.abbr tbody tr:nth-child(even) td{background:var(--card-2)}
+table.abbr td:nth-child(2){color:var(--ink);font-weight:600}
+.ab-k{display:inline-block;font-family:ui-monospace,Menlo,Consolas,monospace;background:#F3E8FF;color:#5B21B6;border:1px solid #E9D5FF;border-radius:8px;padding:2px 7px;font-size:12px;letter-spacing:.4px;direction:ltr;unicode-bidi:isolate}
+.doc-line{margin:0 0 14px;display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.dl-t{font-size:12px;font-weight:800;color:var(--ink-2)}
+.dl-item{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;background:#F5F3FF;border:1px solid #DDD6FE;color:#4C1D95;border-radius:999px;padding:4px 9px;line-height:1.55}
+.dl-item b{font-family:ui-monospace,Menlo,Consolas,monospace;letter-spacing:.3px;direction:ltr;unicode-bidi:isolate}
+.dl-item{direction:rtl}
+.dl-item>span[dir="ltr"]{order:1}
+.dl-item>.dl-ar{order:2;font-weight:700}
+.dl-item>em{order:3}
+.dl-item.is-new{background:#FDF2F8;border-color:#FBCFE8;color:#9D174D}
+.dl-item em{font-style:normal;font-size:10px;background:#DB2777;color:#fff;border-radius:999px;padding:1px 6px}
+.dl-all{font-size:11.5px;font-weight:800;color:#7C3AED;text-decoration:none}
+.d-abbr{margin:4px 0 0;font-size:11.5px;font-weight:700;color:#5B21B6;direction:ltr;text-align:right}
+.d-abbr::before{content:"↳ ";color:#DB2777}
+@media (max-width:560px){
+  table.abbr{min-width:0}
+  table.abbr thead{display:none}
+  table.abbr,table.abbr tbody{display:block;width:100%}
+  table.abbr tr{display:grid;grid-template-columns:auto 1fr;gap:1px 9px;align-items:start;
+    border:1px solid var(--line-2);border-radius:12px;padding:8px 10px;margin-bottom:7px;background:var(--card)}
+  table.abbr td{display:block;border:0;padding:0;text-align:right;grid-column:2;font-size:11.5px;line-height:1.6}
+  table.abbr td:first-child{grid-column:1;grid-row:1 / span 3;padding-top:2px}
+  table.abbr tbody tr:nth-child(even) td{background:transparent}
+  table.abbr td::before{content:attr(data-l) " · ";color:#7C3AED;font-weight:800;font-size:10.5px}
+  table.abbr td:first-child::before{content:""}
+  table.abbr td:nth-child(2){color:var(--ink);font-weight:600;font-size:11.5px}
+  table.abbr td:nth-child(4){color:var(--ink-2);font-size:11px}
+  .abbr-sec{padding:14px 11px}
+  .d-abbr{font-size:11px}
+}

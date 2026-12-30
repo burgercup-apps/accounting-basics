@@ -18,6 +18,26 @@
   var lessonById = {};
   LESSONS.forEach(function (l) { lessonById[l.id] = l; });
 
+  /* اختصارات المستندات: AB من window.ABBR، والدروس اللي كل كود بيظهر فيها أول مرة */
+  var AB = {};
+  (window.ABBR || []).forEach(function (a) { AB[a.k] = a; });
+  var AB_KEYS = Object.keys(AB).sort(function (a, b) { return b.length - a.length; });
+  function abbrKey(doc) {
+    var d = String(doc || "").toUpperCase();
+    for (var i = 0; i < AB_KEYS.length; i++) {
+      var k = AB_KEYS[i];
+      if (d === k || d.indexOf(k + "-") === 0) return k;
+    }
+    return "";
+  }
+  var DOC_FIRST = {};
+  available.forEach(function (l) {
+    (EX[l.id] || []).forEach(function (e) {
+      var k = abbrKey(e.doc);
+      if (k && !DOC_FIRST[k]) DOC_FIRST[k] = l.id;
+    });
+  });
+
   var EX_TOTAL = Object.keys(EX).reduce(function (n, k) { return n + EX[k].length; }, 0);
 
   /* ================= التقدم ================= */
@@ -270,7 +290,9 @@
     var steps = (e.steps || []).map(function (s) { return "<li>" + s + "</li>"; }).join("");
     var docHtml = e.doc ? '<figure class="ex-doc' + (e.photo ? ' docshot' : '') + '">' +
       '<img src="' + esc(e.doc) + (e.docExt || '.png') + '?v=3" alt="' + esc(e.docTitle || "مستند") + '" loading="lazy" data-zoom="' + esc(e.doc) + (e.docExt || '.png') + '?v=3">' +
-      '<figcaption><span class="d-cap">' + esc(e.docTitle || "") + '</span><span class="d-hint">اضغط الصورة للتكبير</span></figcaption></figure>' : "";
+      '<figcaption><span class="d-cap">' + esc(e.docTitle || "") + '</span><span class="d-hint">اضغط الصورة للتكبير</span></figcaption>' +
+      (abbrKey(e.doc) ? '<p class="d-abbr"><span dir="ltr">' + esc(abbrKey(e.doc)) + ' = ' + esc(AB[abbrKey(e.doc)].en) + '</span> · ' + esc(AB[abbrKey(e.doc)].ar) + '</p>' : "") +
+      '</figure>' : "";
     return '<div class="ex-item' + (solved ? " solved" : "") + '" data-ex="' + lid + '#' + i + '">' + docHtml +
       '<div class="ex-q"><span class="n">' + (i + 1) + '.</span><span>' + e.q + '</span>' +
         (solved ? '<span class="ok-badge" title="محلول">✓</span>' : "") + '</div>' +
@@ -286,6 +308,19 @@
       '</div>' +
       '<div class="ex-sol"><ol>' + steps + '</ol>' +
         (e.final ? '<p class="ex-final"><b>النتيجة:</b> ' + e.final + '</p>' : "") + '</div></div>';
+  }
+
+  function docLine(l) {
+    var keys = [];
+    (EX[l.id] || []).forEach(function (e) {
+      var k = abbrKey(e.doc);
+      if (k && keys.indexOf(k) === -1) keys.push(k);
+    });
+    if (!keys.length) return "";
+    return '<p class="doc-line"><span class="dl-t">مستندات الحلقة:</span>' + keys.map(function (k) {
+      var first = DOC_FIRST[k] === l.id;
+      return '<span class="dl-item' + (first ? ' is-new' : '') + '"><span dir="ltr"><b>' + esc(k) + '</b> = ' + esc(AB[k].en) + '</span><span class="dl-ar">' + esc(AB[k].ar) + '</span>' + (first ? '<em>أول مرة</em>' : '') + '</span>';
+    }).join("") + '<a class="dl-all" href="#/glossary">كل الاختصارات ←</a></p>';
   }
 
   function renderLesson(id) {
@@ -323,7 +358,7 @@
           '<h2>ملخص الحلقة</h2><p>' + esc(l.summary) + '</p>' +
           '<h2>أهم النقاط</h2><ul class="points">' + l.points.map(function (p) { return "<li>" + esc(p) + "</li>"; }).join("") + '</ul>' +
           (window.PRACTICE && window.PRACTICE.sheets[l.id] ? '<div id="practice-slot"></div>' : "") +
-          (ex.length ? '<h2>تمارين (' + ex.length + ')</h2><p class="muted">اكتب إجابتك واضغط «تحقق» وشوف النتيجة فورًا، أو افتح الحل خطوة بخطوة.</p>' +
+          (ex.length ? '<h2>تمارين (' + ex.length + ')</h2><p class="muted">اكتب إجابتك واضغط «تحقق» وشوف النتيجة فورًا، أو افتح الحل خطوة بخطوة.</p>' + docLine(l) +
             '<div class="ex">' + ex.map(function (e, i) { return exBlock(e, l.id, i); }).join("") + '</div>' : "") +
           '<div id="iv-slot"></div>' +
           (terms.length ? '<p class="lgloss">مصطلحات الحلقة: ' + terms.map(function (g) {
@@ -529,11 +564,33 @@
   /* ================= المصطلحات ================= */
   var glState = { q: "", letter: "" };
 
+  function abbrTable() {
+    var rows = window.ABBR || [];
+    if (!rows.length) return "";
+    var docs = rows.filter(function (a) { return a.g !== "heard"; });
+    var heard = rows.filter(function (a) { return a.g === "heard"; });
+    function tr(a) {
+      return '<tr><td data-l="الكود"><b class="ab-k">' + esc(a.k) + '</b></td>' +
+        '<td data-l="الإنجليزي">' + esc(a.en) + '</td>' +
+        '<td data-l="المعنى">' + esc(a.ar) + '</td>' +
+        '<td data-l="مثال">' + esc(a.ex) + '</td></tr>';
+    }
+    var head = '<thead><tr><th>الكود</th><th>الاختصار بالإنجليزي كامل</th><th>معناه بالعربي</th><th>مثال من مستندات دلتا</th></tr></thead>';
+    return '<section class="abbr-sec" id="abbr">' +
+      '<h2>اختصارات المستندات</h2>' +
+      '<p class="abbr-lede">كل مستند في المنصة اسمه بيبدأ بكود من حرفين لتلاتة بيقول نوعه — زي TB-2026-11 يعني Trial Balance. الجدول ده بيفك كل كود، وتحته الاختصارات اللي هتسمعها في الحلقات والدفاتر اليدوية.</p>' +
+      '<div class="abbr-wrap"><table class="abbr">' + head + '<tbody>' + docs.map(tr).join("") + '</tbody></table></div>' +
+      (heard.length ? '<h3 class="abbr-h3">اختصارات هتسمعها في الشرح</h3>' +
+        '<div class="abbr-wrap"><table class="abbr is-heard">' + head + '<tbody>' + heard.map(tr).join("") + '</tbody></table></div>' : "") +
+      '</section>';
+  }
+
   function renderGlossary(term) {
     glState = { q: term || "", letter: "" };
     main.innerHTML = '<div class="hero" style="padding-bottom:0"><p class="kicker">مصطلحات</p>' +
       '<h1>قاموس المصطلحات المحاسبية</h1>' +
       '<p class="lede">' + GL.length + ' مصطلح إنجليزي بمعناه العربي ومثال سطر، ومربوط بالحلقة اللي بيظهر فيها.</p></div>' +
+      abbrTable() +
       '<div class="tools-bar">' +
         '<input class="search" id="gl-search" type="search" placeholder="ابحث بالمصطلح أو المعنى العربي…" aria-label="بحث في المصطلحات">' +
         '<div class="letters" id="gl-letters" role="group" aria-label="فلتر بالحرف"></div>' +
