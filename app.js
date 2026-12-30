@@ -61,6 +61,7 @@
     }
     s.lessons = s.lessons || {};
     s.ex = s.ex || {};
+    s.wk = s.wk || {};
     return s;
   }
 
@@ -71,7 +72,18 @@
     try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
   }
 
-  function lessonDone(id) { return !!(state.lessons[id] && state.lessons[id].done); }
+  function wkStepsOf(lid) {
+    var list = EX[lid] || [], e = list[0];
+    return (e && e.wk && e.wk.steps && e.wk.steps.length) ? e.wk.steps : null;
+  }
+  function wkTotal(lid) { var st = wkStepsOf(lid); return st ? st.length : 0; }
+  function wkDone(lid) { return state.wk[lid] || 0; }
+  function markWk(lid, n) { state.wk[lid] = n; save(); }
+  function lessonDone(id) {
+    var wt = wkTotal(id), et = (EX[id] || []).length;
+    if (!wt || !et) return false;
+    return wkDone(id) >= wt && exSolvedIn(id) >= et;
+  }
   function markLesson(id) {
     if (lessonDone(id)) return false;
     state.lessons[id] = { done: true, at: Date.now() };
@@ -235,7 +247,9 @@
     }).join("") + '<a class="dl-all" href="#/glossary">كل الاختصارات ←</a></p>';
   }
 
-  function workedBlock(e) {
+  function workedBlock(e, lid) {
+    var st = (e && e.wk && e.wk.steps) || null;
+    if (st && st.length) return wkBlock(e, lid, st);
     var steps = (e.steps || []).map(function (x) { return "<li>" + x + "</li>"; }).join("");
     return '<div class="worked">' + docFigure(e) +
       '<p class="wq">' + e.q + '</p>' +
@@ -243,6 +257,36 @@
       (e.t && window.TASKUI ? '<p class="ex-final"><b>الإجابة:</b> ' + window.TASKUI.solution(e) + '</p>'
         : (e.final ? '<p class="ex-final"><b>النتيجة:</b> ' + e.final + '</p>' : "")) +
       '</div>';
+  }
+
+  function wkNum(n) {
+    var v = Math.abs(n), s2 = v.toFixed(2).replace(/\.00$/, "");
+    var parts = s2.split("."), i = parts[0], out = "";
+    while (i.length > 3) { out = "," + i.slice(-3) + out; i = i.slice(0, -3); }
+    out = i + out + (parts[1] ? "." + parts[1] : "");
+    return (n < 0 ? "−" : "") + out;
+  }
+
+  function wkBlock(e, lid, st) {
+    var done = wkDone(lid);
+    var html = '<div class="worked wk" data-wk="' + lid + '">' + docFigure(e) +
+      '<p class="wq">' + e.q + '</p><ol class="wsteps wk-steps">';
+    st.forEach(function (s2, i) {
+      var ok = i < done;
+      html += '<li class="wk-step' + (ok ? " ok" : (i === done ? " now" : " lock")) + '" data-i="' + i + '">' +
+        '<div class="wk-q">' + s2.q + '</div>' +
+        (ok
+          ? '<div class="wk-val"><span class="wk-tick" aria-hidden="true">✓</span><b dir="ltr">' + wkNum(s2.a) + '</b>' + (s2.unit ? ' <span class="wk-unit">' + s2.unit + '</span>' : '') + '</div>'
+          : '<div class="wk-ans"><input class="wk-input" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" placeholder="اكتب الرقم…" aria-label="خطوة ' + (i + 1) + '"' + (i === done ? "" : " disabled") + '>' +
+            '<button class="wk-check" type="button"' + (i === done ? "" : " disabled") + '>تحقق</button></div>' +
+            '<p class="wk-fb" role="status" aria-live="polite"></p>') +
+        '</li>';
+    });
+    html += '</ol>';
+    if (done >= st.length && e.wk.result) {
+      html += '<p class="ex-final wk-res"><b>النتيجة:</b> ' + e.wk.result + '</p>';
+    }
+    return html + '</div>';
   }
 
   function stepCard(n, title, meta, body, open) {
@@ -373,7 +417,7 @@
       (terms.length ? '<div class="lterms" aria-label="مصطلحات الدرس">' + terms.map(chip).join("") + '</div>' : "") +
       (window.PRACTICE && window.PRACTICE.sheets[l.id] ? '<div id="practice-slot"></div>' : "");
 
-    var worked = ex.length ? workedBlock(ex[0]) : '<p class="muted">مفيش تمرين محلول في الدرس ده.</p>';
+    var worked = ex.length ? workedBlock(ex[0], l.id) : '<p class="muted">مفيش تمرين محلول في الدرس ده.</p>';
 
     var exBody = ex.length
       ? '<p class="muted">كل تمرين فعل واحد: اكتب رقم أو اختار أو صنّف. التصحيح بيقولك الخانة الغلط، والحل الكامل تحت كل تمرين.</p>' + docLine(l) +
@@ -393,8 +437,8 @@
           stepCard(4, "التمارين", ex.length ? ex.length + " تمارين" : "—", exBody, false) +
         '</div>' +
         '<div class="lesson-actions">' +
-          '<button class="btn-done' + (done ? " is-done" : "") + '" id="btn-done" type="button">' +
-            (done ? "✓ الدرس ده مكتمل" : "علّم الدرس كـ مكتمل") + '</button>' +
+          '<div class="btn-done' + (done ? " is-done" : "") + '" id="btn-done">' +
+            doneText(l) + '</div>' +
           (ex.length ? '<span class="ex-pill">' + exDone + ' من ' + ex.length + ' تمرين محلول</span>' : "") +
         '</div>' +
         '<div id="iv-slot"></div>' +
@@ -417,27 +461,81 @@
     var pslot = $("#practice-slot");
     if (pslot && window.PRACTICE) window.PRACTICE.render(pslot, l.id);
 
-    var v = $("#player");
-    if (v) {
-      var marked = false;
-      v.addEventListener("ended", function () { if (markLesson(l.id)) refreshDoneButton(); });
-      v.addEventListener("timeupdate", function () {
-        if (marked || !v.duration) return;
-        if (v.currentTime / v.duration >= 0.85) { marked = true; if (markLesson(l.id)) refreshDoneButton(); }
-      });
-    }
-
-    var btn = $("#btn-done");
-    if (btn) btn.addEventListener("click", function () { markLesson(l.id); refreshDoneButton(); });
-    function refreshDoneButton() {
-      var b = $("#btn-done");
-      if (!b) return;
-      b.classList.toggle("is-done", lessonDone(l.id));
-      b.textContent = lessonDone(l.id) ? "✓ الدرس ده مكتمل" : "علّم الدرس كـ مكتمل";
-    }
-
     bindExercises(l.id);
+    bindWorked(l.id);
     window.scrollTo(0, 0);
+  }
+
+  function doneText(l) {
+    if (lessonDone(l.id)) return "✓ الدرس ده مكتمل";
+    var wt = wkTotal(l.id), wd = wkDone(l.id), et = (EX[l.id] || []).length, ed = exSolvedIn(l.id);
+    if (!wt) return "الدرس ده لسه محتاج «حل معايا» تفاعلي — مش بيتحسب مكتمل";
+    var bits = [];
+    if (wd < wt) bits.push("حل معايا: " + wd + " من " + wt + " خطوة");
+    if (ed < et) bits.push("التمارين: " + ed + " من " + et);
+    return "ناقص " + bits.join(" · ");
+  }
+
+  function wkEqual(v, a) {
+    var n = norm(v).replace(/[−–]/g, "-").replace(/[,\s]/g, "").replace(/جنيه|ج\.م|%/g, "");
+    var x = parseFloat(n);
+    if (isNaN(x)) return false;
+    return Math.abs(x - a) < 0.005;
+  }
+
+  function bindWorked(lid) {
+    var wrap = $(".worked.wk");
+    if (!wrap) return;
+    var st = wkStepsOf(lid) || [];
+    function paint() {
+      var b = $("#btn-done");
+      if (b) { b.classList.toggle("is-done", lessonDone(lid)); b.textContent = doneText({ id: lid }); }
+      var pill = $(".ex-pill");
+      if (pill) pill.textContent = exSolvedIn(lid) + " من " + (EX[lid] || []).length + " تمرين محلول";
+    }
+    wrap.querySelectorAll(".wk-step").forEach(function (li) {
+      var i = parseInt(li.getAttribute("data-i"), 10);
+      var input = $(".wk-input", li), btn = $(".wk-check", li), fb = $(".wk-fb", li);
+      if (!input || !btn) return;
+      function run() {
+        var val = input.value;
+        if (!norm(val)) { fb.className = "wk-fb warn"; fb.textContent = "اكتب الرقم الأول."; return; }
+        if (wkEqual(val, st[i].a)) {
+          markWk(lid, i + 1);
+          if (i + 1 >= st.length) markEx(lid, 0, false);
+          var nxt = wrap.querySelectorAll(".wk-step")[i + 1];
+          li.classList.remove("now"); li.classList.add("ok");
+          li.innerHTML = '<div class="wk-q">' + st[i].q + '</div>' +
+            '<div class="wk-val"><span class="wk-tick" aria-hidden="true">✓</span><b dir="ltr">' + wkNum(st[i].a) + '</b>' +
+            (st[i].unit ? ' <span class="wk-unit">' + st[i].unit + '</span>' : '') + '</div>';
+          if (nxt) {
+            nxt.classList.remove("lock"); nxt.classList.add("now");
+            var ni = $(".wk-input", nxt), nb = $(".wk-check", nxt);
+            if (ni) ni.disabled = false; if (nb) nb.disabled = false;
+            var nf = $(".wk-fb", nxt); if (nf) { nf.className = "wk-fb ok"; nf.textContent = "صح ✓ كمّل للخطوة اللي بعدها."; }
+            if (ni) ni.focus();
+          } else if (st[i].result !== undefined) {}
+          if (i + 1 >= st.length) {
+            var res = (EX[lid] || [])[0].wk.result;
+            if (res && !$(".wk-res", wrap)) {
+              var p = document.createElement("p");
+              p.className = "ex-final wk-res";
+              p.innerHTML = "<b>النتيجة:</b> " + res;
+              wrap.appendChild(p);
+            }
+          }
+          paint();
+        } else {
+          fb.className = "wk-fb no";
+          fb.textContent = st[i].why || "الرقم مش مطابق — راجع الحساب وجرّب تاني.";
+        }
+      }
+      btn.addEventListener("click", run);
+      input.addEventListener("keydown", function (ev) { if (ev.key === "Enter") { ev.preventDefault(); run(); } });
+      input.addEventListener("input", function () { fb.className = "wk-fb"; fb.textContent = ""; });
+    });
+    var now = $(".wk-step.now .wk-input", wrap);
+    if (now) now.focus();
   }
 
   function bindExercises(lid) {

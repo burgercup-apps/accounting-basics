@@ -789,3 +789,31 @@ table.abbr td:nth-child(2){color:var(--ink);font-weight:600}
 .co-id{margin:0 0 12px;font-size:12.5px;line-height:1.9;color:var(--ink-2)}
 .co-sub{margin:14px 0 8px;font-size:14px;padding-top:10px;border-top:1px solid var(--line)}
 .btn.primary.wide{display:block;text-align:center;font-weight:800;font-size:15px;padding:14px;border-radius:14px;background:var(--gold);color:#fff;text-decoration:none;margin-top:4px}
+
+/* ==== حل معايا التفاعلي (خطوات بتتحل وتتصحح) ==== */
+.wk-steps{list-style:none;padding:0;margin:14px 0 0}
+.wk-step{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:13px 14px;margin-bottom:11px;transition:border-color var(--t),background var(--t)}
+.wk-step.now{border-color:var(--gold)}
+.wk-step.lock{opacity:.55}
+.wk-step.ok{border-color:rgba(14,159,110,.36);background:linear-gradient(160deg,#F3FCF8,#fff)}
+.wk-q{font-size:13.8px;font-weight:700;line-height:1.8}
+.wk-ans{display:flex;gap:8px;margin-top:11px}
+.wk-input{flex:1;min-width:0;font:inherit;font-size:17px;min-height:50px;padding:10px 13px;border-radius:12px;background:var(--tint);border:1px solid rgba(var(--acc-rgb),.22);color:var(--ink);direction:ltr;text-align:right;font-variant-numeric:tabular-nums}
+.wk-input::placeholder{color:#9A8FBA;font-size:14px}
+.wk-input:focus{outline:none;border-color:var(--gold)}
+.wk-input:disabled{opacity:.6}
+.wk-check{flex:0 0 auto;min-height:50px;padding:0 20px;border-radius:12px;border:0;font:inherit;font-size:15px;font-weight:800;background:linear-gradient(140deg,var(--gold-2),var(--gold));color:#1a1408;cursor:pointer}
+.wk-check:disabled{opacity:.45;cursor:default}
+.wk-fb{margin:9px 0 0;font-size:12.8px;line-height:1.7}
+.wk-fb:empty{display:none}
+.wk-fb.ok{color:#0E9F6E}
+.wk-fb.no{color:#D93025}
+.wk-fb.warn{color:var(--gold-2)}
+.wk-val{margin-top:10px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:18px}
+.wk-tick{color:#0E9F6E;font-weight:800}
+.wk-unit{color:var(--ink-3);font-size:12.5px}
+@media (max-width:560px){
+  .wk-ans{flex-direction:column}
+  .wk-check{width:100%;min-height:52px;font-size:16px}
+  .wk-input{min-height:56px;font-size:17px}
+}
