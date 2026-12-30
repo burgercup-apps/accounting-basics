@@ -111,11 +111,11 @@
     var lines = root.querySelector("#j-lines");
 
     root.querySelector("#j-add").addEventListener("click", function () {
-      lines.insertAdjacentHTML("beforeend", lineRow(lines.children.length));
+      lines.insertAdjacentHTML("beforeend", lineRow(lines.querySelectorAll(".jr:not(.jr-head)").length));
     });
     lines.addEventListener("click", function (ev) {
       if (!ev.target.classList.contains("jr-x")) return;
-      if (lines.children.length <= 2) return;
+      if (lines.querySelectorAll(".jr:not(.jr-head)").length <= 2) return;
       ev.target.closest(".jr").remove();
     });
 
@@ -127,7 +127,7 @@
         desc: root.querySelector("#j-desc").value.trim() || "قيد يومية",
         lines: []
       };
-      Array.prototype.forEach.call(lines.children, function (row) {
+      Array.prototype.forEach.call(lines.querySelectorAll(".jr:not(.jr-head)"), function (row) {
         var code = row.querySelector(".jr-acc").value;
         var dr = num(row.querySelector(".jr-dr").value);
         var cr = num(row.querySelector(".jr-cr").value);
