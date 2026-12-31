@@ -320,3 +320,8 @@ table.abbr th{background:#171A1F!important;color:#fff!important}
 /* ---------- اتجاه النص الإنجليزي جوه صفحة عربية ---------- */
 .wp-sheet-p.en,.wp-sheet-row.en,.en{direction:ltr;text-align:left;unicode-bidi:isolate}
 .en-inline{unicode-bidi:isolate;direction:ltr;display:inline-block;text-align:left}
+
+/* ---------- صفوف فلتر الحروف ---------- */
+#gl-letters{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+#gl-letters .letters{margin-top:0}
+#gl-letters-ar button,#gl-letters-ar{font-family:inherit}

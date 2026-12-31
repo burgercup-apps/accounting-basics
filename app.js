@@ -825,17 +825,43 @@
       if (q0) q0.value = term;
     }
 
-    var letters = {};
-    GL.forEach(function (g) { letters[g.t[0].toUpperCase()] = true; });
-    $("#gl-letters").innerHTML = '<button type="button" data-letter="" aria-pressed="true">الكل</button>' +
-      Object.keys(letters).sort().map(function (ch) {
-        return '<button type="button" data-letter="' + ch + '" aria-pressed="false">' + ch + '</button>';
-      }).join("");
+    var AR_ORDER = "أبتثجحخدذرزسشصضطظعغفقكلمنهوي";
+    function arFirst(v) {
+      var ch = String(v || "").trim().charAt(0);
+      if (!/[\u0600-\u06FF]/.test(ch)) return "";
+      if ("آأإٱ".indexOf(ch) >= 0) return "أ";
+      if (ch === "ة") return "ه";
+      if (ch === "ى") return "ي";
+      return ch;
+    }
+    var arSet = {}, enSet = {};
+    GL.forEach(function (g) {
+      var a = arFirst(g.ar);
+      if (a) arSet[a] = true;
+      var t = String(g.t || "").trim().charAt(0).toUpperCase();
+      if (/[A-Z]/.test(t)) enSet[t] = true;
+    });
+    function lettersRow(id, label, chars) {
+      return '<div class="letters" id="' + id + '" role="group" aria-label="' + label + '">' +
+        '<button type="button" data-letter="" aria-pressed="true">الكل</button>' +
+        chars.map(function (ch) {
+          return '<button type="button" data-letter="' + ch + '" aria-pressed="false">' + ch + '</button>';
+        }).join("") + '</div>';
+    }
+    $("#gl-letters").innerHTML =
+      lettersRow("gl-letters-ar", "فلتر بالحرف العربي", AR_ORDER.split("").filter(function (c) { return arSet[c]; })) +
+      lettersRow("gl-letters-en", "فلتر بالحرف الإنجليزي", Object.keys(enSet).sort());
 
     function paint() {
       var q = glState.q.trim().toLowerCase();
       var out = GL.filter(function (g) {
-        if (glState.letter && g.t[0].toUpperCase() !== glState.letter) return false;
+        if (glState.letter) {
+          var L = glState.letter;
+          var okLetter = /[\u0600-\u06FF]/.test(L)
+            ? arFirst(g.ar) === L
+            : String(g.t || "").trim().charAt(0).toUpperCase() === L;
+          if (!okLetter) return false;
+        }
         if (glState.doc && glDocOf(g) !== glState.doc) return false;
         if (!q) return true;
         var hay = [g.t, g.ar, g.ex, g.definition, g.def, g.mean, g.meaning, g.example, g.account, g.acc, g.mistake, g.wrong, g.common]
