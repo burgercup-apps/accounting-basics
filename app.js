@@ -309,7 +309,7 @@
       var planned = p.lessons.length - av.length;
       return '<li class="smap' + (nl && nl.partId === p.id ? " here" : "") + '">' +
         '<a href="#/path"><span class="sm-t">' + esc(p.step) + ' · ' + esc(p.title) + '</span>' +
-        '<span class="sm-c">' + dn + ' من ' + av.length + (planned ? ' · ' + planned + ' خطة' : '') + '</span></a>' +
+        '<span class="sm-c">' + dn + ' من ' + av.length + (planned ? ' · ' + planned + ' قريب' : '') + '</span></a>' +
         '<span class="bar"><i style="width:' + pp + '%"></i></span></li>';
     }).join("");
   }
@@ -340,7 +340,7 @@
         '<span class="num" aria-hidden="true">' + (l.num || '•') + '</span>' +
         '<span class="info"><span class="l-title">' + esc(l.title) + '</span>' +
         '<span class="l-sub">' + esc(l.desc || "") + '</span></span>' +
-        '<span class="state">خطة درس</span></div></li>';
+        '<span class="state">قريب</span></div></li>';
     }
     var done = lessonDone(l.id);
     var exList = EX[l.id] || [], exN = exList.length, exDone = exSolvedIn(l.id);
@@ -376,11 +376,11 @@
       var planned = p.lessons.length - av.length;
       return '<section class="stage' + (planned === p.lessons.length ? ' is-plan' : '') + '">' +
         '<div class="stage-h"><b>' + esc(p.step) + ' · ' + esc(p.title) + '</b>' +
-        '<span class="stage-c">' + dn + ' من ' + av.length + (planned ? ' · ' + planned + ' خطة' : '') + '</span></div>' +
+        '<span class="stage-c">' + dn + ' من ' + av.length + (planned ? ' · ' + planned + ' قريب' : '') + '</span></div>' +
         '<p class="stage-d">' + esc(p.desc) + '</p>' +
         '<span class="bar"><i style="width:' + pp + '%"></i></span>' +
         '<ul class="stage-l">' + p.lessons.map(function (l) {
-          var st = lessonDone(l.id) ? 'مكتمل ✓' : (l.planned ? 'خطة' : 'مفتوح');
+          var st = lessonDone(l.id) ? 'مكتمل ✓' : (l.planned ? 'قريب' : 'مفتوح');
           return '<li><span class="ln">' + l.num + '</span>' +
             (l.planned ? '<span class="lt plan">' + esc(l.title) + '</span>'
                        : '<a class="lt" href="#/lesson/' + l.id + '">' + esc(l.title) + '</a>') +
