@@ -548,20 +548,25 @@
       sheet.querySelector(".wp-sheet-t").textContent = name;
       sheet.querySelector(".wp-sheet-b").innerHTML = '<p class="wp-sheet-p">المصطلح ده لسه مش في القاموس.</p>';
     } else {
-      var def = g.definition || g.def || g.mean || g.meaning || g.ex || "";
+      var def = isEn()
+        ? (g.def || g.definition || g.mean || g.meaning || "")
+        : (g.definition || g.defAr || g.def || g.mean || g.meaning || "");
       var ex = g.example || g.ex2 || g.ex || "";
       var acc = g.account || g.acc || "";
       var mis = g.mistake || g.wrong || g.common || "";
+      var showAr = g.ar && String(g.ar).trim() !== String(g.t).trim();
       sheet.querySelector(".wp-sheet-t").innerHTML = '<span class="hl">' + esc(g.t) + '</span>' +
-        (g.ar ? ' <span class="arrow">←</span> <span class="hl-ar">' + esc(g.ar) + '</span>' : "");
-      var ltitle = g.ref ? lessonTitle(g.ref) : "";
+        (showAr ? ' <span class="arrow">←</span> <span class="hl-ar">' + esc(g.ar) + '</span>' : "");
+      var refs = Array.isArray(g.ref) ? g.ref.slice() : (g.ref ? String(g.ref).split(',') : []);
+      var firstRef = refs.map(function (x) { return String(x).trim(); }).filter(function (x) { return x; })[0] || "";
+      var ltitle = firstRef ? lessonTitle(firstRef) : "";
       function vcls(v) { return mostlyEnglish(v) ? " en" : ""; }
       sheet.querySelector(".wp-sheet-b").innerHTML =
         (def ? '<p class="wp-sheet-p' + vcls(def) + '">' + esc(def) + '</p>' : "") +
         (ex ? '<p class="wp-sheet-row"><span>مثال:</span> <span class="en-inline' + vcls(ex) + '">' + esc(ex) + '</span></p>' : "") +
         (acc && acc !== "—" ? '<p class="wp-sheet-row"><span>الحساب:</span> <span class="en-inline' + vcls(acc) + '">' + esc(acc) + '</span></p>' : "") +
         (mis ? '<p class="wp-sheet-row bad"><span>الغلطة الشائعة:</span> <span class="en-inline' + vcls(mis) + '">' + esc(mis) + '</span></p>' : "") +
-        (ltitle ? '<a class="wp-sheet-go" href="#/lesson/' + esc(g.ref) + '">افتح الدرس: ' + esc(ltitle) + '</a>' : "");
+        (ltitle ? '<a class="wp-sheet-go" href="#/lesson/' + esc(firstRef) + '">افتح الدرس: ' + esc(ltitle) + '</a>' : "");
     }
     sheet.hidden = false;
     document.body.style.overflow = "hidden";

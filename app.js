@@ -8,7 +8,16 @@
     (window.GLOSSARY || []),
     (window.GLOSSARY_ODOO || []),
     (window.GLOSSARY_EN || []).map(function (g) { var c = {}; for (var k in g) c[k] = g[k]; c._en = 1; return c; })
-  ).sort(function (a, b) { return a.t.toLowerCase() < b.t.toLowerCase() ? -1 : 1; });
+  );
+  // القاموس العربي الأول: أي مصطلح موجود في العربي ميتكررش من الإنجليزي
+  var _seen = {};
+  GL = GL.filter(function (g) {
+    var k = String(g.t || "").toLowerCase();
+    if (!k) return false;
+    if (_seen[k]) return false;
+    _seen[k] = 1;
+    return true;
+  }).sort(function (a, b) { return a.t.toLowerCase() < b.t.toLowerCase() ? -1 : 1; });
 
   /* فلتر بالمستند */
   var GL_DOCS = [
@@ -419,7 +428,14 @@
     var next = idx > -1 && idx < avail.length - 1 ? avail[idx + 1] : null;
 
     var ex = EX[l.id] || [];
-    var terms = GL.filter(function (g) { return g.ref === l.id || (g.also && g.also.split(',').indexOf(l.id) !== -1); });
+    function refsOf(g) {
+      var out = [];
+      if (Array.isArray(g.ref)) out = out.concat(g.ref);
+      else if (g.ref) out = out.concat(String(g.ref).split(','));
+      if (g.also) out = out.concat(String(g.also).split(','));
+      return out.map(function (x) { return String(x).trim(); }).filter(function (x) { return x; });
+    }
+    var terms = GL.filter(function (g) { return refsOf(g).indexOf(l.id) !== -1; });
     function chip(g) {
       return '<a class="lterm" href="#/library/' + encodeURIComponent(g.t) + '"><b>' + esc(g.t) + '</b><span>' + esc(g.ar) + '</span></a>';
     }
@@ -826,13 +842,13 @@
         return hay.indexOf(q) !== -1;
       });
       $("#gl-list").innerHTML = out.map(function (g) {
-        var refs = [g.ref].concat((g.also || "").split(',')).filter(function (x) { return x; });
+        var refs = refsOf(g);
         var ref = refs.map(function (id) {
           var lesson = lessonById[id];
           if (!lesson) return "";
           return lesson.planned ? esc(lesson.title) + ' · خطة درس' : '<a href="#/lesson/' + lesson.id + '">' + esc(lesson.title) + '</a>';
         }).filter(function (x) { return x; }).join(' · ');
-        var def = g.definition || g.def || g.mean || g.meaning || "";
+        var def = g.definition || g.defAr || g.def || g.mean || g.meaning || "";
         var ex = g.example || g.ex2 || g.ex || "";
         var acc = g.account || g.acc || "";
         var mis = g.mistake || g.wrong || g.common || "";
