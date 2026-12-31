@@ -438,30 +438,82 @@
   }
 
   function renderPath() {
+    var nl = nextLesson();
+    var chips = [["all", "الكل"], ["ready", "جاهز"], ["soon", "قريب"], ["done", "خلصته"]];
     var html = '<div class="hero" style="padding-bottom:0"><p class="kicker">المسار</p>' +
       '<h1>المراحل والدروس</h1>' +
-      '<p class="lede">' + SITE.parts.length + ' مراحل. كل مرحلة بتفتح اللي بعدها لما تخلصها، وكل درس ٤ خطوات: محاضرة، ملخص، حل معايا، تمارين.</p></div>';
-    html += SITE.parts.map(function (p) {
+      '<p class="lede">' + SITE.parts.length + ' مراحل · ' + totals().lessonsTotal + ' درس. افتح المرحلة اللي إنت فيها، وافلتر اللي إنت عايزه.</p></div>';
+    html += '<div class="pf-bar">' +
+      '<input class="pf-q" id="pf-q" type="search" placeholder="ابحث باسم الدرس أو بالإنجليزي…" aria-label="بحث في الدروس">' +
+      '<div class="pf-chips">' + chips.map(function (c) {
+        return '<button class="pf-chip' + (c[0] === "all" ? " on" : "") + '" type="button" data-f="' + c[0] + '">' + c[1] + '</button>';
+      }).join("") + '</div></div>';
+
+    html += '<div id="pf-list">' + SITE.parts.map(function (p) {
       var av = p.lessons.filter(function (l) { return !l.planned; });
       var dn = av.filter(function (l) { return lessonDone(l.id); }).length;
       var pp = av.length ? Math.round((dn / av.length) * 100) : 0;
       var planned = p.lessons.length - av.length;
       var hasVideo = p.lessons.some(function (l) { return !l.planned && l.video; });
-      return '<section class="stage' + (planned === p.lessons.length ? ' is-plan' : '') + '">' +
-        '<div class="stage-h"><b>' + esc(p.step) + ' · ' + esc(p.title) + '</b>' +
-        '<span class="stage-c">' + stageMeta(dn, p.lessons.length, av.length) + '</span></div>' +
-        (hasVideo ? '<button class="dl-stage" type="button" data-dl-stage="' + esc(p.id) + '" data-label="حمّل المرحلة للطريق">حمّل المرحلة للطريق</button>' : '') +
-        '<p class="stage-d">' + esc(p.desc) + '</p>' +
-        '<span class="bar"><i style="width:' + pp + '%"></i></span>' +
-        '<ul class="stage-l">' + p.lessons.map(function (l) {
-          var st = lessonDone(l.id) ? 'مكتمل ✓' : (l.planned ? 'قريب' : 'مفتوح');
-          return '<li><span class="ln">' + l.num + '</span>' +
-            (l.planned ? '<span class="lt plan">' + esc(l.title) + '</span>'
-                       : '<a class="lt" href="#/lesson/' + l.id + '">' + esc(l.title) + '</a>') +
-            '<span class="ls ' + (lessonDone(l.id) ? 'ok' : (l.planned ? 'pl' : '')) + '">' + st + '</span></li>';
-        }).join("") + '</ul></section>';
-    }).join("");
+      var open = nl && nl.partId === p.id;
+      return '<section class="stage pstage' + (planned === p.lessons.length ? ' is-plan' : '') + (open ? ' open' : '') + '" data-part="' + esc(p.id) + '">' +
+        '<button class="stage-h pstage-h" type="button" aria-expanded="' + (open ? "true" : "false") + '">' +
+          '<b>' + esc(p.step) + ' · ' + esc(p.title) + '</b>' +
+          '<span class="stage-c">' + stageMeta(dn, p.lessons.length, av.length) + '</span>' +
+          '<span class="chev" aria-hidden="true">⌄</span>' +
+        '</button>' +
+        '<div class="stage-b">' +
+          '<p class="stage-d">' + esc(p.desc) + '</p>' +
+          '<span class="bar"><i style="width:' + pp + '%"></i></span>' +
+          (hasVideo ? '<button class="dl-stage" type="button" data-dl-stage="' + esc(p.id) + '" data-label="حمّل المرحلة للطريق">حمّل المرحلة للطريق</button>' : '') +
+          '<ul class="stage-l">' + p.lessons.map(function (l) {
+            var st = lessonDone(l.id) ? "done" : (l.planned ? "soon" : "ready");
+            var label = st === "done" ? "مكتمل ✓" : (st === "soon" ? "قريب" : "مفتوح");
+            return '<li data-s="' + st + '" data-t="' + esc((l.title + " " + (l.en || "")).toLowerCase()) + '">' +
+              '<span class="ln">' + l.num + '</span>' +
+              (l.planned ? '<span class="lt plan">' + esc(l.title) + '</span>'
+                         : '<a class="lt" href="#/lesson/' + l.id + '">' + esc(l.title) + '</a>') +
+              '<span class="ls ' + (st === "done" ? "ok" : (st === "soon" ? "pl" : "")) + '">' + label + '</span></li>';
+          }).join("") + '</ul>' +
+        '</div></section>';
+    }).join("") + '</div>';
+
     main.innerHTML = html;
+
+    var q = $("#pf-q");
+    var filter = "all";
+    function apply() {
+      var term = (q && q.value || "").trim().toLowerCase();
+      $$(".pstage").forEach(function (st) {
+        var shown = 0;
+        st.querySelectorAll(".stage-l li").forEach(function (li) {
+          var state = li.getAttribute("data-s");
+          var okF = filter === "all" || state === filter;
+          var okS = !term || (li.getAttribute("data-t") || "").indexOf(term) !== -1;
+          var vis = okF && okS;
+          li.hidden = !vis;
+          if (vis) shown++;
+        });
+        st.hidden = shown === 0;
+        if (term || filter !== "all") st.classList.toggle("open", shown > 0);
+      });
+    }
+    $$(".pf-chip").forEach(function (b) {
+      b.addEventListener("click", function () {
+        filter = b.getAttribute("data-f");
+        $$(".pf-chip").forEach(function (x) { x.classList.toggle("on", x === b); });
+        apply();
+      });
+    });
+    if (q) q.addEventListener("input", apply);
+    $$(".pstage-h").forEach(function (h) {
+      h.addEventListener("click", function () {
+        var st = h.parentNode;
+        var open = !st.classList.contains("open");
+        st.classList.toggle("open", open);
+        h.setAttribute("aria-expanded", open ? "true" : "false");
+      });
+    });
     window.scrollTo(0, 0);
   }
 

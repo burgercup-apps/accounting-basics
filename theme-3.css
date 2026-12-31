@@ -496,3 +496,16 @@ body.is-offline .site-head{border-bottom-color:#E9DFC0}
 .q-t{margin:0;font-size:14.5px;line-height:1.7;color:#171A1F}
 .q-f{display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-size:12px;color:#8C8779}
 .q-del{background:#F6F4EE;border:0;border-radius:10px;padding:5px 10px;font:inherit;font-size:12px;font-weight:700;color:#A23B2A;cursor:pointer}
+
+/* صفحة المسار: بحث + فلاتر + أكورديون لكل مرحلة */
+.pf-bar{display:flex;flex-direction:column;gap:10px;margin:10px 0 16px}
+.pf-q{width:100%;box-sizing:border-box;border:0;background:#fff;border-radius:16px;padding:12px 14px;font:inherit;font-size:14px;color:#171A1F;box-shadow:0 3px 14px rgba(23,26,31,.07)}
+.pf-q:focus{outline:2px solid #C9A22755}
+.pf-chips{display:flex;gap:8px;flex-wrap:wrap}
+.pf-chip{background:#fff;border:0;border-radius:12px;padding:8px 14px;font:inherit;font-size:13px;font-weight:700;color:#171A1F;box-shadow:0 2px 10px rgba(23,26,31,.06);cursor:pointer}
+.pf-chip.on{background:#171A1F;color:#FAF9F6}
+.pstage-h{width:100%;background:none;border:0;display:flex;align-items:center;gap:10px;justify-content:space-between;padding:0;margin:0;font:inherit;color:inherit;cursor:pointer;text-align:right}
+.pstage-h .chev{color:#8C8779;transition:transform .18s;font-size:14px}
+.pstage.open .pstage-h .chev{transform:rotate(180deg)}
+.stage-b{display:none}
+.pstage.open .stage-b{display:block}
