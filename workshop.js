@@ -3,8 +3,67 @@
 (function () {
   "use strict";
 
-  var W = window.WORKSHOP || null;
+  var W = null;
+  var WID = null;
   var KEY = "ws.v1.entries";
+  var SPOTS = [
+    { id: "delta", data: "WORKSHOP", lang: "ar" },
+    { id: "northbridge", data: "WORKSHOP_EN", lang: "en" }
+  ];
+  function spots() {
+    return SPOTS.filter(function (sp) {
+      var d = window[sp.data];
+      return d && d.tasks && d.tasks.length;
+    });
+  }
+  function spotById(id) {
+    var all = spots();
+    for (var i = 0; i < all.length; i++) if (all[i].id === id) return all[i];
+    return null;
+  }
+  function keyFor() { return KEY + "." + (WID || "x"); }
+  function isEn() { var sp = spotById(WID); return !!(sp && sp.lang === "en"); }
+  var LBL = {
+    ar: {
+      supplier: "المورد", customer: "العميل", buyer: "المشتري", payee: "المدفوع له",
+      item: "البيان", qty: "الكمية", unitPrice: "سعر الوحدة", total: "الإجمالي",
+      subtotal: "الإجمالي قبل الضريبة", vat: "ض.ق.م", exempt: " — معفى",
+      date: "التاريخ", desc: "البيان", debit: "مدين", credit: "دائن", balance: "الرصيد",
+      openBal: "رصيد افتتاحي", closeBal: "رصيد آخر الفترة", account: "الحساب", holder: "صاحب الحساب",
+      name: "الاسم", role: "الوظيفة", basic: "أساسي", allow: "بدلات", ded: "خصم", net: "الصافي",
+      bookQty: "دفتر", countQty: "جرد", diff: "الفرق", cost: "التكلفة", value: "القيمة",
+      asset: "الأصل", costAsset: "تكلفة الأصل", life: "العمر الإنتاجي", method: "طريقة الإهلاك",
+      salvage: "قيمة الإنقاذ", annual: "الإهلاك السنوي", monthly: "إهلاك الشهر",
+      accBefore: "مجمع الإهلاك قبل", accAfter: "مجمع الإهلاك بعد", bookAfter: "القيمة الدفترية بعد",
+      outputVat: "ض.ق.م مخرجات (بيع)", inputVat: "ض.ق.م مدخلات (شراء)", netPayable: "الصافي المستحق للمصلحة",
+      warehouse: "المستودع", committee: "لجنة الجرد", bank: "البنك", accNo: "الحساب",
+      revClose: "إقفال الإيرادات", expTotal: "إجمالي المصروفات", netProfit: "صافي الربح",
+      retainedBefore: "أرباح محتجزة قبل", retainedAfter: "أرباح محتجزة بعد", years: "سنة",
+      drawFor: "ادفعوا لأمر", amount: "المبلغ", drawer: "الساحب", deposit: "الإيداع", terms: "الشروط: ",
+      period: "الفترة: ", onAccount: "على حساب: ", maba: "تكلفة البضاعة المبيعة (من كارت الصنف): ",
+      totalRow: "الإجمالي", sign: "التوقيع", egp: "جنيه مصري", collected: "المبلغ المحصّل", paid: "المبلغ المصروف"
+    },
+    en: {
+      supplier: "Supplier", customer: "Customer", buyer: "Buyer", payee: "Payee",
+      item: "Description", qty: "Qty", unitPrice: "Unit price", total: "Total",
+      subtotal: "Subtotal", vat: "VAT", exempt: " — exempt",
+      date: "Date", desc: "Description", debit: "Debit", credit: "Credit", balance: "Balance",
+      openBal: "Opening balance", closeBal: "Closing balance", account: "Account", holder: "Account holder",
+      name: "Name", role: "Role", basic: "Basic", allow: "Allowances", ded: "Deductions", net: "Net",
+      bookQty: "Book qty", countQty: "Counted", diff: "Diff", cost: "Cost", value: "Value",
+      asset: "Asset", costAsset: "Asset cost", life: "Useful life", method: "Method",
+      salvage: "Salvage value", annual: "Annual depreciation", monthly: "Monthly depreciation",
+      accBefore: "Accumulated before", accAfter: "Accumulated after", bookAfter: "Book value after",
+      outputVat: "Output VAT (sales)", inputVat: "Input VAT (purchases)", netPayable: "Net payable to authority",
+      warehouse: "Warehouse", committee: "Count committee", bank: "Bank", accNo: "Account",
+      revClose: "Close revenue", expTotal: "Total expenses", netProfit: "Net profit",
+      retainedBefore: "Retained earnings before", retainedAfter: "Retained earnings after", years: "years",
+      drawFor: "Pay to the order of", amount: "Amount", drawer: "Drawer", deposit: "Deposit to", terms: "Terms: ",
+      period: "Period: ", onAccount: "Against invoice: ", maba: "Cost of goods sold (item card): ",
+      totalRow: "Total", sign: "Signature", egp: "EGP", collected: "Amount received", paid: "Amount paid"
+    }
+  };
+  function T(k) { return (LBL[isEn() ? "en" : "ar"][k]) || k; }
   var TAB = "doc";
   var LACC = null;
   var POST_OPEN = null;
@@ -37,9 +96,11 @@
     return m ? num(m[1]) : null;
   }
   var MONTHS = ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"];
+  var MONTHS_EN = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
   function dateAr(iso) {
     var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso || ""));
     if (!m) return String(iso || "");
+    if (isEn()) return Number(m[3]) + " " + MONTHS_EN[Number(m[2]) - 1] + " " + m[1];
     return Number(m[3]) + " " + MONTHS[Number(m[2]) - 1] + " " + m[1];
   }
   function shortAcc(a) {
@@ -53,12 +114,19 @@
   /* ---------- الحالة ---------- */
   function load() {
     try {
-      var v = JSON.parse(localStorage.getItem(KEY) || "[]");
+      var v = JSON.parse(localStorage.getItem(keyFor()) || "[]");
       if (Array.isArray(v)) return v.filter(function (e) { return e && e.id && e.lines && e.lines.length; });
     } catch (e) {}
     return [];
   }
-  function save(list) { try { localStorage.setItem(KEY, JSON.stringify(list)); } catch (e) {} }
+  function save(list) { try { localStorage.setItem(keyFor(), JSON.stringify(list)); } catch (e) {} }
+  function loadFor(id) {
+    try {
+      var v = JSON.parse(localStorage.getItem(KEY + "." + id) || "[]");
+      if (Array.isArray(v)) return v.filter(function (e) { return e && e.id; });
+    } catch (e) {}
+    return [];
+  }
   function ids(entries) { return entries.map(function (e) { return e.id; }); }
 
   /* ---------- نوع المستند ---------- */
@@ -82,8 +150,9 @@
   function money(n) { return fmt(num(n)); }
   function regLine(p) {
     var out = [];
-    if (p && p.taxId && p.taxId !== "—") out.push("رقم ضريبي " + p.taxId);
-    if (p && p.phone && p.phone !== "—") out.push("ت " + p.phone);
+    var en = isEn();
+    if (p && p.taxId && p.taxId !== "—") out.push((en ? "Tax ID " : "رقم ضريبي ") + p.taxId);
+    if (p && p.phone && p.phone !== "—") out.push((en ? "Tel " : "ت ") + p.phone);
     return out.join(" · ");
   }
   function letterheadOf(p) {
@@ -115,7 +184,7 @@
   function itemsTbl(d) {
     var its = d.items || [];
     if (!its.length) return "";
-    return '<table class="wp-tbl"><thead><tr><th>البيان</th><th>الكمية</th><th>سعر الوحدة</th><th>الإجمالي</th></tr></thead><tbody>' +
+    return '<table class="wp-tbl"><thead><tr><th>' + T("item") + '</th><th>' + T("qty") + '</th><th>' + T("unitPrice") + '</th><th>' + T("total") + '</th></tr></thead><tbody>' +
       its.map(function (it) {
         return '<tr><td class="wp-desc">' + esc(it.desc || "") + '</td>' +
           '<td>' + (it.qty != null ? fmt(it.qty) + (it.unit ? " " + esc(it.unit) : "") : "—") + '</td>' +
@@ -128,9 +197,9 @@
   }
   function totalsTbl(d) {
     var o = '<div class="wp-tot">';
-    if (d.subtotal != null) o += rowL("الإجمالي قبل الضريبة", money(d.subtotal));
-    if (d.vat != null) o += rowL("ض.ق.م" + (d.vatRate && d.vatRate !== "معفى" ? " " + esc(d.vatRate) : (d.vatRate === "معفى" ? " — معفى" : "")), money(d.vat));
-    if (d.total != null) o += rowL("الإجمالي", money(d.total), "grand");
+    if (d.subtotal != null) o += rowL(T("subtotal"), money(d.subtotal));
+    if (d.vat != null) o += rowL(T("vat") + (d.vatRate && d.vatRate !== "معفى" && d.vatRate !== "exempt" ? " " + esc(d.vatRate) : (/معفى|exempt/.test(d.vatRate || "") ? T("exempt") : "")), money(d.vat));
+    if (d.total != null) o += rowL(T("total"), money(d.total), "grand");
     return o + '</div>';
   }
   function foot(d) {
@@ -142,8 +211,8 @@
   }
   function metaLine(d) {
     var bits = [];
-    if (d.paymentTerms && d.paymentTerms !== "—") bits.push("الشروط: " + d.paymentTerms);
-    if (d.period) bits.push("الفترة: " + d.period);
+    if (d.paymentTerms && d.paymentTerms !== "—") bits.push(T("terms") + d.paymentTerms);
+    if (d.period) bits.push(T("period") + d.period);
     if (d.service) bits.push(d.service);
     return bits.length ? '<p class="wp-meta">' + esc(bits.join(" · ")) + '</p>' : "";
   }
@@ -155,16 +224,16 @@
     var sell = /sale/.test(d.type);
     var issuer = sell ? d.seller : (d.seller || d.vendor);
     return head(d, d.title, issuer) +
-      partyBlock(sell ? "العميل" : "المورد", sell ? d.buyer : (d.seller || d.vendor)) +
+      partyBlock(sell ? T("customer") : T("supplier"), sell ? d.buyer : (d.seller || d.vendor)) +
       metaLine(d) + itemsTbl(d) + totalsTbl(d) +
-      (d.costOfGoods ? '<p class="wp-note-in">تكلفة البضاعة المبيعة (من كارت الصنف): <b>' + money(d.costOfGoods) + '</b></p>' : "") +
+      (d.costOfGoods ? '<p class="wp-note-in">' + T("maba") + '<b>' + money(d.costOfGoods) + '</b></p>' : "") +
       (d.notes ? '<p class="wp-note-in">' + esc(d.notes) + '</p>' : "") + foot(d);
   }
 
   function rReceipt(d) {
     return head(d, d.title, d.to) +
       '<div class="wp-receipt">' +
-      '<div class="wp-rc-amt"><span>المبلغ المحصّل</span><b>' + money(d.amount) + '</b><small>جنيه مصري</small></div>' +
+      '<div class="wp-rc-amt"><span>' + T("collected") + '</span><b>' + money(d.amount) + '</b><small>' + T("egp") + '</small></div>' +
       '<div class="wp-rc-grid">' +
       '<div><span>من</span><b>' + esc((d.from && d.from.name) || "") + '</b></div>' +
       '<div><span>طريقة التحصيل</span><b>' + esc(d.method || "") + '</b></div>' +
@@ -180,19 +249,19 @@
       '<span class="wp-ch-no">' + esc(d.chequeNo ? "شيك رقم " + d.chequeNo : "") + '</span></div>' +
       '<div class="wp-ch-date">التاريخ: <b>' + esc(dateAr(d.date)) + '</b>' +
       (d.dueDate && d.dueDate !== "—" ? ' · استحقاق: ' + esc(dateAr(d.dueDate)) : "") + '</div>' +
-      '<div class="wp-ch-pay"><span>ادفعوا لأمر</span><b>' + esc((d.drawee && d.drawee.name) || "") + '</b></div>' +
-      '<div class="wp-ch-amt"><span>المبلغ</span><b>' + money(d.amount) + '</b><small>' + esc(d.amountWords || "") + '</small></div>' +
-      '<div class="wp-ch-two"><div><span>الساحب</span><b>' + esc((d.drawer && d.drawer.name) || "") + '</b></div>' +
-      '<div><span>الإيداع</span><b>' + esc(d.depositAccount || "") + '</b></div></div>' +
-      (d.againstInvoice ? '<p class="wp-note-in">على حساب: ' + esc(d.againstInvoice) + '</p>' : "") +
+      '<div class="wp-ch-pay"><span>' + T("drawFor") + '</span><b>' + esc((d.drawee && d.drawee.name) || "") + '</b></div>' +
+      '<div class="wp-ch-amt"><span>' + T("amount") + '</span><b>' + money(d.amount) + '</b><small>' + esc(d.amountWords || "") + '</small></div>' +
+      '<div class="wp-ch-two"><div><span>' + T("drawer") + '</span><b>' + esc((d.drawer && d.drawer.name) || "") + '</b></div>' +
+      '<div><span>' + T("deposit") + '</span><b>' + esc(d.depositAccount || "") + '</b></div></div>' +
+       (d.againstInvoice ? '<p class="wp-note-in">' + T("onAccount") + esc(d.againstInvoice) + '</p>' : "") +
       '<div class="wp-ch-sign"><span>' + esc(d.signature || "توقيع الساحب") + '</span><i></i></div>' +
       '<div class="wp-ch-micr">' + esc(String(d.chequeNo || "").padStart(6, "0")) + ' ⑆ ' + esc(String(d.number || "").replace(/\D/g, "")) + ' ⑆</div>' +
       '</div>';
   }
 
   function rPayment(d) {
-    return head(d, d.title, d.payer) + partyBlock("المدفوع له", d.payee) + metaLine(d) +
-      '<div class="wp-rc-amt"><span>المبلغ المصروف</span><b>' + money(d.amount) + '</b><small>جنيه مصري</small></div>' +
+    return head(d, d.title, d.payer) + partyBlock(T("payee"), d.payee) + metaLine(d) +
+      '<div class="wp-rc-amt"><span>' + T("paid") + '</span><b>' + money(d.amount) + '</b><small>' + T("egp") + '</small></div>' +
       '<div class="wp-rc-grid">' +
       '<div><span>طريقة الصرف</span><b>' + esc(d.method || "") + '</b></div>' +
       '<div><span>شيك رقم</span><b>' + esc(d.chequeNo || "—") + '</b></div>' +
@@ -205,15 +274,15 @@
   function rPayroll(d) {
     var emps = d.employees || [];
     return head(d, d.title, d.payer) +
-      '<div class="wp-bank-head"><span>البنك: ' + esc(((d.bank && d.bank.name) || "") + (d.bank && d.bank.branch ? " — " + d.bank.branch : "")) + '</span>' +
-      '<span>الحساب: ' + esc((d.bank && d.bank.accountNo) || "") + '</span></div>' +
-      '<table class="wp-tbl"><thead><tr><th>الاسم</th><th>الوظيفة</th><th>أساسي</th><th>بدلات</th><th>خصم</th><th>الصافي</th></tr></thead><tbody>' +
+      '<div class="wp-bank-head"><span>' + T("bank") + ': ' + esc(((d.bank && d.bank.name) || "") + (d.bank && d.bank.branch ? " — " + d.bank.branch : "")) + '</span>' +
+      '<span>' + T("accNo") + ': ' + esc((d.bank && d.bank.accountNo) || "") + '</span></div>' +
+      '<table class="wp-tbl"><thead><tr><th>' + T("name") + '</th><th>' + T("role") + '</th><th>' + T("basic") + '</th><th>' + T("allow") + '</th><th>' + T("ded") + '</th><th>' + T("net") + '</th></tr></thead><tbody>' +
       emps.map(function (e) {
         return '<tr><td class="wp-desc">' + esc(e.name) + '</td><td>' + esc(e.role || "") + '</td>' +
           '<td class="wp-amt">' + money(e.basic) + '</td><td class="wp-amt">' + money(e.allowances) + '</td>' +
           '<td class="wp-amt">' + money(e.deductions) + '</td><td class="wp-amt"><b>' + money(e.net) + '</b></td></tr>';
       }).join("") +
-      (d.totals ? '<tr class="wp-trow"><td>الإجمالي</td><td></td><td class="wp-amt">' + money(d.totals.basic) + '</td>' +
+      (d.totals ? '<tr class="wp-trow"><td>' + T("totalRow") + '</td><td></td><td class="wp-amt">' + money(d.totals.basic) + '</td>' +
         '<td class="wp-amt">' + money(d.totals.allowances) + '</td><td class="wp-amt">' + money(d.totals.deductions) + '</td>' +
         '<td class="wp-amt"><b>' + money(d.totals.net) + '</b></td></tr>' : "") +
       '</tbody></table>' + metaLine(d) + foot(d);
@@ -222,41 +291,41 @@
   function rBank(d) {
     var movs = d.movements || [];
     return head(d, d.title, { name: (d.bank && d.bank.name) || "", address: (d.bank && d.bank.branch) || "", phone: "" }) +
-      '<div class="wp-bank-head"><span>صاحب الحساب: ' + esc((d.accountHolder && d.accountHolder.name) || "") + '</span>' +
-      '<span>الحساب: ' + esc(d.accountNo || "") + '</span></div>' +
-      '<table class="wp-tbl wp-tbl-bank"><thead><tr><th>التاريخ</th><th>البيان</th><th>مدين</th><th>دائن</th><th>الرصيد</th></tr></thead><tbody>' +
-      '<tr class="wp-trow"><td colspan="2">رصيد افتتاحي</td><td>—</td><td>—</td><td class="wp-amt"><b>' + money(d.openingBalance) + '</b></td></tr>' +
+      '<div class="wp-bank-head"><span>' + T("holder") + ': ' + esc((d.accountHolder && d.accountHolder.name) || "") + '</span>' +
+      '<span>' + T("accNo") + ': ' + esc(d.accountNo || "") + '</span></div>' +
+      '<table class="wp-tbl wp-tbl-bank"><thead><tr><th>' + T("date") + '</th><th>' + T("desc") + '</th><th>' + T("debit") + '</th><th>' + T("credit") + '</th><th>' + T("balance") + '</th></tr></thead><tbody>' +
+      '<tr class="wp-trow"><td colspan="2">' + T("openBal") + '</td><td>—</td><td>—</td><td class="wp-amt"><b>' + money(d.openingBalance) + '</b></td></tr>' +
       movs.map(function (m) {
         return '<tr><td class="wp-c">' + esc(dateAr(m.date)) + '</td><td class="wp-desc">' + esc(m.desc) + '</td>' +
           '<td class="wp-amt">' + (num(m.debit) ? money(m.debit) : "—") + '</td>' +
           '<td class="wp-amt">' + (num(m.credit) ? money(m.credit) : "—") + '</td>' +
           '<td class="wp-amt">' + money(m.balance) + '</td></tr>';
       }).join("") +
-      '<tr class="wp-trow"><td colspan="4">رصيد آخر الفترة</td><td class="wp-amt"><b>' + money(d.closingBalance) + '</b></td></tr>' +
+      '<tr class="wp-trow"><td colspan="4">' + T("closeBal") + '</td><td class="wp-amt"><b>' + money(d.closingBalance) + '</b></td></tr>' +
       '</tbody></table>' + foot(d);
   }
 
   function rDep(d) {
     var a = d.asset || {};
     return head(d, d.title, (window.COMPANY && window.COMPANY.data)) +
-      partyBlock("الأصل", { name: a.name || "", address: "حساب " + (a.account || "") + " · بداية " + dateAr(a.startDate) }) +
+      partyBlock(T("asset"), { name: a.name || "", address: T("account") + " " + (a.account || "") + " · " + dateAr(a.startDate) }) +
       '<table class="wp-tbl"><thead><tr><th>البيان</th><th>القيمة</th></tr></thead><tbody>' +
-      trow("تكلفة الأصل", money(a.cost)) +
-      trow("العمر الإنتاجي", (a.lifeYears || "—") + " سنة") +
-      trow("طريقة الإهلاك", esc(a.method || "—")) +
-      trow("قيمة الإنقاذ", money(a.salvage)) +
-      trow("الإهلاك السنوي", money(d.annual)) +
-      trow("إهلاك الشهر", money(d.monthly)) +
-      trow("مجمع الإهلاك قبل", money(d.accumulatedBefore)) +
-      trow("مجمع الإهلاك بعد", money(d.accumulatedAfter)) +
-      trow("القيمة الدفترية بعد", money(d.bookValueAfter)) +
+      trow(T("costAsset"), money(a.cost)) +
+      trow(T("life"), (a.lifeYears || "—") + " " + T("years")) +
+      trow(T("method"), esc(a.method || "—")) +
+      trow(T("salvage"), money(a.salvage)) +
+      trow(T("annual"), money(d.annual)) +
+      trow(T("monthly"), money(d.monthly)) +
+      trow(T("accBefore"), money(d.accumulatedBefore)) +
+      trow(T("accAfter"), money(d.accumulatedAfter)) +
+      trow(T("bookAfter"), money(d.bookValueAfter)) +
       '</tbody></table>' + foot(d);
   }
 
   function rCount(d) {
     return head(d, d.title, (window.COMPANY && window.COMPANY.data)) +
-      '<div class="wp-bank-head"><span>المستودع: ' + esc(d.warehouse || "") + '</span><span>لجنة الجرد: ' + esc(d.countedBy || "") + '</span></div>' +
-      '<table class="wp-tbl"><thead><tr><th>الصنف</th><th>دفتر</th><th>جرد</th><th>الفرق</th><th>التكلفة</th><th>القيمة</th></tr></thead><tbody>' +
+      '<div class="wp-bank-head"><span>' + T("warehouse") + ': ' + esc(d.warehouse || "") + '</span><span>' + T("committee") + ': ' + esc(d.countedBy || "") + '</span></div>' +
+      '<table class="wp-tbl"><thead><tr><th>' + T("item") + '</th><th>' + T("bookQty") + '</th><th>' + T("countQty") + '</th><th>' + T("diff") + '</th><th>' + T("cost") + '</th><th>' + T("value") + '</th></tr></thead><tbody>' +
       (d.items || []).map(function (i) {
         return '<tr><td class="wp-desc">' + esc(i.desc) + '</td><td class="wp-amt">' + fmt(i.bookQty) + '</td>' +
           '<td class="wp-amt">' + fmt(i.countedQty) + '</td><td class="wp-amt">' + fmt(i.diff) + '</td>' +
@@ -274,21 +343,21 @@
         '<tr class="wp-trow"><td>الإجمالي</td><td class="wp-amt"><b>' + money(total) + '</b></td></tr></tbody></table>';
     }
     return head(d, d.title, d.taxpayer) + metaLine(d) +
-      list("ض.ق.م مخرجات (بيع)", d.output, d.outputTotal) +
-      list("ض.ق.م مدخلات (شراء)", d.input, d.inputTotal) +
-      '<div class="wp-tot"><div class="grand"><span>الصافي المستحق للمصلحة</span><b>' + money(d.netPayable) + '</b></div></div>' +
+      list(T("outputVat"), d.output, d.outputTotal) +
+      list(T("inputVat"), d.input, d.inputTotal) +
+      '<div class="wp-tot"><div class="grand"><span>' + T("netPayable") + '</span><b>' + money(d.netPayable) + '</b></div></div>' +
       foot(d);
   }
 
   function rClose(d) {
     return head(d, d.title, (window.COMPANY && window.COMPANY.data)) + metaLine(d) +
       '<table class="wp-tbl"><thead><tr><th>البيان</th><th>المبلغ</th></tr></thead><tbody>' +
-      trow("إقفال الإيرادات — " + esc((d.revenue && d.revenue.account) || ""), money(d.revenue && d.revenue.amount)) +
+      trow(T("revClose") + " — " + esc((d.revenue && d.revenue.account) || ""), money(d.revenue && d.revenue.amount)) +
       (d.expenses || []).map(function (e) { return trow(esc(e.account), money(e.amount)); }).join("") +
-      '<tr class="wp-trow"><td>إجمالي المصروفات</td><td class="wp-amt"><b>' + money(d.expensesTotal) + '</b></td></tr>' +
-      trow("صافي الربح", money(d.netProfit)) +
-      trow("أرباح محتجزة قبل", money(d.retainedBefore)) +
-      trow("أرباح محتجزة بعد", money(d.retainedAfter)) +
+      '<tr class="wp-trow"><td>' + T("expTotal") + '</td><td class="wp-amt"><b>' + money(d.expensesTotal) + '</b></td></tr>' +
+      trow(T("netProfit"), money(d.netProfit)) +
+      trow(T("retainedBefore"), money(d.retainedBefore)) +
+      trow(T("retainedAfter"), money(d.retainedAfter)) +
       '</tbody></table>' + foot(d);
   }
 
@@ -307,7 +376,7 @@
     else if (kind === "vat-return") body = rVat(d);
     else if (kind === "closing") body = rClose(d);
     else body = rInvoice(d);
-    return '<div class="wp-paper" data-kind="' + esc(kind) + '">' + body + '</div>';
+    return '<div class="wp-paper" dir="' + (isEn() ? "ltr" : "rtl") + '" data-kind="' + esc(kind) + '">' + body + '</div>';
   }
 
   /* ---------- الحسابات ---------- */
@@ -406,12 +475,37 @@
   }
 
   /* ---------- رندر ---------- */
-  function render(root) {
-    if (!W || !W.tasks || !W.tasks.length) {
+  function renderChooser(root, all) {
+    root.removeAttribute("dir");
+    var html = '<div class="hero" style="padding-bottom:0"><p class="kicker">ورشة الشركة</p><h1>اختار الورشة</h1>' +
+      '<p class="lede">مستندات شهر كامل، وانت اللي بتكتب القيد وترحّله للأستاذ. كل ورشة بحالتها لوحدها.</p></div>' +
+      '<div class="ws-pick">';
+    all.forEach(function (sp) {
+      var d = window[sp.data];
+      var done = loadFor(sp.id).length, total = d.tasks.length;
+      html += '<a class="ws-pick-card" href="#/workshop/' + sp.id + '">' +
+        '<div class="ws-pick-h"><b>' + esc(d.company.name) + '</b>' +
+        '<span class="ws-pick-lang ' + (sp.lang === "en" ? "en" : "") + '">' + (sp.lang === "en" ? "EN · LTR" : "عربي") + '</span></div>' +
+        '<p class="ws-pick-sub">' + esc(d.company.activity) + '</p>' +
+        '<p class="ws-pick-meta">' + esc(d.company.period) + ' · ' + total + ' مستند</p>' +
+        '<div class="ws-bar"><i style="width:' + Math.round((done / total) * 100) + '%"></i></div>' +
+        '<span class="ws-pick-prog">' + done + ' من ' + total + (done ? " · كمّل" : " · ابدأ") + '</span></a>';
+    });
+    root.innerHTML = html + '</div>';
+  }
+
+  function render(root, id) {
+    var all = spots();
+    if (!all.length) {
       root.innerHTML = '<div class="hero"><p class="kicker">ورشة الشركة</p><h1>قريب</h1>' +
         '<p class="lede">بنجهّز مستندات الشهر. الورشة بتفتح قريب.</p></div>';
       return;
     }
+    var sp = id ? spotById(id) : null;
+    if (!sp) { renderChooser(root, all); return; }
+    WID = sp.id;
+    W = window[sp.data];
+    if (!W || !W.tasks || !W.tasks.length) { renderChooser(root, all); return; }
     var entries = load();
     var done = ids(entries);
     var total = W.tasks.length;
@@ -420,6 +514,7 @@
     var c = W.company || {};
 
     var html = '<div class="ws-hero">' +
+      '<a class="ws-back" href="#/workshop">→ كل الورش</a>' +
       '<p class="kicker">ورشة الشركة</p>' +
       '<h1>' + esc(c.name || "الشركة") + '</h1>' +
       '<p class="ws-sub">' + esc(c.activity || "") + (c.period ? " · " + esc(c.period) : "") + '</p>' +
@@ -811,5 +906,5 @@
     return bits.join(" — ") + ".";
   }
 
-  window.WORKSHOP_UI = { render: render };
+  window.WORKSHOP_UI = { render: render, spots: spots };
 })();

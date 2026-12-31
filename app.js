@@ -361,9 +361,6 @@
         '<span class="txt"><small>كمّل من هنا</small>' +
         '<strong>' + esc(nl.title) + '</strong>' +
         '<em>' + esc(partOf(nl).step) + ' · المحاضرة ' + fmt(nl.duration) + ' · ' + ((EX[nl.id] || []).length) + ' تمارين</em></span></a>' : "") +
-      '<a class="ws-home" href="#/workshop"><span class="ws-home-ic" aria-hidden="true">▤</span>' +
-        '<span class="ws-home-t"><b>ورشة الشركة</b><small>مستندات شهر حقيقي — اكتب القيد بنفسك واتصحح فورًا</small></span>' +
-        '<span class="ws-home-go">ابدأ ←</span></a>' +
       '<div class="section-head"><h2>خريطة المراحل</h2><span class="hint">' + t.lessons + ' من ' + t.lessonsTotal + ' مكتمل</span></div>' +
       '<ul class="smap-list">' + stageMapHtml() + '</ul>';
   }
@@ -991,10 +988,10 @@
     window.scrollTo(0, 0);
   }
 
-  function renderWorkshop() {
+  function renderWorkshop(id) {
     main.innerHTML = '<div id="workshop-root"></div>';
     var root = document.getElementById("workshop-root");
-    if (window.WORKSHOP_UI) window.WORKSHOP_UI.render(root);
+    if (window.WORKSHOP_UI) window.WORKSHOP_UI.render(root, id || "");
     else root.innerHTML = '<div class="hero"><p class="kicker">ورشة الشركة</p><h1>قريب</h1>' +
       '<p class="lede">بنجهّز مستندات الشهر. الورشة بتفتح قريب.</p></div>';
     window.scrollTo(0, 0);
@@ -1026,7 +1023,7 @@
     else if (parts[0] === "progress") { renderProgress(); setNav("progress"); }
     else if (parts[0] === "company") { renderCompany(); setNav("company"); }
     else if (parts[0] === "journal") { renderJournal(); setNav("company"); }
-    else if (parts[0] === "workshop") { renderWorkshop(); setNav("workshop"); }
+    else if (parts[0] === "workshop") { renderWorkshop(parts[1]); setNav("workshop"); }
     else { renderNotFound(); setNav(""); }
     document.body.classList.remove("route-in");
     void document.body.offsetWidth;
