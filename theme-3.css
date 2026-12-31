@@ -375,3 +375,18 @@ body.is-offline .site-head{border-bottom-color:#E9DFC0}
 .dl-stage:active{transform:scale(.97)}
 .dl-stage[disabled]{opacity:.7;cursor:default}
 .dl-stage.done{background:#CFE9D8;color:#14532D}
+
+/* ---------- صفحة التمارين: أكورديون المراحل ---------- */
+.ex-part{margin:0 0 12px;background:#fff;border-radius:20px;box-shadow:0 1px 3px rgba(23,26,31,.05)}
+.ex-part-h{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;text-align:right;
+  background:transparent;border:0;padding:15px 16px;cursor:pointer;font-family:inherit}
+.ex-part-t{display:flex;flex-direction:column;gap:3px;min-width:0}
+.ex-part-t b{font-size:14px;color:#171A1F}
+.ex-part-t small{font-size:11.5px;color:#8C8779}
+.ex-part-b-badge{display:flex;align-items:center;gap:7px;font-size:12px;color:#8C8779;white-space:nowrap}
+.ex-part-b-badge b{color:#171A1F;font-size:13px}
+.ex-part-b-badge .chev{display:inline-block;transition:transform .18s;color:#C9A227}
+.ex-part.open .ex-part-b-badge .chev{transform:rotate(180deg)}
+.ex-part-b{padding:0 12px 8px}
+.ex-part-b .part.sub{background:transparent;box-shadow:none;border-radius:0;margin:0 0 14px;padding:0}
+.ex-part-b .part-head h2{font-size:13px}

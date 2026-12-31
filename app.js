@@ -674,29 +674,62 @@
     var t = totals();
     var html = '<div class="hero" style="padding-bottom:0"><p class="kicker">تمارين عملية</p>' +
       '<h1>تمارين وحلول</h1>' +
-      '<p class="lede">اكتب إجابتك وشوف التصحيح فورًا، والحل خطوة بخطوة تحت كل تمرين.</p>' + '<p class="lede prog-line">محلول: <b>' + t.ex + '</b> من <b>' + t.exTotal + '</b></p></div>';
+      '<p class="lede">افتح مرحلتك، وكل درس بيفتح تمارينه لوحده. التصحيح فوري والحل خطوة بخطوة تحت كل تمرين.</p>' +
+      '<p class="lede prog-line">محلول: <b>' + t.ex + '</b> من <b>' + t.exTotal + '</b> (الدروس الجاهزة)</p></div>';
 
     SITE.parts.forEach(function (p) {
-      var blocks = p.lessons.map(function (l) {
-        var ex = EX[l.id] || [];
-        if (!ex.length) return "";
-        var items = ex.map(function (e, i) { return exBlock(e, l.id, i); }).join("");
-        var title = l.planned ? esc(l.title) + ' <span class="muted">(خطة درس)</span>'
-          : '<a href="#/lesson/' + l.id + '">' + esc(l.title) + '</a>';
-        return '<div class="part sub"><div class="part-head"><h2>' + title + '</h2>' +
-          '<span class="badge">' + exSolvedIn(l.id) + '/' + ex.length + ' محلول</span></div><div class="ex">' + items + '</div></div>';
-      }).join("");
-      if (blocks) {
-        html += '<section class="part" id="ex-' + p.id + '"><div class="part-head"><h2>' + esc(p.step) + ' · ' + esc(p.title) + '</h2></div>' + blocks + '</section>';
-      }
+      var lessons = p.lessons.filter(function (l) { return (EX[l.id] || []).length; });
+      if (!lessons.length) return;
+      var total = 0, done = 0, ready = 0;
+      lessons.forEach(function (l) {
+        total += (EX[l.id] || []).length;
+        done += exSolvedIn(l.id);
+        if (!l.planned) ready++;
+      });
+      html += '<section class="part ex-part" data-part="' + esc(p.id) + '">' +
+        '<button class="ex-part-h" type="button" aria-expanded="false">' +
+        '<span class="ex-part-t"><b>' + esc(p.step) + ' · ' + esc(p.title) + '</b>' +
+        '<small>' + lessons.length + ' درس · ' + total + ' تمرين' + (ready ? '' : ' · الدروس لسه «قريب»') + '</small></span>' +
+        '<span class="ex-part-b-badge"><b>' + done + '</b>/' + total + '<span class="chev" aria-hidden="true">⌄</span></span>' +
+        '</button><div class="ex-part-b" hidden></div></section>';
     });
 
     html += '<p class="plan-note">التمارين على الأجزاء اللي لسه من غير فيديو مكتوبة كخطوات عملية على النظام، وبتتوسع مع إنتاج دروس الجزء.</p>';
     main.innerHTML = html;
-    $$(".ex-item").forEach(function (item) {
-      var k = item.getAttribute("data-ex").split("#");
-      var lid = k[0];
-      bindOneExercise(item, lid, parseInt(k[1], 10));
+
+    $$(".ex-part").forEach(function (sec) {
+      var btn = $(".ex-part-h", sec), body = $(".ex-part-b", sec);
+      var pid = sec.getAttribute("data-part");
+      var part = SITE.parts.filter(function (x) { return x.id === pid; })[0];
+      var built = false;
+      btn.addEventListener("click", function () {
+        var open = btn.getAttribute("aria-expanded") !== "true";
+        btn.setAttribute("aria-expanded", open ? "true" : "false");
+        body.hidden = !open;
+        sec.classList.toggle("open", open);
+        if (open && !built) {
+          built = true;
+          var h = "";
+          part.lessons.forEach(function (l) {
+            var ex = EX[l.id] || [];
+            if (!ex.length) return;
+            var items = ex.map(function (e, i) { return exBlock(e, l.id, i); }).join("");
+            var title = l.planned ? esc(l.title) + ' <span class="muted">(قريب)</span>'
+              : '<a href="#/lesson/' + l.id + '">' + esc(l.title) + '</a>';
+            h += '<div class="part sub"><div class="part-head"><h2>' + title + '</h2>' +
+              '<span class="badge">' + exSolvedIn(l.id) + '/' + ex.length + ' محلول</span></div><div class="ex">' + items + '</div></div>';
+          });
+          body.innerHTML = h;
+          [].forEach.call(body.querySelectorAll(".ex-item"), function (item) {
+            var k = item.getAttribute("data-ex").split("#");
+            bindOneExercise(item, k[0], parseInt(k[1], 10));
+          });
+        }
+        if (open) {
+          var y = sec.getBoundingClientRect().top + window.scrollY - 64;
+          if (window.scrollY > y) window.scrollTo({ top: y, behavior: "smooth" });
+        }
+      });
     });
     window.scrollTo(0, 0);
   }
