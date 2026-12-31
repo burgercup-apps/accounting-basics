@@ -9,16 +9,6 @@
     (window.GLOSSARY_ODOO || []),
     (window.GLOSSARY_EN || []).map(function (g) { var c = {}; for (var k in g) c[k] = g[k]; c._en = 1; return c; })
   );
-  // القاموس العربي الأول: أي مصطلح موجود في العربي ميتكررش من الإنجليزي
-  var _seen = {};
-  GL = GL.filter(function (g) {
-    var k = String(g.t || "").toLowerCase();
-    if (!k) return false;
-    if (_seen[k]) return false;
-    _seen[k] = 1;
-    return true;
-  }).sort(function (a, b) { return a.t.toLowerCase() < b.t.toLowerCase() ? -1 : 1; });
-
   function refsOf(g) {
     var out = [];
     if (Array.isArray(g.ref)) out = out.concat(g.ref);
@@ -26,6 +16,19 @@
     if (g.also) out = out.concat(String(g.also).split(','));
     return out.map(function (x) { return String(x).trim(); }).filter(function (x) { return x; });
   }
+
+  // القاموس العربي الأول: نفس المصطلح يتجمع في سطر واحد، ومراجعه (الدروس) بتتدمج مش بتترمي
+  var _byT = {}, _order = [];
+  GL.forEach(function (g) {
+    var k = String(g.t || "").toLowerCase();
+    if (!k) return;
+    var cur = _byT[k];
+    if (!cur) { _byT[k] = g; _order.push(k); return; }
+    var merged = refsOf(cur).concat(refsOf(g)).filter(function (x, i, a) { return a.indexOf(x) === i; });
+    cur.ref = merged;
+    if (cur._en && !g._en) { cur.ar = cur.ar || g.ar; }
+  });
+  GL = _order.map(function (k) { return _byT[k]; }).sort(function (a, b) { return a.t.toLowerCase() < b.t.toLowerCase() ? -1 : 1; });
 
   /* فلتر بالمستند */
   var GL_DOCS = [
@@ -517,7 +520,6 @@
         '<div class="lesson-actions">' +
           '<div class="btn-done' + (done ? " is-done" : "") + '" id="btn-done">' +
             doneText(l) + '</div>' +
-          (ex.length ? '<span class="ex-pill">' + exDone + ' من ' + ex.length + ' تمرين محلول</span>' : "") +
         '</div>' +
         '<div id="iv-slot"></div>' +
         (next ? '<a class="next" href="#/lesson/' + next.id + '"><span><small>الدرس اللي بعده</small><strong>' + esc(next.title) + '</strong></span><span class="arrow" aria-hidden="true">←</span></a>'
