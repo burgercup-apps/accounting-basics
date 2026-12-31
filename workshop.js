@@ -483,7 +483,7 @@
       var v = node.nodeValue;
       if (!v || v.length < 3 || !probe.test(v)) return;
       var host = node.parentNode;
-      if (!host || (host.closest && host.closest(".wp-term,.wp-sheet,.ws-pg,select,option,script,style,.gl"))) return;
+      if (!host || (host.closest && host.closest(".wp-term,.wp-sheet,.ws-pg,.wp-head,.wp-foot,select,option,script,style,.gl"))) return;
       var frag = document.createDocumentFragment();
       var last = 0, m;
       re.lastIndex = 0;
