@@ -73,7 +73,8 @@
     });
   });
 
-  var EX_TOTAL = Object.keys(EX).reduce(function (n, k) { return n + EX[k].length; }, 0);
+  /* التمارين بتتحسب على الدروس الجاهزة بس — نفس حسبة ملف الإنجاز */
+  var EX_TOTAL = available.reduce(function (n, l) { return n + (EX[l.id] || []).length; }, 0);
 
   /* ================= التقدم ================= */
   var KEY = "tms.progress.v2";
@@ -940,26 +941,26 @@
   }
 
   /* ================= صفحة التقدم ================= */
-  /* النقل بين الأجهزة بقى في transfer.js (كود مضغوط + QR + ملف + دمج بالأحدث) */
+  function encodeProgress() {
+    var payload = { v: 2, lessons: Object.keys(state.lessons), ex: Object.keys(state.ex).filter(function (k) { return state.ex[k].solved; }), at: Date.now() };
+    return btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
+  }
 
-  function examLine() {
-    var st = window.EXAM ? window.EXAM.stats() : null;
-    if (!st || !st.count) return "لسه ماعملتش امتحان. ٢٠ سؤال عشوائي من اللي درسته، بمؤقت، ومراجعة سؤال سؤال بعد التسليم.";
-    return "أحسن نتيجة: " + st.best.score + " من " + st.best.total + " (" + st.best.pct + "%) · آخر امتحان: " + st.last.pct + "% · عدد الامتحانات: " + st.count;
+  function applyProgressCode(code) {
+    var data;
+    try { data = JSON.parse(decodeURIComponent(escape(atob(String(code).trim())))); } catch (e) { return "الكود مش مقروء. اتأكد إنك نسخته كامل."; }
+    if (!data || !data.v) return "الكود مش من المنصة دي.";
+    var n = 0, m = 0;
+    (data.lessons || []).forEach(function (id) { if (lessonById[id] && !lessonDone(id)) { state.lessons[id] = { done: true, at: Date.now() }; n++; } });
+    (data.ex || []).forEach(function (k) {
+      var parts = String(k).split("#"), lid = parts[0], i = parseInt(parts[1], 10);
+      if (EX[lid] && EX[lid][i] && !exSolved(lid, i)) { state.ex[k] = { solved: true, self: false, at: Date.now() }; m++; }
+    });
+    save();
+    return "تم النقل: " + n + " حلقة و" + m + " تمرين.";
   }
 
   function renderProgress() {
-    var qs = String(location.hash || "");
-    if (window.TRANSFER && /[?&]d=/.test(qs) && !window.__tmsImporting) {
-      window.__tmsImporting = 1;
-      window.TRANSFER.autoImport().then(function (st) {
-        window.__tmsImporting = 0;
-        window.__tmsImported = st;
-        renderProgress();
-      }, function () { window.__tmsImporting = 0; renderProgress(); });
-      return;
-    }
-
     var t = totals();
     var rows = SITE.parts.map(function (p) {
       var av = p.lessons.filter(function (l) { return !l.planned; });
@@ -978,7 +979,7 @@
 
     main.innerHTML =
       '<div class="hero" style="padding-bottom:8px"><p class="kicker">تقدمك</p><h1>تقدّمك في المسار</h1>' +
-        '<p class="lede">محفوظ في المتصفح ده، وبيفضل موجود بعد ما تقفل وتفتح. خد نسخة على جهاز تاني عشان تضمنه.</p></div>' +
+        '<p class="lede">محفوظ في المتصفح ده، وبيفضل موجود بعد ما تقفل وتفتح.</p></div>' +
       '<div class="prog-card big">' +
         '<svg width="0" height="0" aria-hidden="true"><defs><linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">' +
         '<stop offset="0%" stop-color="#8B5CF6"/><stop offset="100%" stop-color="#E0329E"/></linearGradient></defs></svg>' +
@@ -987,21 +988,37 @@
           '<span class="prog-line">' + t.ex + ' من ' + t.exTotal + ' تمرين محلول</span>' +
           '<span class="bar"><i style="width:' + t.pct + '%"></i></span></div>' +
       '</div>' +
-      '<div class="x-card"><h2 class="x-h">امتحن نفسك</h2>' +
-        '<p class="x-note">' + examLine() + '</p>' +
-        '<div class="x-acts"><a class="btn primary" href="#/exam">امتحن نفسك</a>' +
-          '<a class="x-link" href="#/portfolio">ملف الإنجاز ←</a></div>' +
-      '</div>' +
-      '<div class="transfer" id="tr-panel"></div>' +
-      '<button class="btn ghost tr-reset" id="tr-reset" type="button">تصفير التقدم</button>' + rows;
+      '<div class="transfer">' +
+        '<h2>نقل التقدم لجهاز تاني</h2>' +
+        '<p class="muted">التقدم محفوظ في المتصفح ده بس. خد كود، والصقه في الجهاز التاني.</p>' +
+        '<div class="tr-grid">' +
+          '<div><label for="tr-out">كود التقدم بتاعك</label>' +
+            '<textarea id="tr-out" readonly rows="3" aria-label="كود التقدم"></textarea>' +
+            '<button class="btn" id="tr-copy" type="button">انسخ الكود</button></div>' +
+          '<div><label for="tr-in">عندك كود من جهاز تاني؟</label>' +
+            '<textarea id="tr-in" rows="3" placeholder="الصق الكود هنا" aria-label="كود للاستيراد"></textarea>' +
+            '<button class="btn" id="tr-apply" type="button">استورد التقدم</button></div>' +
+        '</div>' +
+        '<p class="tr-msg" id="tr-msg" role="status" aria-live="polite"></p>' +
+        '<button class="btn ghost" id="tr-reset" type="button">تصفير التقدم</button>' +
+      '</div>' + rows;
 
-    if (window.TRANSFER) {
-      window.__afterImport = function () { setTimeout(renderProgress, 40); };
-      window.TRANSFER.renderPanel($("#tr-panel"));
-      if (window.__tmsImported) { window.__tmsImported = null; window.TRANSFER.refresh(); }
-    } else {
-      $("#tr-panel").innerHTML = '<h2>نقل التقدم</h2><p class="muted">محتاج تحدّث الصفحة (Ctrl+R) عشان جزء النقل يتحمّل.</p>';
-    }
+    $("#tr-out").value = encodeProgress();
+    $("#tr-copy").addEventListener("click", function () {
+      var ta = $("#tr-out");
+      ta.select();
+      var ok = false;
+      try { ok = document.execCommand("copy"); } catch (e) {}
+      if (navigator.clipboard) { navigator.clipboard.writeText(ta.value).catch(function () {}); ok = true; }
+      $("#tr-msg").className = "tr-msg ok";
+      $("#tr-msg").textContent = ok ? "اتنسخ ✓" : "حدد الكود وانسخه بإيدك.";
+    });
+    $("#tr-apply").addEventListener("click", function () {
+      var msg = applyProgressCode($("#tr-in").value);
+      $("#tr-msg").className = "tr-msg " + (msg.indexOf("تم النقل") === 0 ? "ok" : "no");
+      $("#tr-msg").textContent = msg;
+      if (msg.indexOf("تم النقل") === 0) setTimeout(renderProgress, 900);
+    });
     $("#tr-reset").addEventListener("click", function () {
       if (!confirm("هتمسح كل التقدم المحفوظ على المتصفح ده. متأكد؟")) return;
       state = emptyState(); save(); renderProgress();
@@ -1099,51 +1116,10 @@
     window.scrollTo(0, 0);
   }
 
-  /* ================= الصفحات التلاتة الجديدة ================= */
-  function renderStart() {
-    main.innerHTML = '<div id="start-root"></div>';
-    var root = document.getElementById("start-root");
-    if (window.STARTHERE) window.STARTHERE.render(root);
-    else root.innerHTML = '<div class="hero"><h1>الخطة لسه بتتحمّل</h1></div>';
-    window.scrollTo(0, 0);
-  }
-
-  function renderExam() {
-    main.innerHTML = '<div id="exam-root"></div>';
-    var root = document.getElementById("exam-root");
-    if (window.EXAM) window.EXAM.render(root);
-    else root.innerHTML = '<div class="hero"><h1>الامتحان لسه بيتحمّل</h1></div>';
-    window.scrollTo(0, 0);
-  }
-
-  function renderPortfolio() {
-    main.innerHTML = '<div id="pf-root"></div>';
-    var root = document.getElementById("pf-root");
-    if (window.PORTFOLIO) window.PORTFOLIO.render(root);
-    else root.innerHTML = '<div class="hero"><h1>الملف لسه بيتحمّل</h1></div>';
-    window.scrollTo(0, 0);
-  }
-
   function renderNotFound() {
     main.innerHTML = '<div class="hero"><h1>الصفحة مش موجودة</h1><p class="lede">الرابط غلط أو الدرس اتشال.</p>' +
       '<p><a class="continue" style="display:inline-flex" href="#/" data-back="#/"><span class="txt"><strong>رجوع للمسار</strong></span></a></p></div>';
   }
-
-  /* ================= واجهة عامة لصفحات: ابدأ من هنا · امتحن نفسك · ملف الإنجاز ================= */
-  window.PLATFORM = {
-    site: SITE,
-    ex: EX,
-    lessons: LESSONS,
-    available: function () { return available; },
-    lessonById: function (id) { return lessonById[id]; },
-    lessonDone: lessonDone,
-    exSolved: exSolved,
-    exSolvedIn: exSolvedIn,
-    totals: totals,
-    markEx: markEx,
-    esc: esc,
-    norm: norm
-  };
 
   /* ================= الراوتر ================= */
   var main = $("#main");
@@ -1166,7 +1142,6 @@
   function route() {
     if (window.NAV) { NAV.save(); NAV.sync(); NAV.reset(); }
     var h = location.hash.replace(/^#\/?/, "");
-    if (h.indexOf("?") >= 0) h = h.slice(0, h.indexOf("?"));
     var parts = h.split("/");
     var backTo = "";
     if (!h) { renderHome(); setNav("home"); }
@@ -1175,9 +1150,6 @@
     else if (parts[0] === "exercises") { renderExercises(); setNav("exercises"); }
     else if (parts[0] === "library" || parts[0] === "glossary") { renderGlossary(parts[1] ? decodeURIComponent(parts[1]) : ""); setNav("library"); backTo = "#/"; }
     else if (parts[0] === "progress") { renderProgress(); setNav("progress"); }
-    else if (parts[0] === "start") { renderStart(); setNav("start"); backTo = "#/"; }
-    else if (parts[0] === "exam") { renderExam(); setNav("exam"); backTo = "#/"; }
-    else if (parts[0] === "portfolio") { renderPortfolio(); setNav("portfolio"); backTo = "#/"; }
     else if (parts[0] === "company") { renderCompany(); setNav("company"); backTo = "#/workshop"; }
     else if (parts[0] === "journal") { renderJournal(); setNav("company"); backTo = "#/workshop"; }
     else if (parts[0] === "workshop") { renderWorkshop(parts[1]); setNav("workshop"); backTo = parts[1] ? "#/workshop" : "#/"; }
