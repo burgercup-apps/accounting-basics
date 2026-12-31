@@ -1,0 +1,178 @@
+{
+ "2": {
+  "id": "l2",
+  "title": "المدين والدائن والقيد المزدوج",
+  "label": "الدرس ٢ · المدين والدائن والقيد المزدوج",
+  "script": "/workspace/acc/lect/script_l2.md",
+  "data": "/workspace/acc/site/data.js",
+  "dataname": "data.js"
+ },
+ "3": {
+  "id": "l3",
+  "title": "أنواع الحسابات الخمسة",
+  "label": "الدرس ٣ · أنواع الحسابات الخمسة",
+  "script": "/workspace/acc/lect/script_l3.md",
+  "data": "/workspace/acc/site/data.js",
+  "dataname": "data.js"
+ },
+ "4": {
+  "id": "l17",
+  "title": "شجرة الحسابات الكاملة",
+  "label": "الدرس ٤ · شجرة الحسابات الكاملة",
+  "script": "/workspace/acc/lect/script_l17.md",
+  "data": "/workspace/acc/site/data.js",
+  "dataname": "data.js"
+ },
+ "5": {
+  "id": "l4",
+  "title": "قيود اليومية",
+  "label": "الدرس ٥ · قيود اليومية",
+  "script": "/workspace/acc/lect/script_l4.md",
+  "data": "/workspace/acc/site/data.js",
+  "dataname": "data.js"
+ },
+ "6": {
+  "id": "l5",
+  "title": "دفتر الأستاذ",
+  "label": "الدرس ٦ · دفتر الأستاذ",
+  "script": "/workspace/acc/lect/script_l5.md",
+  "data": "/workspace/acc/site/data.js",
+  "dataname": "data.js"
+ },
+ "7": {
+  "id": "l6",
+  "title": "ميزان المراجعة",
+  "label": "الدرس ٧ · ميزان المراجعة",
+  "script": "/workspace/acc/lect/script_l6.md",
+  "data": "/workspace/acc/site/data.js",
+  "dataname": "data.js"
+ },
+ "8": {
+  "id": "l11",
+  "title": "الأخطاء وتصحيحها",
+  "label": "الدرس ٨ · الأخطاء وتصحيحها",
+  "script": "/workspace/acc/lect/script_l11.md",
+  "data": "/workspace/acc/site/data.js",
+  "dataname": "data.js"
+ },
+ "9": {
+  "id": "l18",
+  "title": "الجرد الدوري والمستمر",
+  "label": "الدرس ٩ · الجرد الدوري والمستمر",
+  "script": "/workspace/acc/lect/script_l18.md",
+  "data": "/workspace/acc/site/data.js",
+  "dataname": "data.js"
+ },
+ "10": {
+  "id": "l19",
+  "title": "دورة المشتريات",
+  "label": "الدرس ١٠ · دورة المشتريات",
+  "script": "/workspace/acc/lect/script_l19.md",
+  "data": "/workspace/acc/site/data.js",
+  "dataname": "data.js"
+ },
+ "11": {
+  "id": "l14",
+  "title": "ضريبة القيمة المضافة",
+  "label": "الدرس ١١ · ضريبة القيمة المضافة",
+  "script": "/workspace/acc/lect/script_l14.md",
+  "data": "/workspace/acc/site/data.js",
+  "dataname": "data.js"
+ },
+ "12": {
+  "id": "l20",
+  "title": "دورة المبيعات والنقدية",
+  "label": "الدرس ١٢ · دورة المبيعات والنقدية",
+  "script": "/workspace/acc/lect/12-l20.md",
+  "data": "/workspace/acc/site/data.js",
+  "dataname": "data.js"
+ },
+ "13": {
+  "id": "l12",
+  "title": "المخزون وتكلفة المبيعات",
+  "label": "الدرس ١٣ · المخزون وتكلفة المبيعات",
+  "script": "/workspace/acc/lect/13-l12.md",
+  "data": "/workspace/acc/site/data.js",
+  "dataname": "data.js"
+ },
+ "14": {
+  "id": "l15",
+  "title": "الأصول الثابتة والإهلاك",
+  "label": "الدرس ١٤ · الأصول الثابتة والإهلاك",
+  "script": "/workspace/acc/lect/14-l15.md",
+  "data": "/workspace/acc/site/data.js",
+  "dataname": "data.js"
+ },
+ "15": {
+  "id": "l21",
+  "title": "استكمال الأصول الثابتة",
+  "label": "الدرس ١٥ · استكمال الأصول الثابتة",
+  "script": "/workspace/acc/lect/15-l21.md",
+  "data": "/workspace/acc/site/data.js",
+  "dataname": "data.js"
+ },
+ "16": {
+  "id": "l9",
+  "title": "التسويات الجردية",
+  "label": "الدرس ١٦ · التسويات الجردية",
+  "script": "/workspace/acc/lect/16-l9.md",
+  "data": "/workspace/acc/site/data.js",
+  "dataname": "data.js"
+ },
+ "17": {
+  "id": "l22",
+  "title": "المطابقات",
+  "label": "الدرس ١٧ · المطابقات",
+  "script": "/workspace/acc/lect/17-l22.md",
+  "data": "/workspace/acc/site/data.js",
+  "dataname": "data.js"
+ },
+ "18": {
+  "id": "l13",
+  "title": "المخصصات والديون المشكوك فيها",
+  "label": "الدرس ١٨ · المخصصات والديون المشكوك فيها",
+  "script": "/workspace/acc/lect/18-l13.md",
+  "data": "/workspace/acc/site/data.js",
+  "dataname": "data.js"
+ },
+ "19": {
+  "id": "l7",
+  "title": "قائمة الدخل",
+  "label": "الدرس ١٩ · قائمة الدخل",
+  "script": "/workspace/acc/lect/19-l7.md",
+  "data": "/workspace/acc/site/data.js",
+  "dataname": "data.js"
+ },
+ "20": {
+  "id": "l8",
+  "title": "الميزانية العمومية",
+  "label": "الدرس ٢٠ · الميزانية العمومية",
+  "script": "/workspace/acc/lect/20-l8.md",
+  "data": "/workspace/acc/site/data.js",
+  "dataname": "data.js"
+ },
+ "21": {
+  "id": "l10",
+  "title": "الإقفال",
+  "label": "الدرس ٢١ · الإقفال",
+  "script": "/workspace/acc/lect/21-l10.md",
+  "data": "/workspace/acc/site/data.js",
+  "dataname": "data.js"
+ },
+ "22": {
+  "id": "l16",
+  "title": "الرواتب والأجور",
+  "label": "الدرس ٢٢ · الرواتب والأجور",
+  "script": "/workspace/acc/lect/22-l16.md",
+  "data": "/workspace/acc/site/data.js",
+  "dataname": "data.js"
+ },
+ "0": {
+  "id": "l0",
+  "title": "من فلوسك إنت: يعني إيه أصل والتزام",
+  "label": "الدرس صفر · من فلوسك إنت: يعني إيه أصل والتزام",
+  "script": "/workspace/acc/lect/00-lesson-zero.md",
+  "data": "/workspace/acc/site/data-l0.js",
+  "dataname": "data-l0.js"
+ }
+}
