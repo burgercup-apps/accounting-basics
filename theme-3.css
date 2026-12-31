@@ -312,3 +312,7 @@ table.abbr th{background:#171A1F!important;color:#fff!important}
   .wrap:has(.ws-stack){max-width:1140px}
   .wrap:has(.ws-stack) .ws-hero{max-width:1140px}
 }
+
+/* ---------- المصطلح مايتقسمش على سطرين ---------- */
+.wp-term.wp-nw{white-space:nowrap}
+.wp-term.wp-nw .wp-term-ar{white-space:normal}
