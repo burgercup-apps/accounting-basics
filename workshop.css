@@ -321,3 +321,7 @@ table.ws-jlines tr.skipped td{opacity:.55}
 .ws-first-x{width:24px;height:24px;border-radius:8px;background:rgba(0,0,0,.06);font-size:13px}
 .ws-first-tip{font-size:11.5px;line-height:1.75;color:#78350F;margin-bottom:7px}
 .ws-first-note{font-size:10.5px;color:#8A6A1F;margin-top:7px}
+
+/* ---------- تاب ملف الشركة ---------- */
+.ws-co{margin-top:4px}
+.ws-co .hero{padding-top:0}

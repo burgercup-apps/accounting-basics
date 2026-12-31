@@ -556,10 +556,11 @@
         '<p class="lede">بنجهّز مستندات الشهر. الورشة بتفتح قريب.</p></div>';
       return;
     }
-    var sp = id ? spotById(id) : null;
+    var sp = id ? spotById(id) : (WID ? spotById(WID) : null);
     if (!sp) { renderChooser(root, all); return; }
     WID = sp.id;
     W = window[sp.data];
+    if (TAB === "company" && !(sp.id === "delta" && window.COMPANY && window.COMPANY_FILE_HTML)) TAB = "doc";
     if (!W || !W.tasks || !W.tasks.length) { renderChooser(root, all); return; }
     var entries = load();
     var done = ids(entries);
@@ -618,11 +619,24 @@
     }
     root.innerHTML = html;
     bind(root);
+    if (TAB === "company") {
+      var host = root.querySelector("#ws-co-root");
+      if (host && window.COMPANY_FILE_HTML) {
+        host.innerHTML = window.COMPANY_FILE_HTML();
+        var go = host.querySelector('a[href="#/journal"]');
+        if (go) go.addEventListener("click", function (ev) {
+          ev.preventDefault(); TAB = "journal"; render(root);
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+      }
+    }
   }
 
   /* ---------- التبويبات والدفاتر ---------- */
+  function hasCompanyTab() { return WID === "delta" && !!window.COMPANY && !!window.COMPANY_FILE_HTML; }
   function tabsHtml() {
     var t = [["doc", "المستند"], ["journal", "اليومية"], ["ledger", "الأستاذ"], ["tb", "الميزان"]];
+    if (hasCompanyTab()) t.push(["company", "ملف الشركة"]);
     return '<div class="ws-tabs" role="tablist">' + t.map(function (x) {
       return '<button class="ws-tab' + (TAB === x[0] ? " on" : "") + '" type="button" role="tab" data-tab="' + x[0] + '" aria-selected="' + (TAB === x[0]) + '">' + x[1] + '</button>';
     }).join("") + '</div>';
@@ -631,6 +645,7 @@
   function panelHtml(entries) {
     if (TAB === "journal") return journalHtml(entries);
     if (TAB === "ledger") return ledgerHtml(entries);
+    if (TAB === "company") return '<div class="ws-co" id="ws-co-root"></div>';
     return tbHtml(entries);
   }
 

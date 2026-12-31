@@ -914,9 +914,9 @@
   /* ================= ملف الشركة ================= */
   function money2(n) { var v = Number(n) || 0; var s = Math.abs(v).toLocaleString("en-US", { minimumFractionDigits: 0, maximumFractionDigits: 2 }); return (v < 0 ? "-" : "") + s; }
 
-  function renderCompany() {
+  function companyFileHtml() {
     var C = window.COMPANY;
-    if (!C) { main.innerHTML = '<div class="hero"><h1>ملف الشركة لسه بيتحمّل</h1></div>'; return; }
+    if (!C) return '<div class="hero"><h1>ملف الشركة لسه بيتحمّل</h1></div>';
     var tb = C.trialBalance(C.refEntries);
     var is = C.incomeStatement(C.refEntries);
     var bs = C.balanceSheet(C.refEntries);
@@ -933,8 +933,7 @@
       return '<details class="ce"><summary><b>' + esc(e.id) + '</b> · ' + esc(e.desc) + '<span class="ce-date">' + e.date + '</span></summary>' + lines + '</details>';
     }).join("");
 
-    main.innerHTML =
-      '<div class="hero" style="padding-bottom:0"><p class="kicker">شغلي في الشركة</p><h1>' + esc(C.data.name) + '</h1>' +
+    return '<div class="hero" style="padding-bottom:0"><p class="kicker">ملف الشركة</p><h1>' + esc(C.data.name) + '</h1>' +
         '<p class="lede">كل اللي هتشتغل عليه في الشهر ده في مكان واحد: القيود والدفاتر والقوائم، وآخر حاجة تكتب القيد بإيدك.</p></div>' +
 
       '<section class="co-sec"><h2>1 · نظرة سريعة</h2>' +
@@ -979,6 +978,10 @@
       '<section class="co-sec"><h2>5 · الترحيل</h2>' +
         '<p class="ctx">هنا بتشتغل بإيدك: تكتب القيد سطرين وتختار الحساب والطرف والمبلغ، والمنصة بتصحح بس — أي طريقة ترحيل صحيحة مقبولة.</p>' +
         '<a class="btn primary wide" href="#/journal">اشتغل</a></section>';
+  }
+
+  function renderCompany() {
+    main.innerHTML = companyFileHtml();
     window.scrollTo(0, 0);
   }
 
@@ -1042,6 +1045,7 @@
     });
   })();
 
+  window.COMPANY_FILE_HTML = function () { return companyFileHtml(); };
   window.addEventListener("hashchange", route);
   route();
 })();
