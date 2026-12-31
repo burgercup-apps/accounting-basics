@@ -767,9 +767,16 @@
       if (badge) badge.textContent = exSolvedIn(lid) + "/" + (EX[lid] || []).length + " محلول";
     }
     var btn = $(".ex-check", item);
+    function unlock() {
+      if (!toggle) return;
+      toggle.classList.remove("locked");
+      toggle.disabled = false;
+      if (toggle.firstChild) toggle.firstChild.nodeValue = "شوف الحل";
+    }
     if (btn) btn.addEventListener("click", function () {
       var val = input ? input.value : "";
       if (!norm(val)) { fb.className = "ex-fb warn"; fb.textContent = "اكتب إجابتك الأول، وبعدين اضغط تحقق."; return; }
+      unlock();
       if (checkAnswer(e, val)) {
         fb.className = "ex-fb ok"; fb.textContent = "صح ✓ إجابتك مطابقة.";
         markEx(lid, idx, false); paint();
@@ -780,7 +787,7 @@
     });
     if (input) input.addEventListener("keydown", function (ev) { if (ev.key === "Enter") { ev.preventDefault(); btn.click(); } });
     if (self) self.addEventListener("click", function () {
-      markEx(lid, idx, true); paint();
+      markEx(lid, idx, true); paint(); unlock();
       fb.className = "ex-fb ok"; fb.textContent = "اتسجلت كمحلولة ✓ (تحقق شخصي).";
       self.classList.remove("show");
     });
