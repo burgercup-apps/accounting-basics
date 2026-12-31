@@ -116,6 +116,8 @@
   function wkDone(lid) { return state.wk[lid] || 0; }
   function markWk(lid, n) { state.wk[lid] = n; save(); }
   function lessonDone(id) {
+    /* علّم صريح محفوظ (زرار «خلصت» أو نقل تقدم من جهاز تاني) */
+    if (state.lessons[id] && state.lessons[id].done) return true;
     var wt = wkTotal(id), et = (EX[id] || []).length;
     if (!wt || !et) return false;
     return wkDone(id) >= wt && exSolvedIn(id) >= et;
