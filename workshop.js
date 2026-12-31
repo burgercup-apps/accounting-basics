@@ -496,7 +496,7 @@
         var info = byKey[m[1].toLowerCase()] || { t: m[1], sub: "" };
         var btn = document.createElement("button");
         btn.type = "button";
-        btn.className = "wp-term" + (m[1].indexOf(" ") < 0 ? " wp-nw" : "");
+        btn.className = "wp-term wp-nw";
         btn.setAttribute("data-term", info.t);
         var pv = frag.lastChild;
         if (pv && pv.nodeType === 3) {
