@@ -465,3 +465,6 @@ body.is-offline .site-head{border-bottom-color:#E9DFC0}
 .soon-p{font-size:13px;line-height:1.9;color:#3D424A;margin:0 0 8px}
 .soon-acts{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}
 .soon-acts .btn{margin:0}
+
+/* بادج «قريب» للمرحلة اللي مفيهاش ولا درس جاهز */
+.soon-b{display:inline-block;background:#FBE0A0;color:#171A1F;border-radius:8px;padding:1px 7px;font-size:11px;font-weight:700;line-height:1.8}

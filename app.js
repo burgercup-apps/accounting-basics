@@ -346,6 +346,12 @@
     return SITE.parts.filter(function (p) { return p.id === l.partId; })[0] || { step: "", title: "" };
   }
 
+  /* عداد المرحلة: الدروس الجاهزة بس. بادج «قريب» للمرحلة اللي مفيهاش ولا درس جاهز */
+  function stageMeta(dn, avN, plannedN) {
+    if (avN > 0) return dn + ' من ' + avN;
+    return '<span class="soon-b">قريب</span>' + (plannedN ? ' · ' + plannedN + ' درس' : '');
+  }
+
   function stageMapHtml() {
     var nl = nextLesson();
     return SITE.parts.map(function (p) {
@@ -355,7 +361,7 @@
       var planned = p.lessons.length - av.length;
       return '<li class="smap' + (nl && nl.partId === p.id ? " here" : "") + '">' +
         '<a href="#/path"><span class="sm-t">' + esc(p.step) + ' · ' + esc(p.title) + '</span>' +
-        '<span class="sm-c">' + dn + ' من ' + av.length + (planned ? ' · ' + planned + ' قريب' : '') + '</span></a>' +
+        '<span class="sm-c">' + stageMeta(dn, av.length, planned) + '</span></a>' +
         '<span class="bar"><i style="width:' + pp + '%"></i></span></li>';
     }).join("");
   }
@@ -423,7 +429,7 @@
       var hasVideo = p.lessons.some(function (l) { return !l.planned && l.video; });
       return '<section class="stage' + (planned === p.lessons.length ? ' is-plan' : '') + '">' +
         '<div class="stage-h"><b>' + esc(p.step) + ' · ' + esc(p.title) + '</b>' +
-        '<span class="stage-c">' + dn + ' من ' + av.length + (planned ? ' · ' + planned + ' قريب' : '') + '</span></div>' +
+        '<span class="stage-c">' + stageMeta(dn, av.length, planned) + '</span></div>' +
         (hasVideo ? '<button class="dl-stage" type="button" data-dl-stage="' + esc(p.id) + '" data-label="حمّل المرحلة للطريق">حمّل المرحلة للطريق</button>' : '') +
         '<p class="stage-d">' + esc(p.desc) + '</p>' +
         '<span class="bar"><i style="width:' + pp + '%"></i></span>' +
