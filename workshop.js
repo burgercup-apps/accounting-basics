@@ -167,7 +167,7 @@
   }
   function titleBlock(d, kindLabel) {
     return '<div class="wp-title"><span class="wp-kind">' + esc(kindLabel || d.title || "مستند") + '</span>' +
-      '<b class="wp-ref">' + esc(d.number || "") + '</b>' +
+      (CUR ? refHtml(CUR) : '<b class="wp-ref">' + esc(d.number || "") + '</b>') +
       '<span class="wp-date">' + esc(dateAr(d.date)) + '</span>' +
       (d.dueDate && d.dueDate !== "—" ? '<span class="wp-date">استحقاق ' + esc(dateAr(d.dueDate)) + '</span>' : "") +
       '</div>';
@@ -362,7 +362,9 @@
       '</tbody></table>' + foot(d);
   }
 
+  var CUR = null;
   function paper(t) {
+    CUR = t;
     var d = t.doc;
     if (!d) return '<div class="wp-paper"><p class="wp-note-in">المستند مش متاح.</p></div>';
     var kind = d.type || "";
@@ -412,7 +414,7 @@
       (tip ? '<p class="ws-guide-tip"><span>الترحيل:</span> ' + esc(tip) + '</p>' : "") +
       '</div>';
   }
-  function postingGuideHtml() {
+  function postingGuideHtml(label) {
     var g = W && W.postingGuide;
     if (!g) return "";
     var body = "";
@@ -430,7 +432,7 @@
       }
       if (g.note) body += '<p class="ws-pg-note">' + esc(g.note) + '</p>';
     }
-    var ttl = (g && g.title) ? g.title : "دليل الترحيل — إزاي تختار الحساب وتحسب الرصيد";
+    var ttl = label || ((g && g.title) ? g.title : "دليل الترحيل — إزاي تختار الحساب وتحسب الرصيد");
     return '<details class="ws-pg"><summary>' + esc(ttl) + '</summary>' +
       '<div class="ws-pg-body">' + body + '</div></details>';
   }
@@ -697,11 +699,31 @@
     CL:  { en: "Month-End Closing", ar: "إقفال الشهر", note: "ترحيل الإيرادات والمصروفات وصافي الربح." }
   };
   function codeOf(t) { return String((t && t.docRef) || "").split("-")[0].toUpperCase(); }
+  function cardHtml(t) {
+    var c = codeOf(t), nm = DOCNAME[c];
+    if (!nm) return "";
+    function lines(arr, cls) {
+      return (arr || []).map(function (x) {
+        return '<p class="ws-cc-line"><span class="' + cls + '">' + (cls === "dr" ? "مدين" : "دائن") + '</span>' +
+          '<span class="ws-cc-acc">' + esc(shortAcc(x.account)) + '</span>' +
+          '<b class="ws-cc-amt">' + fmt(x.amount) + '</b></p>';
+      }).join("");
+    }
+    return '<div class="ws-codecard-in">' +
+      '<p class="ws-cc-top"><span class="ws-cc-code">' + esc(c) + '</span>' +
+      '<span class="ws-cc-en">' + esc(nm.en) + '</span></p>' +
+      '<p class="ws-cc-ar"><span>' + esc(nm.ar) + '</span></p>' +
+      '<p class="ws-cc-h">القيد اللي المستند ده بيعمله</p>' +
+      lines(t.debit, "dr") + lines(t.credit, "cr") +
+      '</div>';
+  }
   function refHtml(t) {
-    var c = codeOf(t);
-    var rest = String((t && t.docRef) || "").slice(c.length);
-    if (!DOCNAME[c]) return esc((t && t.docRef) || "");
-    return '<button class="ws-code" type="button" data-code="' + esc(c) + '" aria-label="يعني إيه ' + esc(c) + '">' + esc(c) + '</button>' + esc(rest);
+    var c = codeOf(t), nm = DOCNAME[c];
+    if (!nm) return esc((t && t.docRef) || "");
+    return '<span class="ws-codem-wrap">' +
+      '<button class="ws-codem" type="button" data-code="' + esc(c) + '" aria-expanded="false" aria-label="يعني إيه ' + esc(c) + '">' +
+      '<b class="wp-ref">' + esc(t.docRef) + '</b><span class="ws-codem-i" aria-hidden="true">i</span></button>' +
+      '<span class="ws-codecard" hidden>' + cardHtml(t) + '</span></span>';
   }
   function sideTxt(arr) {
     return (arr || []).map(function (x) { return shortAcc(x.account) + " " + fmt(x.amount); }).join(" + ");
@@ -709,37 +731,6 @@
   function entryOf(t) {
     return { dr: sideTxt(t.debit), cr: sideTxt(t.credit) };
   }
-  function codeSheetHtml() {
-    return '<div class="wp-sheet ws-code-sheet" id="ws-code-sheet" hidden aria-live="polite">' +
-      '<div class="wp-sheet-in"><div class="wp-sheet-h"><b class="ws-code-t"></b>' +
-      '<button class="ws-code-x" type="button" aria-label="اقفل">×</button></div>' +
-      '<div class="ws-code-b"></div></div></div>';
-  }
-  function showCode(t) {
-    var c = codeOf(t), nm = DOCNAME[c], sh = document.getElementById("ws-code-sheet");
-    if (!sh || !nm) return;
-    var e = entryOf(t);
-    sh.querySelector(".ws-code-t").innerHTML = '<span class="ws-code-big">' + esc(c) + '</span>' +
-      '<span class="ws-code-en">' + esc(nm.en) + '</span>';
-    sh.querySelector(".ws-code-b").innerHTML =
-      '<p class="ws-code-ar">' + esc(nm.ar) + '</p>' +
-      (nm.note ? '<p class="ws-code-note">' + esc(nm.note) + '</p>' : '') +
-      '<div class="ws-code-entry"><p><span>مدين</span><b>' + esc(e.dr) + '</b></p>' +
-      '<p><span>دائن</span><b>' + esc(e.cr) + '</b></p>' +
-      '<small>القيد ده متولّد من سطور المستند نفسه (' + esc(t.docRef) + ')</small></div>';
-    if (sh.hidden) pushLayer("code", hideCode);
-    sh.hidden = false;
-    document.body.style.overflow = "hidden";
-  }
-  function hideCode() {
-    var sh = document.getElementById("ws-code-sheet");
-    if (sh) sh.hidden = true;
-    document.body.style.overflow = "";
-  }
-  function dismissCode() {
-    if (window.NAV && NAV.top() === "code") NAV.close(); else hideCode();
-  }
-
   /* ---------- رندر ---------- */
   function refresh() {
     var root = document.getElementById("workshop-root");
@@ -799,7 +790,7 @@
       '<span>' + solved + ' من ' + total + ' مستند</span></div>' +
       (c.brief ? '<p class="ws-brief">' + esc(c.brief) + '</p>' : "") +
       '<button class="ws-codes-link" type="button">دليل أكواد المستندات ←</button>' +
-      '</div>' + postingGuideHtml();
+      '</div>';
 
     html += tabsHtml();
     if (TAB !== "doc") {
@@ -829,7 +820,7 @@
           (guideOf(shown) ? '<button class="ws-teach" type="button">علّمني</button>' : "") +
           '<button class="ws-zoom" type="button">تكبير</button></div>' + paper(shown) + '</div>' +
           teachPanel(shown) +
-          (isPrev ? "" : ('<p class="ws-ask">' + esc(shown.ask || "") + '</p>' + entryForm(shown))) +
+          (isPrev ? "" : ('<p class="ws-ask">' + esc(shown.ask || "") + '</p>' + entryForm(shown) + postingGuideHtml("مش فاهم الترحيل؟"))) +
           '</div>';
       } else html += closingHtml();
       html += '</div>';
@@ -856,7 +847,7 @@
           '<button class="ws-zoom" type="button">تكبير</button></div>' + paper(t) + '</div>' +
           teachPanel(t) +
           '<p class="ws-ask">' + esc(t.ask || "") + '</p>' +
-          entryForm(t) + '</div></section>';
+          entryForm(t) + postingGuideHtml("مش فاهم الترحيل؟") + '</div></section>';
       } else {
         html += '<section class="ws-slot locked" data-id="' + esc(t.id) + '">' +
           '<div class="ws-strip static"><span class="ws-ic lock">🔒</span>' +
@@ -872,23 +863,23 @@
     root.innerHTML = html;
     bind(root);
     if (!document.getElementById("wp-sheet")) {
-      document.body.insertAdjacentHTML("beforeend", sheetHtml() + codeSheetHtml());
+      document.body.insertAdjacentHTML("beforeend", sheetHtml());
       document.addEventListener("click", function (ev) {
         var t = ev.target.closest && ev.target.closest(".wp-term");
         if (t) { showTerm(t.getAttribute("data-term")); return; }
         var s2 = document.getElementById("wp-sheet");
         if (s2 && !s2.hidden && ev.target.closest && ev.target.closest(".wp-sheet-go")) { dismissSheet(); return; }
         if (s2 && !s2.hidden && (ev.target === s2 || (ev.target.closest && ev.target.closest(".wp-sheet-x")))) dismissSheet();
-        var cd = ev.target.closest && ev.target.closest("[data-code]");
+        var cd = ev.target.closest && ev.target.closest(".ws-codem");
         if (cd) {
-          var code = cd.getAttribute("data-code");
-          var found = null;
-          (W.tasks || []).forEach(function (t) { if (!found && codeOf(t) === code) found = t; });
-          if (found) showCode(found);
+          var card = cd.parentNode.querySelector(".ws-codecard");
+          if (card) {
+            var open = card.hidden;
+            card.hidden = !open;
+            cd.setAttribute("aria-expanded", open ? "true" : "false");
+          }
           return;
         }
-        var cs = document.getElementById("ws-code-sheet");
-        if (cs && !cs.hidden && (ev.target === cs || (ev.target.closest && ev.target.closest(".ws-code-x")))) dismissCode();
       });
     }
     [].forEach.call(root.querySelectorAll('.wp-paper'), function (pp) { linkTerms(pp); });
@@ -942,7 +933,7 @@
 
   function panelHtml(entries) {
     if (TAB === "journal") return journalHtml(entries);
-    if (TAB === "ledger") return ledgerHtml(entries);
+    if (TAB === "ledger") return postingGuideHtml() + ledgerHtml(entries);
     if (TAB === "company") return '<div class="ws-co" id="ws-co-root"></div>';
     if (TAB === "guide") return guideHtml();
     return tbHtml(entries);

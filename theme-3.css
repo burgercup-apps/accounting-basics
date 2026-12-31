@@ -391,30 +391,34 @@ body.is-offline .site-head{border-bottom-color:#E9DFC0}
 .ex-part-b .part.sub{background:transparent;box-shadow:none;border-radius:0;margin:0 0 14px;padding:0}
 .ex-part-b .part-head h2{font-size:13px}
 
-/* ---------- أكواد المستندات ---------- */
-.ws-code{
-  display:inline-block;font-family:inherit;font-size:11px;font-weight:800;line-height:1;
-  padding:4px 7px;margin:0 1px;border:0;border-radius:7px;cursor:pointer;
-  background:#FBE0A0;color:#171A1F;box-shadow:0 1px 0 rgba(201,162,39,.35);
-  transition:transform .12s,background .18s;
+/* ---------- أكواد المستندات: علامة الخط المتقطّر + الكارت ---------- */
+.ws-codem-wrap{display:inline}
+.ws-codem{display:inline-flex;align-items:center;gap:6px;background:transparent;border:0;padding:0;
+  font-family:inherit;cursor:pointer;vertical-align:middle}
+.ws-codem .wp-ref{border-bottom:1.5px dashed #C9A227;padding-bottom:2px}
+.ws-codem-i{
+  width:22px;height:22px;flex:0 0 22px;border-radius:50%;background:#C9A227;color:#fff;
+  display:grid;place-items:center;font-size:13px;font-weight:800;font-style:italic;
+  font-family:Georgia,"Times New Roman",serif;line-height:1;box-shadow:0 1px 4px rgba(201,162,39,.35);
 }
-.ws-code:hover{background:#F7D583}
-.ws-code:active{transform:scale(.95)}
-.ws-code-big{
-  display:inline-block;font-size:13px;font-weight:800;letter-spacing:.4px;
-  padding:5px 9px;border-radius:8px;background:#FBE0A0;color:#171A1F;
+.ws-codecard{display:block;margin:10px 0 2px}
+.ws-codecard-in{background:#F6F4EE;border-radius:14px;padding:15px}
+.ws-cc-top{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:0 0 6px}
+.ws-cc-code{
+  font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:20px;font-weight:800;
+  direction:ltr;unicode-bidi:isolate;color:#171A1F;line-height:1.5;
+  background-image:linear-gradient(transparent 58%,#FBE0A0 58%);
 }
-.ws-code-sheet .wp-sheet-in{padding-bottom:14px}
-.ws-code-t{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
-.ws-code-en{font-size:14px;font-weight:800;color:#171A1F;direction:ltr;unicode-bidi:isolate}
-.ws-code-ar{font-size:14px;font-weight:800;margin:10px 0 4px}
-.ws-code-ar:before{content:"";display:inline-block;width:100%;height:0}
-.ws-code-note{font-size:12.5px;line-height:1.8;color:#5C5A52;margin:0 0 10px}
-.ws-code-entry{background:#FAF9F6;border-radius:14px;padding:11px 13px}
-.ws-code-entry p{display:flex;gap:10px;margin:0 0 5px;font-size:12.5px;line-height:1.7}
-.ws-code-entry p span{flex:0 0 38px;color:#8C8779;font-weight:700}
-.ws-code-entry p b{font-weight:700;color:#171A1F}
-.ws-code-entry small{display:block;margin-top:7px;font-size:11px;color:#8C8779}
+.ws-cc-en{font-size:14px;font-weight:700;color:#171A1F;direction:ltr;unicode-bidi:isolate}
+.ws-cc-ar{margin:0 0 10px}
+.ws-cc-ar span{font-size:14.5px;font-weight:800;color:#171A1F;background-image:linear-gradient(transparent 58%,#CFE9D8 58%);line-height:1.6}
+.ws-cc-h{font-size:12px;font-weight:700;color:#8C8779;margin:0 0 7px}
+.ws-cc-line{display:flex;align-items:baseline;gap:8px;margin:0 0 4px;font-size:12.5px;line-height:1.7}
+.ws-cc-line .dr{color:#3F7D5A;font-weight:800;flex:0 0 34px}
+.ws-cc-line .cr{color:#A6402F;font-weight:800;flex:0 0 34px}
+.ws-cc-acc{color:#171A1F}
+.ws-cc-amt{color:#171A1F;font-weight:800;margin-inline-start:auto}
+.ws-codem .wp-ref{font-size:inherit}
 
 /* دليل المستندات */
 .ws-guide-codes{display:flex;flex-direction:column;gap:10px}
@@ -434,10 +438,10 @@ body.is-offline .site-head{border-bottom-color:#E9DFC0}
 }
 
 .ws-codes-link{
-  display:inline-flex;align-items:center;gap:6px;margin-top:12px;
-  background:#FBE0A0;color:#171A1F;border:0;border-radius:12px;
-  padding:8px 13px;font-family:inherit;font-size:12px;font-weight:800;cursor:pointer;
+  display:inline-flex;align-items:center;gap:6px;margin-top:10px;
+  background:#F6F4EE;color:#171A1F;border:0;border-radius:10px;
+  padding:7px 11px;font-family:inherit;font-size:11.5px;font-weight:800;cursor:pointer;
   transition:background .18s,transform .12s;
 }
-.ws-codes-link:hover{background:#F7D583}
+.ws-codes-link:hover{background:#EFEBE0}
 .ws-codes-link:active{transform:scale(.97)}
