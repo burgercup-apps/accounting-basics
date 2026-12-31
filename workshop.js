@@ -463,40 +463,52 @@
   }
   function escRe(s) { return String(s).replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }
   function linkTerms(scope) {
-    var GL = glSource();
-    if (!GL.length || !scope) return;
-    var terms = GL.map(function (g) { return g.t; })
-      .filter(function (t) { return t && t.length > 2; })
-      .sort(function (a, b) { return b.length - a.length; });
-    if (!terms.length) return;
-    var re = new RegExp("(" + terms.map(escRe).join("|") + ")", "gi");
-    var probe = new RegExp("(" + terms.map(escRe).join("|") + ")", "i");
+    var list = glSource();
+    if (!list.length || !scope) return;
+    var byKey = {};
+    list.forEach(function (g) {
+      if (!g || !g.t) return;
+      if (g.t.length > 2) byKey[g.t.toLowerCase()] = { t: g.t, sub: g.ar || "" };
+      if (g.ar && g.ar.length > 2 && g.ar.indexOf("(") < 0) byKey[g.ar.toLowerCase()] = { t: g.t, sub: g.t };
+    });
+    var keys = Object.keys(byKey).sort(function (a, b) { return b.length - a.length; });
+    if (!keys.length) return;
+    var re = new RegExp("(" + keys.map(escRe).join("|") + ")", "gi");
+    var probe = new RegExp("(" + keys.map(escRe).join("|") + ")", "i");
     var walker = document.createTreeWalker(scope, NodeFilter.SHOW_TEXT, null, false);
     var nodes = [];
     while (walker.nextNode()) nodes.push(walker.currentNode);
     nodes.forEach(function (node) {
       var v = node.nodeValue;
-      if (!v || !probe.test(v)) return;
+      if (!v || v.length < 3 || !probe.test(v)) return;
       var host = node.parentNode;
-      if (!host || host.closest(".wp-term,.wp-sheet,select,option,script,style")) return;
+      if (!host || (host.closest && host.closest(".wp-term,.wp-sheet,select,option,script,style,.gl"))) return;
       var frag = document.createDocumentFragment();
       var last = 0, m;
       re.lastIndex = 0;
       while ((m = re.exec(v))) {
         if (m.index > last) frag.appendChild(document.createTextNode(v.slice(last, m.index)));
+        var info = byKey[m[1].toLowerCase()] || { t: m[1], sub: "" };
         var btn = document.createElement("button");
         btn.type = "button";
         btn.className = "wp-term";
-        btn.setAttribute("data-term", m[1]);
-        btn.textContent = m[1];
+        btn.setAttribute("data-term", info.t);
+        btn.appendChild(document.createTextNode(m[1]));
+        if (info.sub && info.sub.toLowerCase() !== m[1].toLowerCase()) {
+          var sp = document.createElement("span");
+          sp.className = "wp-term-ar";
+          sp.textContent = info.sub;
+          btn.appendChild(sp);
+        }
         frag.appendChild(btn);
         last = m.index + m[1].length;
         if (m[0].length === 0) re.lastIndex++;
       }
       if (last < v.length) frag.appendChild(document.createTextNode(v.slice(last)));
-      host.replaceChild(frag, node);
+      if (frag.childNodes.length) host.replaceChild(frag, node);
     });
   }
+
   function sheetHtml() {
     return '<div class="wp-sheet" id="wp-sheet" hidden aria-live="polite">' +
       '<div class="wp-sheet-in"><div class="wp-sheet-h"><b class="wp-sheet-t"></b>' +
@@ -515,7 +527,8 @@
       var ex = g.example || g.ex2 || g.ex || "";
       var acc = g.account || g.acc || "";
       var mis = g.mistake || g.wrong || g.common || "";
-      sheet.querySelector(".wp-sheet-t").textContent = g.t + (g.ar ? " — " + g.ar : "");
+      sheet.querySelector(".wp-sheet-t").innerHTML = '<span class="hl">' + esc(g.t) + '</span>' +
+        (g.ar ? ' <span class="arrow">←</span> <span class="hl-ar">' + esc(g.ar) + '</span>' : "");
       var ltitle = g.ref ? lessonTitle(g.ref) : "";
       sheet.querySelector(".wp-sheet-b").innerHTML =
         (def ? '<p class="wp-sheet-p">' + esc(def) + '</p>' : "") +

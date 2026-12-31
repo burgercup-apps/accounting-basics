@@ -841,7 +841,9 @@
           (acc && acc !== "—" ? '<div class="gl-row acc"><span>الحساب</span><p>' + (accCode ? '<b class="gl-code">' + esc(accCode) + '</b> ' : "") + esc(String(acc).replace(/^\d{4}\s*[—-]\s*/, "")) + '</p></div>' : "") +
           (mis ? '<div class="gl-row bad"><span>الغلطة الشائعة</span><p>' + esc(mis) + '</p></div>' : "");
         var see = (g.see && g.see.length) ? '<div class="gl-see">شوف كمان: ' + g.see.map(function (x) { return '<b>' + esc(x) + '</b>'; }).join(" · ") + '</div>' : "";
-        return '<div class="gl" data-doc="' + glDocOf(g) + '"><div class="term"><b>' + esc(g.t) + '</b><span>' + esc(g.ar) + '</span>' +
+        return '<div class="gl" data-doc="' + glDocOf(g) + '"><div class="term">' +
+          '<b class="hl">' + esc(g.t) + '</b>' +
+          (g.ar ? '<span class="arrow">←</span><span class="hl-ar">' + esc(g.ar) + '</span>' : "") +
           (g._en ? '<i class="gl-en">EN</i>' : "") + '</div>' +
           (def ? '<div class="gl-def">' + esc(def) + '</div>' : "") +
           (meta ? '<div class="gl-meta">' + meta + '</div>' : "") +
