@@ -417,9 +417,11 @@
       var dn = av.filter(function (l) { return lessonDone(l.id); }).length;
       var pp = av.length ? Math.round((dn / av.length) * 100) : 0;
       var planned = p.lessons.length - av.length;
+      var hasVideo = p.lessons.some(function (l) { return !l.planned && l.video; });
       return '<section class="stage' + (planned === p.lessons.length ? ' is-plan' : '') + '">' +
         '<div class="stage-h"><b>' + esc(p.step) + ' · ' + esc(p.title) + '</b>' +
         '<span class="stage-c">' + dn + ' من ' + av.length + (planned ? ' · ' + planned + ' قريب' : '') + '</span></div>' +
+        (hasVideo ? '<button class="dl-stage" type="button" data-dl-stage="' + esc(p.id) + '" data-label="حمّل المرحلة للطريق">حمّل المرحلة للطريق</button>' : '') +
         '<p class="stage-d">' + esc(p.desc) + '</p>' +
         '<span class="bar"><i style="width:' + pp + '%"></i></span>' +
         '<ul class="stage-l">' + p.lessons.map(function (l) {
