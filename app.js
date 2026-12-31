@@ -148,7 +148,9 @@
     Object.keys(EX).forEach(function (k) { ex += exSolvedIn(k); });
     var denom = available.length + EX_TOTAL;
     var pct = denom ? Math.round(((ld + ex) / denom) * 100) : 0;
-    return { lessons: ld, lessonsTotal: available.length, ex: ex, exTotal: EX_TOTAL, pct: pct };
+    var allLessons = 0;
+    SITE.parts.forEach(function (p) { allLessons += p.lessons.length; });
+    return { lessons: ld, lessonsTotal: allLessons, ex: ex, exTotal: EX_TOTAL, pct: pct };
   }
 
   /* ================= أدوات ================= */
@@ -347,9 +349,9 @@
   }
 
   /* عداد المرحلة: الدروس الجاهزة بس. بادج «قريب» للمرحلة اللي مفيهاش ولا درس جاهز */
-  function stageMeta(dn, avN, plannedN) {
-    if (avN > 0) return dn + ' من ' + avN;
-    return '<span class="soon-b">قريب</span>' + (plannedN ? ' · ' + plannedN + ' درس' : '');
+  function stageMeta(dn, totalN, avN) {
+    if (avN > 0) return dn + ' من ' + totalN;
+    return '<span class="soon-b">قريب</span>' + (totalN ? ' · ' + totalN + ' درس' : '');
   }
 
   function stageMapHtml() {
@@ -361,7 +363,7 @@
       var planned = p.lessons.length - av.length;
       return '<li class="smap' + (nl && nl.partId === p.id ? " here" : "") + '">' +
         '<a href="#/path"><span class="sm-t">' + esc(p.step) + ' · ' + esc(p.title) + '</span>' +
-        '<span class="sm-c">' + stageMeta(dn, av.length, planned) + '</span></a>' +
+        '<span class="sm-c">' + stageMeta(dn, p.lessons.length, av.length) + '</span></a>' +
         '<span class="bar"><i style="width:' + pp + '%"></i></span></li>';
     }).join("");
   }
@@ -429,7 +431,7 @@
       var hasVideo = p.lessons.some(function (l) { return !l.planned && l.video; });
       return '<section class="stage' + (planned === p.lessons.length ? ' is-plan' : '') + '">' +
         '<div class="stage-h"><b>' + esc(p.step) + ' · ' + esc(p.title) + '</b>' +
-        '<span class="stage-c">' + stageMeta(dn, av.length, planned) + '</span></div>' +
+        '<span class="stage-c">' + stageMeta(dn, p.lessons.length, av.length) + '</span></div>' +
         (hasVideo ? '<button class="dl-stage" type="button" data-dl-stage="' + esc(p.id) + '" data-label="حمّل المرحلة للطريق">حمّل المرحلة للطريق</button>' : '') +
         '<p class="stage-d">' + esc(p.desc) + '</p>' +
         '<span class="bar"><i style="width:' + pp + '%"></i></span>' +
@@ -490,7 +492,7 @@
 
     var summary = '<p>' + esc(l.summary) + '</p><ul class="points">' +
       l.points.map(function (p) { return "<li>" + esc(p) + "</li>"; }).join("") + '</ul>' +
-      (terms.length ? '<div class="lterms" aria-label="مصطلحات الدرس">' + terms.map(chip).join("") + '</div>' : "") +
+      (terms.length ? '<p class="lterms-h">مصطلحات الدرس</p><div class="lterms" aria-label="مصطلحات الدرس">' + terms.map(chip).join("") + '</div>' : "") +
       (window.PRACTICE && window.PRACTICE.sheets[l.id] ? '<div id="practice-slot"></div>' : "");
 
     var worked = ex.length ? workedBlock(ex[0], l.id) : '<p class="muted">مفيش تمرين محلول في الدرس ده.</p>';

@@ -468,3 +468,10 @@ body.is-offline .site-head{border-bottom-color:#E9DFC0}
 
 /* بادج «قريب» للمرحلة اللي مفيهاش ولا درس جاهز */
 .soon-b{display:inline-block;background:#FBE0A0;color:#171A1F;border-radius:8px;padding:1px 7px;font-size:11px;font-weight:700;line-height:1.8}
+
+/* مصطلحات الدرس: كروت بيضا، ماركر أصفر على المصطلح وأخضر على الترجمة — الشريط تحت النص */
+.lterms{gap:10px;padding:12px 0 2px}
+.lterm{background:#fff;border:0;border-radius:20px;box-shadow:0 3px 14px rgba(23,26,31,.07);padding:11px 15px;gap:4px}
+.lterm b{color:#171A1F!important;font-size:13.5px;font-weight:800;padding:0 5px;border-radius:5px;background-image:linear-gradient(transparent 58%,#FBE0A0 58%)}
+.lterm span{color:#171A1F;font-size:12.5px;padding:0 5px;border-radius:5px;white-space:nowrap;background-image:linear-gradient(transparent 58%,#CFE9D8 58%)}
+.lterms-h{font-size:12px;font-weight:700;color:#8C8779;margin:18px 0 0}
