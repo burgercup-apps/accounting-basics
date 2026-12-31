@@ -270,3 +270,15 @@ table.abbr th{background:#171A1F!important;color:#fff!important}
 .wp-rc-amt{background:#F6F4EE!important;border:0!important}
 .ex-final{background:#FBF6E7!important;border:0!important;border-radius:16px}
 .ex-final b,.ex-final strong{color:#8A6A1F!important}
+
+/* ---------- بوب-أب المصطلح على الديسكتوب ---------- */
+.wp-sheet{background:rgba(23,26,31,.42)!important}
+.wp-sheet-in{max-height:90vh;overflow:auto;border-radius:20px 20px 0 0;box-shadow:0 -8px 30px rgba(23,26,31,.16)}
+.wp-sheet-t{font-size:15px;color:#171A1F!important}
+.wp-sheet-x{background:#F6F4EE!important;border-radius:10px}
+.wp-sheet-row.bad{background:#FDF3F1!important;color:#A6402F!important}
+.wp-sheet-row.bad span{color:#A6402F!important}
+@media(min-width:720px){
+  .wp-sheet{align-items:center!important;padding:22px}
+  .wp-sheet-in{border-radius:20px!important;max-width:520px;box-shadow:0 18px 50px rgba(23,26,31,.22)}
+}
