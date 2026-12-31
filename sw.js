@@ -44,6 +44,7 @@ var CORE = [
   'nav.js',
   'workshop.js',
   'app.js',
+  'transfer.js',
 ];
 
 self.addEventListener('install', function (e) {

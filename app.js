@@ -940,26 +940,19 @@
   }
 
   /* ================= صفحة التقدم ================= */
-  function encodeProgress() {
-    var payload = { v: 2, lessons: Object.keys(state.lessons), ex: Object.keys(state.ex).filter(function (k) { return state.ex[k].solved; }), at: Date.now() };
-    return btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
-  }
-
-  function applyProgressCode(code) {
-    var data;
-    try { data = JSON.parse(decodeURIComponent(escape(atob(String(code).trim())))); } catch (e) { return "الكود مش مقروء. اتأكد إنك نسخته كامل."; }
-    if (!data || !data.v) return "الكود مش من المنصة دي.";
-    var n = 0, m = 0;
-    (data.lessons || []).forEach(function (id) { if (lessonById[id] && !lessonDone(id)) { state.lessons[id] = { done: true, at: Date.now() }; n++; } });
-    (data.ex || []).forEach(function (k) {
-      var parts = String(k).split("#"), lid = parts[0], i = parseInt(parts[1], 10);
-      if (EX[lid] && EX[lid][i] && !exSolved(lid, i)) { state.ex[k] = { solved: true, self: false, at: Date.now() }; m++; }
-    });
-    save();
-    return "تم النقل: " + n + " حلقة و" + m + " تمرين.";
-  }
-
+  /* النقل بين الأجهزة بقى في transfer.js (كود مضغوط + QR + ملف + دمج بالأحدث) */
   function renderProgress() {
+    var qs = String(location.hash || "");
+    if (window.TRANSFER && /[?&]d=/.test(qs) && !window.__tmsImporting) {
+      window.__tmsImporting = 1;
+      window.TRANSFER.autoImport().then(function (st) {
+        window.__tmsImporting = 0;
+        window.__tmsImported = st;
+        renderProgress();
+      }, function () { window.__tmsImporting = 0; renderProgress(); });
+      return;
+    }
+
     var t = totals();
     var rows = SITE.parts.map(function (p) {
       var av = p.lessons.filter(function (l) { return !l.planned; });
@@ -978,7 +971,7 @@
 
     main.innerHTML =
       '<div class="hero" style="padding-bottom:8px"><p class="kicker">تقدمك</p><h1>تقدّمك في المسار</h1>' +
-        '<p class="lede">محفوظ في المتصفح ده، وبيفضل موجود بعد ما تقفل وتفتح.</p></div>' +
+        '<p class="lede">محفوظ في المتصفح ده، وبيفضل موجود بعد ما تقفل وتفتح. خد نسخة على جهاز تاني عشان تضمنه.</p></div>' +
       '<div class="prog-card big">' +
         '<svg width="0" height="0" aria-hidden="true"><defs><linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">' +
         '<stop offset="0%" stop-color="#8B5CF6"/><stop offset="100%" stop-color="#E0329E"/></linearGradient></defs></svg>' +
@@ -987,37 +980,16 @@
           '<span class="prog-line">' + t.ex + ' من ' + t.exTotal + ' تمرين محلول</span>' +
           '<span class="bar"><i style="width:' + t.pct + '%"></i></span></div>' +
       '</div>' +
-      '<div class="transfer">' +
-        '<h2>نقل التقدم لجهاز تاني</h2>' +
-        '<p class="muted">التقدم محفوظ في المتصفح ده بس. خد كود، والصقه في الجهاز التاني.</p>' +
-        '<div class="tr-grid">' +
-          '<div><label for="tr-out">كود التقدم بتاعك</label>' +
-            '<textarea id="tr-out" readonly rows="3" aria-label="كود التقدم"></textarea>' +
-            '<button class="btn" id="tr-copy" type="button">انسخ الكود</button></div>' +
-          '<div><label for="tr-in">عندك كود من جهاز تاني؟</label>' +
-            '<textarea id="tr-in" rows="3" placeholder="الصق الكود هنا" aria-label="كود للاستيراد"></textarea>' +
-            '<button class="btn" id="tr-apply" type="button">استورد التقدم</button></div>' +
-        '</div>' +
-        '<p class="tr-msg" id="tr-msg" role="status" aria-live="polite"></p>' +
-        '<button class="btn ghost" id="tr-reset" type="button">تصفير التقدم</button>' +
-      '</div>' + rows;
+      '<div class="transfer" id="tr-panel"></div>' +
+      '<button class="btn ghost tr-reset" id="tr-reset" type="button">تصفير التقدم</button>' + rows;
 
-    $("#tr-out").value = encodeProgress();
-    $("#tr-copy").addEventListener("click", function () {
-      var ta = $("#tr-out");
-      ta.select();
-      var ok = false;
-      try { ok = document.execCommand("copy"); } catch (e) {}
-      if (navigator.clipboard) { navigator.clipboard.writeText(ta.value).catch(function () {}); ok = true; }
-      $("#tr-msg").className = "tr-msg ok";
-      $("#tr-msg").textContent = ok ? "اتنسخ ✓" : "حدد الكود وانسخه بإيدك.";
-    });
-    $("#tr-apply").addEventListener("click", function () {
-      var msg = applyProgressCode($("#tr-in").value);
-      $("#tr-msg").className = "tr-msg " + (msg.indexOf("تم النقل") === 0 ? "ok" : "no");
-      $("#tr-msg").textContent = msg;
-      if (msg.indexOf("تم النقل") === 0) setTimeout(renderProgress, 900);
-    });
+    if (window.TRANSFER) {
+      window.__afterImport = function () { setTimeout(renderProgress, 40); };
+      window.TRANSFER.renderPanel($("#tr-panel"));
+      if (window.__tmsImported) { window.__tmsImported = null; window.TRANSFER.refresh(); }
+    } else {
+      $("#tr-panel").innerHTML = '<h2>نقل التقدم</h2><p class="muted">محتاج تحدّث الصفحة (Ctrl+R) عشان جزء النقل يتحمّل.</p>';
+    }
     $("#tr-reset").addEventListener("click", function () {
       if (!confirm("هتمسح كل التقدم المحفوظ على المتصفح ده. متأكد؟")) return;
       state = emptyState(); save(); renderProgress();
@@ -1141,6 +1113,7 @@
   function route() {
     if (window.NAV) { NAV.save(); NAV.sync(); NAV.reset(); }
     var h = location.hash.replace(/^#\/?/, "");
+    if (h.indexOf("?") >= 0) h = h.slice(0, h.indexOf("?"));
     var parts = h.split("/");
     var backTo = "";
     if (!h) { renderHome(); setNav("home"); }
