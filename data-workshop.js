@@ -926,7 +926,7 @@ window.WORKSHOP = {
    "n": 11,
    "docTitle": "كشف البنك — مصاريف وعمولات يناير",
    "docDate": "2026-01-28",
-   "docRef": "BS-2026-01",
+   "docRef": "BST-2026-01",
    "docLines": [
     "رصيد كشف البنك آخر يناير: 65,800",
     "عمولات ومصاريف إدارة حساب: 1,200",
@@ -955,7 +955,7 @@ window.WORKSHOP = {
    "doc": {
     "type": "bank-statement",
     "title": "كشف حساب بنكي — يناير ٢٠٢٦",
-    "number": "BS-2026-01",
+    "number": "BST-2026-01",
     "date": "2026-01-31",
     "dueDate": "—",
     "paymentTerms": "—",

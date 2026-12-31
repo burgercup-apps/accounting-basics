@@ -69,7 +69,7 @@ window.WORKSHOP_EN = {
    "n": 1,
    "docTitle": "Purchase Invoice",
    "docDate": "2026-02-02",
-   "docRef": "PB-2026-0201",
+   "docRef": "PI-2026-0201",
    "docLines": [
     "Vendor: Nile Paper Industries — 6th of October City",
     "Item: A4 copy paper (500 sheets/ream) — 600 × 100 = 60,000",
@@ -103,7 +103,7 @@ window.WORKSHOP_EN = {
    "doc": {
     "type": "invoice-purchase",
     "title": "PURCHASE INVOICE",
-    "number": "PB-2026-0201",
+    "number": "PI-2026-0201",
     "date": "2026-02-02",
     "dueDate": "2026-03-04",
     "paymentTerms": "Net 30 days from invoice date",
@@ -170,7 +170,7 @@ window.WORKSHOP_EN = {
    "n": 2,
    "docTitle": "Sales Invoice",
    "docDate": "2026-02-04",
-   "docRef": "SB-2026-0301",
+   "docRef": "SI-2026-0301",
    "docLines": [
     "Customer: Cairo Office Solutions — Nasr City",
     "Item: A4 copy paper — 1,200 × 100 = 120,000",
@@ -212,7 +212,7 @@ window.WORKSHOP_EN = {
    "doc": {
     "type": "invoice-sale",
     "title": "SALES INVOICE",
-    "number": "SB-2026-0301",
+    "number": "SI-2026-0301",
     "date": "2026-02-04",
     "dueDate": "2026-03-06",
     "paymentTerms": "Net 30 days",
@@ -280,11 +280,11 @@ window.WORKSHOP_EN = {
    "n": 3,
    "docTitle": "Cash Receipt Voucher",
    "docDate": "2026-02-07",
-   "docRef": "RV-2026-0021",
+   "docRef": "RC-2026-0021",
    "docLines": [
     "From: Cairo Office Solutions",
     "Amount: 40,000 in cash",
-    "Against invoice: SB-2026-0301",
+    "Against invoice: SI-2026-0301",
     "Customer balance after collection = 96,800"
    ],
    "ask": "Record the cash collection and reduce the receivable.",
@@ -309,7 +309,7 @@ window.WORKSHOP_EN = {
    "doc": {
     "type": "receipt",
     "title": "CASH RECEIPT VOUCHER",
-    "number": "RV-2026-0021",
+    "number": "RC-2026-0021",
     "date": "2026-02-07",
     "paymentTerms": "Payment on account",
     "from": {
@@ -334,7 +334,7 @@ window.WORKSHOP_EN = {
      "amount": "Amount",
      "against": "Against Invoice"
     },
-    "againstInvoice": "SB-2026-0301",
+    "againstInvoice": "SI-2026-0301",
     "remainingAfter": 96800,
     "status": {
      "label": "Collected",
@@ -445,12 +445,12 @@ window.WORKSHOP_EN = {
    "n": 5,
    "docTitle": "Payment Voucher — Cheque",
    "docDate": "2026-02-11",
-   "docRef": "PVB-2026-0012",
+   "docRef": "PV-2026-0012",
    "docLines": [
     "Payee: Nile Paper Industries",
     "Amount: 50,000 by cheque",
     "Bank: CIB — Garden City, cheque No 000731",
-    "Against invoice: PB-2026-0201",
+    "Against invoice: PI-2026-0201",
     "Vendor balance after payment = 18,400"
    ],
    "ask": "Record the payment and reduce both the payable and the bank.",
@@ -475,7 +475,7 @@ window.WORKSHOP_EN = {
    "doc": {
     "type": "payment-voucher",
     "title": "PAYMENT VOUCHER",
-    "number": "PVB-2026-0012",
+    "number": "PV-2026-0012",
     "date": "2026-02-11",
     "dueDate": "2026-02-11",
     "paymentTerms": "Partial settlement of vendor balance",
@@ -504,7 +504,7 @@ window.WORKSHOP_EN = {
     "chequeNo": "000731",
     "bank": "CIB — Garden City Branch",
     "amount": 50000,
-    "againstInvoice": "PB-2026-0201",
+    "againstInvoice": "PI-2026-0201",
     "supplierBalanceAfter": 18400,
     "status": {
      "label": "Paid",
@@ -629,7 +629,7 @@ window.WORKSHOP_EN = {
    "n": 7,
    "docTitle": "Purchase Invoice",
    "docDate": "2026-02-16",
-   "docRef": "PB-2026-0214",
+   "docRef": "PI-2026-0214",
    "docLines": [
     "Vendor: Tech Supplies Egypt — Giza",
     "Items: toner cartridges 30 × 500 = 15,000 · archive files 500 × 20 = 10,000",
@@ -662,7 +662,7 @@ window.WORKSHOP_EN = {
    "doc": {
     "type": "invoice-purchase",
     "title": "PURCHASE INVOICE",
-    "number": "PB-2026-0214",
+    "number": "PI-2026-0214",
     "date": "2026-02-16",
     "dueDate": "2026-03-18",
     "paymentTerms": "Net 30 days",
@@ -736,7 +736,7 @@ window.WORKSHOP_EN = {
    "n": 8,
    "docTitle": "Cash Sales Invoice",
    "docDate": "2026-02-19",
-   "docRef": "SB-2026-0318",
+   "docRef": "SI-2026-0318",
    "docLines": [
     "Customer: Walk-in cash customer",
     "Item: A4 copy paper — 700 × 100 = 70,000",
@@ -778,7 +778,7 @@ window.WORKSHOP_EN = {
    "doc": {
     "type": "invoice-sale-cash",
     "title": "CASH SALES INVOICE",
-    "number": "SB-2026-0318",
+    "number": "SI-2026-0318",
     "date": "2026-02-19",
     "dueDate": "2026-02-19",
     "paymentTerms": "Cash on sale",
@@ -1061,7 +1061,7 @@ window.WORKSHOP_EN = {
    "n": 11,
    "docTitle": "Bank Statement — February 2026",
    "docDate": "2026-02-26",
-   "docRef": "BS-2026-02",
+   "docRef": "BST-2026-02",
    "docLines": [
     "Account: CIB — Current 7788-4412-0091",
     "Opening balance 180,000",
@@ -1091,7 +1091,7 @@ window.WORKSHOP_EN = {
    "doc": {
     "type": "bank-statement",
     "title": "BANK STATEMENT",
-    "number": "BS-2026-02",
+    "number": "BST-2026-02",
     "date": "2026-02-26",
     "dueDate": "—",
     "paymentTerms": "—",
@@ -1425,21 +1425,21 @@ window.WORKSHOP_EN = {
     },
     "output": [
      {
-      "desc": "SB-2026-0301",
+      "desc": "SI-2026-0301",
       "amount": 16800
      },
      {
-      "desc": "SB-2026-0318",
+      "desc": "SI-2026-0318",
       "amount": 9800
      }
     ],
     "input": [
      {
-      "desc": "PB-2026-0201",
+      "desc": "PI-2026-0201",
       "amount": 8400
      },
      {
-      "desc": "PB-2026-0214",
+      "desc": "PI-2026-0214",
       "amount": 3500
      }
     ],
