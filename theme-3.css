@@ -445,3 +445,10 @@ body.is-offline .site-head{border-bottom-color:#E9DFC0}
 }
 .ws-codes-link:hover{background:#EFEBE0}
 .ws-codes-link:active{transform:scale(.97)}
+
+.ws-code-big{
+  display:inline-block;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
+  font-size:20px;font-weight:800;direction:ltr;unicode-bidi:isolate;
+  padding:1px 6px;border-radius:5px;background-image:linear-gradient(transparent 58%,#FBE0A0 58%);
+}
+.ws-gcode .ws-gcode-ref{margin:8px 0 0;font-size:11px;color:#8C8779;direction:ltr;text-align:right}

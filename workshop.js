@@ -916,13 +916,20 @@
       if (seen[c] || !DOCNAME[c]) return;
       seen[c] = 1;
       var e = entryOf(t);
+      function gl(arr, cls) {
+        return (arr || []).map(function (x) {
+          return '<p class="ws-cc-line"><span class="' + cls + '">' + (cls === "dr" ? "مدين" : "دائن") + '</span>' +
+            '<span class="ws-cc-acc">' + esc(shortAcc(x.account)) + '</span>' +
+            '<b class="ws-cc-amt">' + fmt(x.amount) + '</b></p>';
+        }).join("");
+      }
       rows += '<article class="ws-gcode" data-code="' + esc(c) + '">' +
-        '<div class="ws-gcode-h"><span class="ws-code-big">' + esc(c) + '</span>' +
-        '<span class="ws-gcode-n"><b>' + esc(DOCNAME[c].en) + '</b><small>' + esc(DOCNAME[c].ar) + '</small></span>' +
-        '<span class="ws-gcode-ref">' + esc(t.docRef) + '</span></div>' +
+        '<p class="ws-cc-top"><span class="ws-cc-code">' + esc(c) + '</span>' +
+        '<span class="ws-cc-en">' + esc(DOCNAME[c].en) + '</span></p>' +
+        '<p class="ws-cc-ar"><span>' + esc(DOCNAME[c].ar) + '</span></p>' +
         (DOCNAME[c].note ? '<p class="ws-gcode-note">' + esc(DOCNAME[c].note) + '</p>' : '') +
-        '<p class="ws-gcode-en"><span>مدين</span>' + esc(e.dr) + '</p>' +
-        '<p class="ws-gcode-en"><span>دائن</span>' + esc(e.cr) + '</p></article>';
+        '<p class="ws-cc-h">بيتسجل:</p>' + gl(t.debit, "dr") + gl(t.credit, "cr") +
+        '<p class="ws-gcode-ref">مثال: ' + esc(t.docRef) + '</p></article>';
     });
     if (!rows) return '<div class="ws-led"><h2>دليل المستندات</h2><p class="ws-empty">مفيش مستندات في الورشة دي.</p></div>';
     return '<div class="ws-led ws-guide-codes"><h2>دليل المستندات</h2>' +
