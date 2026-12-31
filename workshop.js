@@ -438,9 +438,9 @@
   /* ---------- مصطلحات الورشة ---------- */
   function glSource() {
     var out = [];
-    if (isEn() && window.GLOSSARY_EN) out = out.concat(window.GLOSSARY_EN);
     if (window.GLOSSARY) out = out.concat(window.GLOSSARY);
     if (window.GLOSSARY_ODOO) out = out.concat(window.GLOSSARY_ODOO);
+    if (window.GLOSSARY_EN) out = out.concat(window.GLOSSARY_EN);
     return out;
   }
   function lessonTitle(id) {
@@ -470,7 +470,11 @@
     list.forEach(function (g) {
       if (!g || !g.t) return;
       if (g.t.length > 2) byKey[g.t.toLowerCase()] = { t: g.t, sub: g.ar || "" };
-      if (g.ar && g.ar.length > 2 && g.ar.indexOf("(") < 0) byKey[g.ar.toLowerCase()] = { t: g.t, sub: g.t };
+      if (g.ar && g.ar.length > 2 && g.ar.indexOf("(") < 0) {
+        byKey[g.ar.toLowerCase()] = { t: g.t, sub: g.t };
+        var bare = g.ar.replace(/^ال/, "");
+        if (bare.length >= 4 && bare !== g.ar && !byKey[bare.toLowerCase()]) byKey[bare.toLowerCase()] = { t: g.t, sub: g.t };
+      }
     });
     var keys = Object.keys(byKey).sort(function (a, b) { return b.length - a.length; });
     if (!keys.length) return;
@@ -492,8 +496,13 @@
         var info = byKey[m[1].toLowerCase()] || { t: m[1], sub: "" };
         var btn = document.createElement("button");
         btn.type = "button";
-        btn.className = "wp-term";
+        btn.className = "wp-term" + (m[1].indexOf(" ") < 0 ? " wp-nw" : "");
         btn.setAttribute("data-term", info.t);
+        var pv = frag.lastChild;
+        if (pv && pv.nodeType === 3) {
+          var t2 = pv.nodeValue, m2 = t2.match(/(الـ)\s?$/);
+          if (m2) { pv.nodeValue = t2.slice(0, t2.length - m2[0].length); btn.appendChild(document.createTextNode("الـ")); }
+        }
         btn.appendChild(document.createTextNode(m[1]));
         if (info.sub && info.sub.toLowerCase() !== m[1].toLowerCase()) {
           var sp = document.createElement("span");
@@ -771,7 +780,7 @@
         if (s2 && !s2.hidden && (ev.target === s2 || (ev.target.closest && ev.target.closest(".wp-sheet-x")))) hideTerm();
       });
     }
-    linkTerms(root);
+    [].forEach.call(root.querySelectorAll('.wp-paper'), function (pp) { linkTerms(pp); });
     if (TAB === "company") {
       var host = root.querySelector("#ws-co-root");
       if (host && window.COMPANY_FILE_HTML) {
