@@ -1,6 +1,6 @@
 /* أوفلاين — الموقع يفتح من غير نت بعد أول زيارة.
    بيخزّن الصفحة والأكواد والصور، والفيديوهات بتتخزن لما تفتح الدرس أو تدوس «حمّل المرحلة للطريق». */
-var CACHE = 'acc-offline-v1';
+var CACHE = 'acc-offline-v2';
 var CORE = [
   'index.html',
   'style.css',
@@ -92,8 +92,18 @@ self.addEventListener('fetch', function (e) {
     return;
   }
 
-  e.respondWith(caches.match(req, { ignoreSearch: true }).then(function (hit) {
-    if (hit) return hit;
-    return fetch(req).then(function (r) { return save(req, r); });
+  var heavy = /\.(mp4|jpg|jpeg|png|webp|mp3)$/i.test(url.pathname);
+  if (heavy) {
+    /* فيديو/صورة: من الكاش الأول — مش منطقي ننزّلها كل مرة */
+    e.respondWith(caches.match(req, { ignoreSearch: true }).then(function (hit) {
+      if (hit) return hit;
+      return fetch(req).then(function (r) { return save(req, r); });
+    }));
+    return;
+  }
+
+  /* كود وستايل: من النت الأول عشان التحديثات توصل، ولو مفيش نت من الكاش */
+  e.respondWith(fetch(req).then(function (r) { return save(req, r); }).catch(function () {
+    return caches.match(req, { ignoreSearch: true }).then(function (hit) { return hit || Response.error(); });
   }));
 });
