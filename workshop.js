@@ -64,6 +64,7 @@
     }
   };
   function T(k) { return (LBL[isEn() ? "en" : "ar"][k]) || k; }
+  var PREV = null;
   var TAB = "doc";
   var LACC = null;
   var POST_OPEN = null;
@@ -482,7 +483,7 @@
       var v = node.nodeValue;
       if (!v || v.length < 3 || !probe.test(v)) return;
       var host = node.parentNode;
-      if (!host || (host.closest && host.closest(".wp-term,.wp-sheet,select,option,script,style,.gl"))) return;
+      if (!host || (host.closest && host.closest(".wp-term,.wp-sheet,.ws-pg,select,option,script,style,.gl"))) return;
       var frag = document.createDocumentFragment();
       var last = 0, m;
       re.lastIndex = 0;
@@ -696,6 +697,34 @@
       html += panelHtml(entries);
     } else {
     html += '<div class="ws-stack">';
+    var wide = (window.innerWidth || 1200) >= 1000;
+    var prevT = null;
+    if (PREV) { W.tasks.forEach(function (t) { if (t.id === PREV) prevT = t; }); if (!prevT) PREV = null; }
+    if (wide) {
+      html += '<div class="ws-list">';
+      W.tasks.forEach(function (t) {
+        var isDone = done.indexOf(t.id) >= 0;
+        var isCur = current && current.id === t.id;
+        var cls = isCur ? "cur" : (isDone ? "done" : "locked");
+        html += '<button class="ws-docrow ' + cls + (PREV === t.id ? " on" : "") + '" type="button" data-row="' + esc(t.id) + '"' + ((isCur || isDone) ? "" : " disabled") + '>' +
+          '<span class="ws-ic ' + (isCur ? "now" : (isDone ? "ok" : "lock")) + '">' + (isCur ? t.n : (isDone ? "✓" : "🔒")) + '</span>' +
+          '<span class="ws-strip-t"><b>' + t.n + '. ' + esc(t.docTitle) + '</b><small>' + esc(t.docRef) + ' · ' + esc(dateAr(t.docDate)) + '</small></span></button>';
+      });
+      html += '</div><div class="ws-main">';
+      var shown = prevT || current;
+      if (shown) {
+        var isPrev = !!prevT;
+        html += '<div class="ws-body">' +
+          (isPrev ? '<p class="ws-prev-note">بتشوف مستند اترحّل — <button class="ws-prev-back" type="button">ارجع للمستند الحالي</button></p>' : "") +
+          '<div class="ws-paper-wrap"><div class="ws-tools">' +
+          (guideOf(shown) ? '<button class="ws-teach" type="button">علّمني</button>' : "") +
+          '<button class="ws-zoom" type="button">تكبير</button></div>' + paper(shown) + '</div>' +
+          teachPanel(shown) +
+          (isPrev ? "" : ('<p class="ws-ask">' + esc(shown.ask || "") + '</p>' + entryForm(shown))) +
+          '</div>';
+      } else html += closingHtml();
+      html += '</div>';
+    } else {
     W.tasks.forEach(function (t) {
       var isDone = done.indexOf(t.id) >= 0;
       var isCur = current && current.id === t.id;
@@ -725,6 +754,7 @@
           '</section>';
       }
     });
+    }
     html += '</div>';
 
     if (!current) html += closingHtml();
@@ -1016,6 +1046,7 @@
         e.partial = pl.length < e.lines.length;
         save(entries);
         POST_OPEN = null;
+        PREV = null;
         render(root);
         var el = root.querySelector('.ws-jent[data-id="' + id + '"]');
         if (el) el.scrollIntoView({ block: "center", behavior: "smooth" });
@@ -1023,6 +1054,17 @@
     });
     var lsel = root.querySelector(".ws-ledger-acc");
     if (lsel) lsel.addEventListener("change", function () { LACC = lsel.value; render(root); });
+    // قايمة المستندات (ديسكتوب)
+    [].forEach.call(root.querySelectorAll(".ws-docrow[data-row]"), function (b) {
+      b.addEventListener("click", function () {
+        var id = b.getAttribute("data-row");
+        if (b.classList.contains("cur")) { PREV = null; } else { PREV = id; }
+        render(root);
+      });
+    });
+    var back = root.querySelector(".ws-prev-back");
+    if (back) back.addEventListener("click", function () { PREV = null; render(root); });
+
     // فتح/غلق الورقة المسجلة
     [].forEach.call(root.querySelectorAll(".ws-strip:not(.static)"), function (b) {
       b.addEventListener("click", function () {

@@ -282,3 +282,33 @@ table.abbr th{background:#171A1F!important;color:#fff!important}
   .wp-sheet{align-items:center!important;padding:22px}
   .wp-sheet-in{border-radius:20px!important;max-width:520px;box-shadow:0 18px 50px rgba(23,26,31,.22)}
 }
+
+/* ---------- سطر الترحيب + المصطلحات جوه المستند ---------- */
+.wp-paper p,.wp-paper li,.wp-paper td,.wp-paper th{line-height:2.05}
+.wp-term{box-decoration-break:clone;-webkit-box-decoration-break:clone;border-bottom:1.5px dotted #C9A227!important;
+  color:#171A1F!important;background:none!important;line-height:2.05}
+.wp-term-ar{display:block;font-size:10.5px;line-height:1.15;color:#A29C8B;font-weight:400;margin-top:-1px}
+.wp-paper .wp-term{padding:0 1px}
+.ws-pg summary{line-height:2.05}
+.ws-prev-note{font-size:12.5px;color:#6E6656;background:#FBF6E7;border-radius:14px;padding:9px 12px;margin:0 0 10px}
+.ws-prev-back{font:inherit;font-weight:700;color:#8A6A1F;background:none;border:0;text-decoration:underline;cursor:pointer;padding:0}
+
+/* ---------- الورشة على الديسكتوب: عمودين ---------- */
+@media(min-width:1000px){
+  .ws-stack{display:grid;grid-template-columns:320px minmax(0,1fr);gap:22px;align-items:start}
+  .ws-list{display:flex;flex-direction:column;gap:7px;position:sticky;top:16px}
+  .ws-docrow{display:flex;align-items:center;gap:10px;width:100%;text-align:right;background:#fff;border:0;
+    border-radius:16px;padding:10px 12px;cursor:pointer;box-shadow:0 1px 3px rgba(23,26,31,.05)}
+  .ws-docrow[disabled]{opacity:.55;cursor:default}
+  .ws-docrow.on{box-shadow:0 0 0 2px #FBE0A0 inset}
+  .ws-docrow .ws-strip-t b{font-size:13px;white-space:normal}
+  .ws-docrow .ws-strip-t small{font-size:10.5px}
+  .ws-main{min-width:0}
+  .ws-main .wp-paper{max-width:760px}
+  .ws-main .ws-paper-wrap{padding-top:0}
+}
+
+@media(min-width:1000px){
+  .wrap:has(.ws-stack){max-width:1140px}
+  .wrap:has(.ws-stack) .ws-hero{max-width:1140px}
+}
