@@ -4,9 +4,27 @@
 
   var SITE = window.SITE || { parts: [] };
   var EX = window.EXERCISES || {};
-  var GL = (window.GLOSSARY || []).slice().sort(function (a, b) {
-    return a.t.toLowerCase() < b.t.toLowerCase() ? -1 : 1;
-  });
+  var GL = [].concat(
+    (window.GLOSSARY || []),
+    (window.GLOSSARY_ODOO || []),
+    (window.GLOSSARY_EN || []).map(function (g) { var c = {}; for (var k in g) c[k] = g[k]; c._en = 1; return c; })
+  ).sort(function (a, b) { return a.t.toLowerCase() < b.t.toLowerCase() ? -1 : 1; });
+
+  /* فلتر بالمستند */
+  var GL_DOCS = [
+    ["invoice", "فاتورة", /invoice|bill|فاتورة|شراء|مبيعات|مشتريات/i],
+    ["cheque", "شيك", /cheque|check|شيك/i],
+    ["bank", "كشف بنك", /bank|statement|كشف|بنك|عمول/i],
+    ["payroll", "مسير رواتب", /payroll|salary|salaries|رواتب|أجر|مسير/i],
+    ["count", "جرد", /count|stock|جرد|مخزون|تلف|هدر/i],
+    ["vat", "ضريبة", /\bvat\b|\btax\b|ضريبة|ض\.ق\.م/i],
+    ["closing", "إقفال", /closing|close the|retained|إقفال|محتجز|تسوية/i]
+  ];
+  function glDocOf(g) {
+    var hay = [g.t, g.ar, g.def, g.ex, g.acc, g.wrong].join(" ");
+    for (var i = 0; i < GL_DOCS.length; i++) if (GL_DOCS[i][2].test(hay)) return GL_DOCS[i][0];
+    return "";
+  }
 
   var LESSONS = [];
   SITE.parts.forEach(function (p) {
@@ -770,7 +788,7 @@
   }
 
   function renderGlossary(term) {
-    glState = { q: term || "", letter: "" };
+    glState = { q: term || "", letter: "", doc: "" };
     main.innerHTML = '<div class="hero" style="padding-bottom:0"><p class="kicker">مصطلحات</p>' +
       '<h1>قاموس المصطلحات المحاسبية</h1>' +
       '<p class="lede">' + GL.length + ' مصطلح إنجليزي: المعنى، التعريف، مثال من الورشة، الحساب اللي بيخصه، والغلطة الشائعة — ومربوط بالحلقة اللي بيظهر فيها.</p></div>' +
@@ -778,6 +796,10 @@
       '<div class="tools-bar">' +
         '<input class="search" id="gl-search" type="search" placeholder="ابحث بالمصطلح أو المعنى العربي…" aria-label="بحث في المصطلحات">' +
         '<div class="letters" id="gl-letters" role="group" aria-label="فلتر بالحرف"></div>' +
+      '</div>' +
+      '<div class="gl-docs" id="gl-docs" role="group" aria-label="فلتر بالمستند">' +
+        '<button type="button" data-doc="" aria-pressed="true">كل المستندات</button>' +
+        GL_DOCS.map(function (d) { return '<button type="button" data-doc="' + d[0] + '" aria-pressed="false">' + d[1] + '</button>'; }).join("") +
       '</div>' +
       '<div class="gl-list" id="gl-list"></div>';
 
@@ -797,6 +819,7 @@
       var q = glState.q.trim().toLowerCase();
       var out = GL.filter(function (g) {
         if (glState.letter && g.t[0].toUpperCase() !== glState.letter) return false;
+        if (glState.doc && glDocOf(g) !== glState.doc) return false;
         if (!q) return true;
         var hay = [g.t, g.ar, g.ex, g.definition, g.def, g.mean, g.meaning, g.example, g.account, g.acc, g.mistake, g.wrong, g.common]
           .filter(function (x) { return x; }).join(" ").toLowerCase();
@@ -813,18 +836,31 @@
         var ex = g.example || g.ex2 || g.ex || "";
         var acc = g.account || g.acc || "";
         var mis = g.mistake || g.wrong || g.common || "";
+        var accCode = (String(acc).match(/\d{4}/) || [""])[0];
         var meta = (ex ? '<div class="gl-row"><span>مثال من الورشة</span><p>' + esc(ex) + '</p></div>' : "") +
-          (acc ? '<div class="gl-row"><span>الحساب</span><p>' + esc(acc) + '</p></div>' : "") +
+          (acc && acc !== "—" ? '<div class="gl-row acc"><span>الحساب</span><p>' + (accCode ? '<b class="gl-code">' + esc(accCode) + '</b> ' : "") + esc(String(acc).replace(/^\d{4}\s*[—-]\s*/, "")) + '</p></div>' : "") +
           (mis ? '<div class="gl-row bad"><span>الغلطة الشائعة</span><p>' + esc(mis) + '</p></div>' : "");
-        return '<div class="gl"><div class="term"><b>' + esc(g.t) + '</b><span>' + esc(g.ar) + '</span></div>' +
+        var see = (g.see && g.see.length) ? '<div class="gl-see">شوف كمان: ' + g.see.map(function (x) { return '<b>' + esc(x) + '</b>'; }).join(" · ") + '</div>' : "";
+        return '<div class="gl" data-doc="' + glDocOf(g) + '"><div class="term"><b>' + esc(g.t) + '</b><span>' + esc(g.ar) + '</span>' +
+          (g._en ? '<i class="gl-en">EN</i>' : "") + '</div>' +
           (def ? '<div class="gl-def">' + esc(def) + '</div>' : "") +
           (meta ? '<div class="gl-meta">' + meta + '</div>' : "") +
-          (!def && !meta && ex ? '<div class="mean">' + esc(ex) + '</div>' : "") +
+          (!def && !meta && ex ? '<div class="mean">' + esc(ex) + '</div>' : "") + see +
           (ref ? '<span class="src">' + ref + '</span>' : "") + '</div>';
       }).join("") || '<p class="empty">مفيش مصطلح مطابق. جرّب كلمة تانية.</p>';
     }
 
     $("#gl-search").addEventListener("input", function (e) { glState.q = e.target.value; paint(); });
+    var docsBar = document.getElementById("gl-docs");
+    if (docsBar) docsBar.addEventListener("click", function (e) {
+      var b = e.target.closest("button[data-doc]");
+      if (!b) return;
+      glState.doc = b.getAttribute("data-doc");
+      [].forEach.call(docsBar.querySelectorAll("button"), function (x) {
+        x.setAttribute("aria-pressed", x === b ? "true" : "false");
+      });
+      paint();
+    });
     $("#gl-letters").addEventListener("click", function (e) {
       var b = e.target.closest("button[data-letter]");
       if (!b) return;

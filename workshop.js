@@ -435,8 +435,22 @@
   }
 
   /* ---------- مصطلحات الورشة ---------- */
+  function glSource() {
+    var out = [];
+    if (isEn() && window.GLOSSARY_EN) out = out.concat(window.GLOSSARY_EN);
+    if (window.GLOSSARY) out = out.concat(window.GLOSSARY);
+    if (window.GLOSSARY_ODOO) out = out.concat(window.GLOSSARY_ODOO);
+    return out;
+  }
+  function lessonTitle(id) {
+    var found = "";
+    ((window.SITE && window.SITE.parts) || []).forEach(function (p) {
+      (p.lessons || []).forEach(function (l) { if (l.id === id && !found) found = l.title; });
+    });
+    return found;
+  }
   function glIndex() {
-    var GL = window.GLOSSARY || [];
+    var GL = glSource();
     var map = {};
     GL.forEach(function (g) {
       if (g && g.t) map[String(g.t).toLowerCase()] = g;
@@ -449,7 +463,7 @@
   }
   function escRe(s) { return String(s).replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }
   function linkTerms(scope) {
-    var GL = window.GLOSSARY || [];
+    var GL = glSource();
     if (!GL.length || !scope) return;
     var terms = GL.map(function (g) { return g.t; })
       .filter(function (t) { return t && t.length > 2; })
@@ -502,11 +516,13 @@
       var acc = g.account || g.acc || "";
       var mis = g.mistake || g.wrong || g.common || "";
       sheet.querySelector(".wp-sheet-t").textContent = g.t + (g.ar ? " — " + g.ar : "");
+      var ltitle = g.ref ? lessonTitle(g.ref) : "";
       sheet.querySelector(".wp-sheet-b").innerHTML =
         (def ? '<p class="wp-sheet-p">' + esc(def) + '</p>' : "") +
         (ex ? '<p class="wp-sheet-row"><span>مثال:</span> ' + esc(ex) + '</p>' : "") +
-        (acc ? '<p class="wp-sheet-row"><span>الحساب:</span> ' + esc(acc) + '</p>' : "") +
-        (mis ? '<p class="wp-sheet-row bad"><span>الغلطة الشائعة:</span> ' + esc(mis) + '</p>' : "");
+        (acc && acc !== "—" ? '<p class="wp-sheet-row"><span>الحساب:</span> ' + esc(acc) + '</p>' : "") +
+        (mis ? '<p class="wp-sheet-row bad"><span>الغلطة الشائعة:</span> ' + esc(mis) + '</p>' : "") +
+        (ltitle ? '<a class="wp-sheet-go" href="#/lesson/' + esc(g.ref) + '">افتح الدرس: ' + esc(ltitle) + '</a>' : "");
     }
     sheet.hidden = false;
     document.body.style.overflow = "hidden";
@@ -708,6 +724,7 @@
         var t = ev.target.closest && ev.target.closest(".wp-term");
         if (t) { showTerm(t.getAttribute("data-term")); return; }
         var s2 = document.getElementById("wp-sheet");
+        if (s2 && !s2.hidden && ev.target.closest && ev.target.closest(".wp-sheet-go")) { hideTerm(); return; }
         if (s2 && !s2.hidden && (ev.target === s2 || (ev.target.closest && ev.target.closest(".wp-sheet-x")))) hideTerm();
       });
     }

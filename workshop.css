@@ -362,3 +362,18 @@ table.ws-jlines tr.skipped td{opacity:.55}
 .gl-row p{font-size:12px;line-height:1.75;margin:0;color:var(--ink,#111)}
 .gl-row.bad{background:rgba(185,28,28,.05);border-radius:9px;padding:6px 9px}
 .gl-row.bad span,.gl-row.bad p{color:#991B1B}
+
+/* ---------- شيب الحساب + الدرس ---------- */
+.wp-sheet-go{display:block;margin-top:10px;text-align:center;background:#2563EB;color:#fff;
+  font-weight:800;font-size:12.5px;border-radius:11px;padding:10px}
+.gl-code{font-variant-numeric:tabular-nums;background:rgba(37,99,235,.12);color:#1D4ED8;border-radius:6px;padding:0 5px;font-size:11px}
+.gl-row.acc p{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.gl-en{font-size:9px;font-weight:800;background:rgba(15,23,42,.08);color:#0F172A;border-radius:5px;
+  padding:1px 5px;font-style:normal;margin-right:6px}
+.gl-see{font-size:11px;color:var(--ink-3,#7d90a8);margin-top:8px;line-height:1.7}
+.gl-see b{font-weight:700;color:var(--ink-2,#475569)}
+.gl-docs{display:flex;gap:6px;overflow-x:auto;padding:0 0 6px;margin:0 0 10px;scrollbar-width:none}
+.gl-docs::-webkit-scrollbar{display:none}
+.gl-docs button{flex:0 0 auto;font-size:11.5px;font-weight:700;border-radius:99px;padding:5px 12px;
+  border:1px solid var(--line-2,rgba(0,0,0,.12));background:var(--card,#fff);color:var(--ink-2,#475569)}
+.gl-docs button[aria-pressed="true"]{background:#2563EB;color:#fff;border-color:#2563EB}
