@@ -451,12 +451,28 @@
     return found;
   }
   function glIndex() {
-    var GL = glSource();
+    var order = isEn()
+      ? [window.GLOSSARY_EN, window.GLOSSARY, window.GLOSSARY_ODOO]
+      : [window.GLOSSARY, window.GLOSSARY_ODOO, window.GLOSSARY_EN];
     var map = {};
-    GL.forEach(function (g) {
-      if (g && g.t) map[String(g.t).toLowerCase()] = g;
+    order.forEach(function (list) {
+      (list || []).forEach(function (g) {
+        if (!g || !g.t) return;
+        var k = String(g.t).toLowerCase();
+        if (!map[k]) map[k] = g;
+        if (g.ar) {
+          var a = String(g.ar).toLowerCase();
+          if (!map[a]) map[a] = g;
+        }
+      });
     });
     return map;
+  }
+
+  function mostlyEnglish(v) {
+    var ar = (String(v).match(/[\u0600-\u06FF]/g) || []).length;
+    var la = (String(v).match(/[A-Za-z]/g) || []).length;
+    return la > ar;
   }
   function glEntry(name) {
     var m = glIndex();
@@ -500,8 +516,7 @@
         btn.setAttribute("data-term", info.t);
         var pv = frag.lastChild;
         if (pv && pv.nodeType === 3) {
-          var t2 = pv.nodeValue, m2 = t2.match(/(الـ)\s?$/);
-          if (m2) { pv.nodeValue = t2.slice(0, t2.length - m2[0].length); btn.appendChild(document.createTextNode("الـ")); }
+          pv.nodeValue = pv.nodeValue.replace(/ $/, "\u00A0");
         }
         btn.appendChild(document.createTextNode(m[1]));
         if (info.sub && info.sub.toLowerCase() !== m[1].toLowerCase()) {
@@ -540,11 +555,12 @@
       sheet.querySelector(".wp-sheet-t").innerHTML = '<span class="hl">' + esc(g.t) + '</span>' +
         (g.ar ? ' <span class="arrow">←</span> <span class="hl-ar">' + esc(g.ar) + '</span>' : "");
       var ltitle = g.ref ? lessonTitle(g.ref) : "";
+      function vcls(v) { return mostlyEnglish(v) ? " en" : ""; }
       sheet.querySelector(".wp-sheet-b").innerHTML =
-        (def ? '<p class="wp-sheet-p">' + esc(def) + '</p>' : "") +
-        (ex ? '<p class="wp-sheet-row"><span>مثال:</span> ' + esc(ex) + '</p>' : "") +
-        (acc && acc !== "—" ? '<p class="wp-sheet-row"><span>الحساب:</span> ' + esc(acc) + '</p>' : "") +
-        (mis ? '<p class="wp-sheet-row bad"><span>الغلطة الشائعة:</span> ' + esc(mis) + '</p>' : "") +
+        (def ? '<p class="wp-sheet-p' + vcls(def) + '">' + esc(def) + '</p>' : "") +
+        (ex ? '<p class="wp-sheet-row"><span>مثال:</span> <span class="en-inline' + vcls(ex) + '">' + esc(ex) + '</span></p>' : "") +
+        (acc && acc !== "—" ? '<p class="wp-sheet-row"><span>الحساب:</span> <span class="en-inline' + vcls(acc) + '">' + esc(acc) + '</span></p>' : "") +
+        (mis ? '<p class="wp-sheet-row bad"><span>الغلطة الشائعة:</span> <span class="en-inline' + vcls(mis) + '">' + esc(mis) + '</span></p>' : "") +
         (ltitle ? '<a class="wp-sheet-go" href="#/lesson/' + esc(g.ref) + '">افتح الدرس: ' + esc(ltitle) + '</a>' : "");
     }
     sheet.hidden = false;

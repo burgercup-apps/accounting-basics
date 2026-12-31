@@ -316,3 +316,7 @@ table.abbr th{background:#171A1F!important;color:#fff!important}
 /* ---------- المصطلح مايتقسمش على سطرين ---------- */
 .wp-term.wp-nw{white-space:nowrap}
 .wp-term.wp-nw .wp-term-ar{white-space:normal}
+
+/* ---------- اتجاه النص الإنجليزي جوه صفحة عربية ---------- */
+.wp-sheet-p.en,.wp-sheet-row.en,.en{direction:ltr;text-align:left;unicode-bidi:isolate}
+.en-inline{unicode-bidi:isolate;direction:ltr;display:inline-block;text-align:left}
