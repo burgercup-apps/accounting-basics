@@ -15,7 +15,7 @@
 <link rel="stylesheet" href="theme-base.css?v=69">
 <link rel="stylesheet" href="theme-2.css?v=69">
 <link rel="stylesheet" href="workshop.css?v=8">
-<link rel="stylesheet" href="theme-3.css?v=8">
+<link rel="stylesheet" href="theme-3.css?v=11">
 </head>
 <body>
 <a class="skip" href="#main">تخطَّ إلى المحتوى</a>
@@ -29,12 +29,15 @@
         <small>محاسبة ببساطة</small>
       </span>
     </a>
-    <nav class="site-nav" aria-label="التنقل الرئيسي">
-      <a href="#/path" data-nav="path">المسار</a>
-      <a href="#/workshop" data-nav="workshop">الورشة</a>
-      <a href="#/library" data-nav="library">المكتبة</a>
-      <a href="#/progress" data-nav="progress">تقدمي</a>
-    </nav>
+    <div class="head-tools">
+      <nav class="site-nav" aria-label="التنقل الرئيسي">
+        <a href="#/path" data-nav="path">المسار</a>
+        <a href="#/workshop" data-nav="workshop">الورشة</a>
+        <a href="#/library" data-nav="library">المكتبة</a>
+        <a href="#/progress" data-nav="progress">تقدمي</a>
+      </nav>
+      <button class="head-back" id="head-back" type="button" aria-label="رجوع" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
+    </div>
   </div>
 </header>
 
@@ -92,7 +95,8 @@
 <script src="data-plan.js?v=1"></script>
 <script src="data-workshop.js?v=3"></script>
 <script src="data-workshop-en.js?v=2"></script>
-<script src="workshop.js?v=15"></script>
-<script src="app.js?v=92"></script>
+<script src="nav.js?v=1"></script>
+<script src="workshop.js?v=17"></script>
+<script src="app.js?v=94"></script>
 </body>
 </html>

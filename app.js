@@ -461,7 +461,7 @@
 
     main.innerHTML =
       '<article class="lesson">' +
-        '<a class="back" href="#/path">→ رجوع للمسار</a>' +
+        '<a class="back" href="#/path" data-back="#/path">→ رجوع للمسار</a>' +
         '<p class="lesson-tag">' + esc(part.step) + ' · ' + esc(part.title) + ' · الدرس ' + l.num + '</p>' +
         '<h1>' + esc(l.title) + '</h1>' +
         '<p class="en">' + esc(l.en) + '</p>' +
@@ -806,7 +806,8 @@
 
   function renderGlossary(term) {
     glState = { q: term || "", letter: "", doc: "" };
-    main.innerHTML = '<div class="hero" style="padding-bottom:0"><p class="kicker">مصطلحات</p>' +
+    main.innerHTML = '<a class="back" href="#/" data-back="#/">→ رجوع</a>' +
+      '<div class="hero" style="padding-bottom:0"><p class="kicker">مصطلحات</p>' +
       '<h1>قاموس المصطلحات المحاسبية</h1>' +
       '<p class="lede">' + GL.length + ' مصطلح إنجليزي: المعنى، التعريف، مثال من الورشة، الحساب اللي بيخصه، والغلطة الشائعة — ومربوط بالحلقة اللي بيظهر فيها.</p></div>' +
       abbrTable() +
@@ -1095,7 +1096,7 @@
 
   function renderNotFound() {
     main.innerHTML = '<div class="hero"><h1>الصفحة مش موجودة</h1><p class="lede">الرابط غلط أو الدرس اتشال.</p>' +
-      '<p><a class="continue" style="display:inline-flex" href="#/"><span class="txt"><strong>رجوع للمسار</strong></span></a></p></div>';
+      '<p><a class="continue" style="display:inline-flex" href="#/" data-back="#/"><span class="txt"><strong>رجوع للمسار</strong></span></a></p></div>';
   }
 
   /* ================= الراوتر ================= */
@@ -1108,22 +1109,34 @@
     });
   }
 
+  function setBack(target) {
+    var b = document.getElementById("head-back");
+    if (!b) return;
+    if (!target) { b.hidden = true; b.removeAttribute("data-back"); return; }
+    b.hidden = false;
+    b.setAttribute("data-back", target);
+  }
+
   function route() {
+    if (window.NAV) { NAV.save(); NAV.sync(); NAV.reset(); }
     var h = location.hash.replace(/^#\/?/, "");
     var parts = h.split("/");
+    var backTo = "";
     if (!h) { renderHome(); setNav("home"); }
     else if (parts[0] === "path") { renderPath(); setNav("path"); }
-    else if (parts[0] === "lesson" && parts[1]) { renderLesson(parts[1]); setNav("path"); }
+    else if (parts[0] === "lesson" && parts[1]) { renderLesson(parts[1]); setNav("path"); backTo = "#/path"; }
     else if (parts[0] === "exercises") { renderExercises(); setNav("exercises"); }
-    else if (parts[0] === "library" || parts[0] === "glossary") { renderGlossary(parts[1] ? decodeURIComponent(parts[1]) : ""); setNav("library"); }
+    else if (parts[0] === "library" || parts[0] === "glossary") { renderGlossary(parts[1] ? decodeURIComponent(parts[1]) : ""); setNav("library"); backTo = "#/"; }
     else if (parts[0] === "progress") { renderProgress(); setNav("progress"); }
-    else if (parts[0] === "company") { renderCompany(); setNav("company"); }
-    else if (parts[0] === "journal") { renderJournal(); setNav("company"); }
-    else if (parts[0] === "workshop") { renderWorkshop(parts[1]); setNav("workshop"); }
-    else { renderNotFound(); setNav(""); }
+    else if (parts[0] === "company") { renderCompany(); setNav("company"); backTo = "#/workshop"; }
+    else if (parts[0] === "journal") { renderJournal(); setNav("company"); backTo = "#/workshop"; }
+    else if (parts[0] === "workshop") { renderWorkshop(parts[1]); setNav("workshop"); backTo = parts[1] ? "#/workshop" : "#/"; }
+    else { renderNotFound(); setNav(""); backTo = "#/"; }
+    setBack(backTo);
     document.body.classList.remove("route-in");
     void document.body.offsetWidth;
     document.body.classList.add("route-in");
+    if (window.NAV) NAV.after();
   }
 
   /* تكبير صور المستندات */
@@ -1131,10 +1144,25 @@
     var z = document.getElementById("zoom");
     if (!z) return;
     var zi = z.querySelector("img");
+    function closeZoom() { z.hidden = true; zi.removeAttribute("src"); document.body.style.overflow = ""; }
     document.addEventListener("click", function (ev) {
       var img = ev.target.closest("[data-zoom]");
-      if (img) { zi.src = img.getAttribute("data-zoom"); z.hidden = false; document.body.style.overflow = "hidden"; return; }
-      if (ev.target === z || ev.target.closest(".zoom-x")) { z.hidden = true; zi.removeAttribute("src"); document.body.style.overflow = ""; }
+      if (img) {
+        zi.src = img.getAttribute("data-zoom"); z.hidden = false; document.body.style.overflow = "hidden";
+        if (window.NAV) NAV.push("zoom", closeZoom);
+        return;
+      }
+      if (ev.target === z || ev.target.closest(".zoom-x")) {
+        if (window.NAV && NAV.top() === "zoom") NAV.close(); else closeZoom();
+      }
+    });
+    /* زرار رجوع حقيقي: بيرجع للصفحة اللي قبله في الموقع، مش بيبنى مدخل جديد */
+    document.addEventListener("click", function (ev) {
+      var b = ev.target.closest && ev.target.closest("[data-back]");
+      if (!b) return;
+      ev.preventDefault();
+      var to = b.getAttribute("data-back");
+      if (window.NAV) NAV.back(to); else if (to) location.hash = to;
     });
   })();
 

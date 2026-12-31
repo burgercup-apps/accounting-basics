@@ -568,8 +568,12 @@
         (mis ? '<p class="wp-sheet-row bad"><span>الغلطة الشائعة:</span> <span class="en-inline' + vcls(mis) + '">' + esc(mis) + '</span></p>' : "") +
         (ltitle ? '<a class="wp-sheet-go" href="#/lesson/' + esc(firstRef) + '">افتح الدرس: ' + esc(ltitle) + '</a>' : "");
     }
+    if (sheet.hidden) pushLayer("sheet", hideTerm);
     sheet.hidden = false;
     document.body.style.overflow = "hidden";
+  }
+  function dismissSheet() {
+    if (window.NAV && NAV.top() === "sheet") NAV.close(); else hideTerm();
   }
   function hideTerm() {
     var sheet = document.getElementById("wp-sheet");
@@ -673,6 +677,15 @@
   }
 
   /* ---------- رندر ---------- */
+  function refresh() {
+    var root = document.getElementById("workshop-root");
+    if (!root || location.hash.indexOf("#/workshop") !== 0) return;
+    var h = location.hash.replace(/^#\/?/, "").split("/");
+    render(root, h[1] || "");
+  }
+  function pushLayer(name, close) { if (window.NAV) NAV.push(name, close); }
+  function popLayer(name) { if (window.NAV && NAV.top() === name) NAV.close(); }
+
   function renderChooser(root, all) {
     root.removeAttribute("dir");
     var html = '<div class="hero" style="padding-bottom:0"><p class="kicker">ورشة الشركة</p><h1>اختار الورشة</h1>' +
@@ -699,7 +712,8 @@
         '<p class="lede">بنجهّز مستندات الشهر. الورشة بتفتح قريب.</p></div>';
       return;
     }
-    var sp = id ? spotById(id) : (WID ? spotById(WID) : null);
+    var explicit = (id !== undefined && id !== null);
+    var sp = explicit ? (id ? spotById(id) : null) : (WID ? spotById(WID) : null);
     if (!sp) { renderChooser(root, all); return; }
     WID = sp.id;
     W = window[sp.data];
@@ -713,7 +727,7 @@
     var c = W.company || {};
 
     var html = '<div class="ws-hero">' +
-      '<a class="ws-back" href="#/workshop">→ كل الورش</a>' +
+      '<a class="ws-back" href="#/workshop" data-back="#/workshop">→ خروج من الورشة</a>' +
       '<p class="kicker">ورشة الشركة</p>' +
       '<h1>' + esc(c.name || "الشركة") + '</h1>' +
       '<p class="ws-sub">' + esc(c.activity || "") + (c.period ? " · " + esc(c.period) : "") + '</p>' +
@@ -764,7 +778,8 @@
           '<span class="ws-ic ok">✓</span>' +
           '<span class="ws-strip-t"><b>' + t.n + '. ' + esc(t.docTitle) + '</b><small>' + esc(t.docRef) + ' · ' + esc(dateAr(t.docDate)) + '</small></span>' +
           '<span class="ws-strip-x">اعرض الورقة</span></button>' +
-          '<div class="ws-body" hidden><div class="ws-paper-wrap"><div class="ws-tools"><button class="ws-zoom" type="button">تكبير</button></div>' + paper(t) + '</div></div>' +
+          '<div class="ws-body" hidden><p class="ws-prev-note">بتشوف مستند اترحّل — <button class="ws-collapse" type="button">ارجع للمستند الحالي</button></p>' +
+          '<div class="ws-paper-wrap"><div class="ws-tools"><button class="ws-zoom" type="button">تكبير</button></div>' + paper(t) + '</div></div>' +
           '</section>';
       } else if (isCur) {
         html += '<section class="ws-slot current" data-id="' + esc(t.id) + '">' +
@@ -797,8 +812,8 @@
         var t = ev.target.closest && ev.target.closest(".wp-term");
         if (t) { showTerm(t.getAttribute("data-term")); return; }
         var s2 = document.getElementById("wp-sheet");
-        if (s2 && !s2.hidden && ev.target.closest && ev.target.closest(".wp-sheet-go")) { hideTerm(); return; }
-        if (s2 && !s2.hidden && (ev.target === s2 || (ev.target.closest && ev.target.closest(".wp-sheet-x")))) hideTerm();
+        if (s2 && !s2.hidden && ev.target.closest && ev.target.closest(".wp-sheet-go")) { dismissSheet(); return; }
+        if (s2 && !s2.hidden && (ev.target === s2 || (ev.target.closest && ev.target.closest(".wp-sheet-x")))) dismissSheet();
       });
     }
     [].forEach.call(root.querySelectorAll('.wp-paper'), function (pp) { linkTerms(pp); });
@@ -808,8 +823,11 @@
         host.innerHTML = window.COMPANY_FILE_HTML();
         var go = host.querySelector('a[href="#/journal"]');
         if (go) go.addEventListener("click", function (ev) {
-          ev.preventDefault(); TAB = "journal"; render(root);
+          ev.preventDefault();
+          var from = TAB;
+          TAB = "journal"; render(root);
           window.scrollTo({ top: 0, behavior: "smooth" });
+          pushLayer("tab:journal", function () { if (TAB !== from) { TAB = from; refresh(); } });
         });
       }
     }
@@ -1022,9 +1040,13 @@
     }
     [].forEach.call(root.querySelectorAll(".ws-tab"), function (b) {
       b.addEventListener("click", function () {
-        TAB = b.getAttribute("data-tab");
+        var to = b.getAttribute("data-tab");
+        var from = TAB;
+        if (to === from) return;
+        TAB = to;
         render(root);
         window.scrollTo({ top: 0, behavior: "smooth" });
+        pushLayer("tab:" + to, function () { if (TAB !== from) { TAB = from; refresh(); } });
       });
     });
     [].forEach.call(root.querySelectorAll(".ws-teach"), function (b) {
@@ -1032,9 +1054,12 @@
         var host = b.closest ? b.closest(".ws-body") : b.parentNode.parentNode.parentNode;
         var panel = host ? host.querySelector(".ws-guide") : null;
         if (!panel) return;
-        panel.hidden = !panel.hidden;
+        var open = panel.hidden;
+        panel.hidden = !open;
         b.classList.toggle("on", !panel.hidden);
         if (!panel.hidden) panel.scrollIntoView({ block: "nearest", behavior: "smooth" });
+        if (open) pushLayer("teach", function () { panel.hidden = true; b.classList.remove("on"); });
+        else popLayer("teach");
       });
     });
     [].forEach.call(root.querySelectorAll(".ws-guide-x"), function (b) {
@@ -1055,7 +1080,11 @@
     [].forEach.call(root.querySelectorAll(".ws-post"), function (b) {
       b.addEventListener("click", function () {
         var box = root.querySelector('.ws-postform[data-id="' + b.getAttribute("data-id") + '"]');
-        if (box) box.hidden = !box.hidden;
+        if (!box) return;
+        var open = box.hidden;
+        box.hidden = !open;
+        if (open) pushLayer("post:" + b.getAttribute("data-id"), function () { box.hidden = true; });
+        else popLayer("post:" + b.getAttribute("data-id"));
       });
     });
     [].forEach.call(root.querySelectorAll(".ws-postok"), function (b) {
@@ -1088,29 +1117,53 @@
     [].forEach.call(root.querySelectorAll(".ws-docrow[data-row]"), function (b) {
       b.addEventListener("click", function () {
         var id = b.getAttribute("data-row");
+        var from = PREV;
         if (b.classList.contains("cur")) { PREV = null; } else { PREV = id; }
         render(root);
+        if (PREV === from) { popLayer("prev"); return; }
+        pushLayer("prev:" + (PREV || "cur"), function () { if (PREV !== from) { PREV = from; refresh(); } });
       });
     });
-    var back = root.querySelector(".ws-prev-back");
-    if (back) back.addEventListener("click", function () { PREV = null; render(root); });
+    [].forEach.call(root.querySelectorAll(".ws-prev-back"), function (back) {
+      back.addEventListener("click", function () {
+        if (window.NAV && NAV.top().indexOf("prev:") === 0) { NAV.close(); return; }
+        PREV = null; render(root);
+      });
+    });
 
     // فتح/غلق الورقة المسجلة
     [].forEach.call(root.querySelectorAll(".ws-strip:not(.static)"), function (b) {
+      var sec = b.closest ? b.closest(".ws-slot") : b.parentNode;
+      var nm = "strip:" + (sec ? sec.getAttribute("data-id") : "");
+      function paint() {
+        var body = b.parentNode.querySelector(".ws-body");
+        if (!body) return;
+        b.setAttribute("aria-expanded", body.hidden ? "false" : "true");
+        var x = b.querySelector(".ws-strip-x");
+        if (x) x.textContent = body.hidden ? "اعرض الورقة" : "اقفل الورقة";
+      }
       b.addEventListener("click", function () {
         var body = b.parentNode.querySelector(".ws-body");
         if (!body) return;
-        body.hidden = !body.hidden;
-        b.setAttribute("aria-expanded", body.hidden ? "false" : "true");
-        b.querySelector(".ws-strip-x").textContent = body.hidden ? "اعرض الورقة" : "اقفل الورقة";
+        var open = body.hidden;
+        body.hidden = !open;
+        paint();
+        if (open) pushLayer(nm, function () { body.hidden = true; paint(); });
+        else popLayer(nm);
+      });
+      [].forEach.call((sec || root).querySelectorAll(".ws-collapse"), function (cb) {
+        cb.addEventListener("click", function () { if (!b.parentNode.querySelector(".ws-body").hidden) b.click(); });
       });
     });
     // تكبير الورقة
     [].forEach.call(root.querySelectorAll(".ws-zoom"), function (b) {
       b.addEventListener("click", function () {
         var wrap = b.parentNode.parentNode;
-        wrap.classList.toggle("zoomed");
-        b.textContent = wrap.classList.contains("zoomed") ? "تصغير" : "تكبير";
+        var on = !wrap.classList.contains("zoomed");
+        wrap.classList.toggle("zoomed", on);
+        b.textContent = on ? "تصغير" : "تكبير";
+        if (on) pushLayer("zoom", function () { wrap.classList.remove("zoomed"); b.textContent = "تكبير"; });
+        else popLayer("zoom");
       });
     });
     // إضافة/حذف سطور
