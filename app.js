@@ -225,9 +225,17 @@
     var wantClean = want.map(function (x) { return x.replace(/\.0+$/, ""); });
     if (wantClean.length && wantClean.some(function (n) { return n.length > 1 && got.indexOf(n) !== -1; })) return true;
 
-    var kws = keywords(e), hit = 0;
+    /* سؤال نصي: لو الإجابة هي «النتيجة» المنشورة نفسها (أو جزء منها) يبقى صح */
+    var nf = norm(String(e.final || ""));
+    if (nf.length > 12 && (v.indexOf(nf) !== -1 || (v.length > 12 && nf.indexOf(v) !== -1))) return true;
+
+    /* كلمات «النتيجة» بس — مش كل خطوات الحل، عشان الإجابة الصح ما تترفضش.
+       لو التمرين مالوش final، بنطابق على خطوات الحل. */
+    var kws = keywords({ final: e.final }), hit = 0;
+    var thr = 0.4;
+    if (!kws.length) { kws = keywords({ steps: e.steps }); thr = 0.5; }
     kws.forEach(function (w) { if (v.indexOf(norm(w)) !== -1) hit++; });
-    if (kws.length >= 2 && hit / kws.length >= 0.55) return true;
+    if (kws.length >= 2 && hit / kws.length >= thr) return true;
 
     return false;
   }
@@ -579,6 +587,8 @@
       var idx = parseInt(key[1], 10);
       var e = (EX[lid] || [])[idx];
       if (!e) return;
+      /* تمارين نوع t بترسم بـ TASKUI — مالها .ex-input، فبتتربط بالمحرك الجديد */
+      if (e.t && window.TASKUI) { bindOneExercise(item, lid, idx); return; }
       var input = $(".ex-input", item);
       var fb = $(".ex-fb", item);
       var self = $(".ex-self", item);
@@ -708,6 +718,8 @@
       var head = item.closest(".part");
       var badge = head ? $(".part-head .badge", head) : null;
       if (badge) badge.textContent = exSolvedIn(lid) + "/" + (EX[lid] || []).length + " محلول";
+      var pill = $(".ex-pill");
+      if (pill) pill.textContent = exSolvedIn(lid) + " من " + (EX[lid] || []).length + " تمرين محلول";
     }
     function unlock() {
       if (!toggle) return;
