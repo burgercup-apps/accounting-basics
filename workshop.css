@@ -335,3 +335,30 @@ table.ws-jlines tr.skipped td{opacity:.55}
 /* ---------- تاب ملف الشركة ---------- */
 .ws-co{margin-top:4px}
 .ws-co .hero{padding-top:0}
+
+/* ---------- مصطلحات داخل المستندات ---------- */
+.wp-term{font:inherit;color:#1D4ED8;border-bottom:1px dashed rgba(37,99,235,.6);
+  padding:0;margin:0;background:none;cursor:pointer;border-radius:0}
+.wp-term:hover{background:rgba(37,99,235,.08)}
+.wp-sheet{position:fixed;inset:0;z-index:80;background:rgba(15,23,42,.35);display:flex;align-items:flex-end;justify-content:center}
+.wp-sheet[hidden]{display:none}
+.wp-sheet-in{width:100%;max-width:560px;background:#fff;color:#0F172A;border-radius:18px 18px 0 0;
+  padding:14px 15px calc(16px + env(safe-area-inset-bottom));box-shadow:0 -12px 40px rgba(15,23,42,.25);
+  animation:sheetUp .22s ease}
+@keyframes sheetUp{from{transform:translateY(24px);opacity:.6}to{transform:none;opacity:1}}
+.wp-sheet-h{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:8px}
+.wp-sheet-t{font-size:14.5px;font-weight:800;color:#1D4ED8}
+.wp-sheet-x{width:28px;height:28px;border-radius:10px;background:#F1F5F9;font-size:15px;line-height:1}
+.wp-sheet-p{font-size:12.5px;line-height:1.8;color:#0F172A;margin:0 0 8px}
+.wp-sheet-row{font-size:12px;line-height:1.75;color:#334155;margin:0 0 6px}
+.wp-sheet-row span{font-weight:800;color:#0F172A}
+.wp-sheet-row.bad{background:rgba(185,28,28,.06);border-radius:9px;padding:7px 9px;color:#991B1B}
+.wp-sheet-row.bad span{color:#991B1B}
+
+/* ---------- كارت المصطلح الجديد ---------- */
+.gl-def{font-size:12.5px;line-height:1.8;color:var(--ink-2,#475569);margin:6px 0 0}
+.gl-meta{display:flex;flex-direction:column;gap:6px;margin:9px 0 0}
+.gl-row span{display:block;font-size:10.5px;font-weight:800;color:var(--ink-3,#7d90a8);margin-bottom:1px}
+.gl-row p{font-size:12px;line-height:1.75;margin:0;color:var(--ink,#111)}
+.gl-row.bad{background:rgba(185,28,28,.05);border-radius:9px;padding:6px 9px}
+.gl-row.bad span,.gl-row.bad p{color:#991B1B}

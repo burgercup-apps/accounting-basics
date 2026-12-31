@@ -773,7 +773,7 @@
     glState = { q: term || "", letter: "" };
     main.innerHTML = '<div class="hero" style="padding-bottom:0"><p class="kicker">مصطلحات</p>' +
       '<h1>قاموس المصطلحات المحاسبية</h1>' +
-      '<p class="lede">' + GL.length + ' مصطلح إنجليزي بمعناه العربي ومثال سطر، ومربوط بالحلقة اللي بيظهر فيها.</p></div>' +
+      '<p class="lede">' + GL.length + ' مصطلح إنجليزي: المعنى، التعريف، مثال من الورشة، الحساب اللي بيخصه، والغلطة الشائعة — ومربوط بالحلقة اللي بيظهر فيها.</p></div>' +
       abbrTable() +
       '<div class="tools-bar">' +
         '<input class="search" id="gl-search" type="search" placeholder="ابحث بالمصطلح أو المعنى العربي…" aria-label="بحث في المصطلحات">' +
@@ -798,7 +798,9 @@
       var out = GL.filter(function (g) {
         if (glState.letter && g.t[0].toUpperCase() !== glState.letter) return false;
         if (!q) return true;
-        return (g.t + " " + g.ar + " " + g.ex).toLowerCase().indexOf(q) !== -1;
+        var hay = [g.t, g.ar, g.ex, g.definition, g.def, g.mean, g.meaning, g.example, g.account, g.acc, g.mistake, g.wrong, g.common]
+          .filter(function (x) { return x; }).join(" ").toLowerCase();
+        return hay.indexOf(q) !== -1;
       });
       $("#gl-list").innerHTML = out.map(function (g) {
         var refs = [g.ref].concat((g.also || "").split(',')).filter(function (x) { return x; });
@@ -807,8 +809,18 @@
           if (!lesson) return "";
           return lesson.planned ? esc(lesson.title) + ' · خطة درس' : '<a href="#/lesson/' + lesson.id + '">' + esc(lesson.title) + '</a>';
         }).filter(function (x) { return x; }).join(' · ');
+        var def = g.definition || g.def || g.mean || g.meaning || "";
+        var ex = g.example || g.ex2 || g.ex || "";
+        var acc = g.account || g.acc || "";
+        var mis = g.mistake || g.wrong || g.common || "";
+        var meta = (ex ? '<div class="gl-row"><span>مثال من الورشة</span><p>' + esc(ex) + '</p></div>' : "") +
+          (acc ? '<div class="gl-row"><span>الحساب</span><p>' + esc(acc) + '</p></div>' : "") +
+          (mis ? '<div class="gl-row bad"><span>الغلطة الشائعة</span><p>' + esc(mis) + '</p></div>' : "");
         return '<div class="gl"><div class="term"><b>' + esc(g.t) + '</b><span>' + esc(g.ar) + '</span></div>' +
-          '<div class="mean">' + esc(g.ex) + '</div>' + (ref ? '<span class="src">' + ref + '</span>' : "") + '</div>';
+          (def ? '<div class="gl-def">' + esc(def) + '</div>' : "") +
+          (meta ? '<div class="gl-meta">' + meta + '</div>' : "") +
+          (!def && !meta && ex ? '<div class="mean">' + esc(ex) + '</div>' : "") +
+          (ref ? '<span class="src">' + ref + '</span>' : "") + '</div>';
       }).join("") || '<p class="empty">مفيش مصطلح مطابق. جرّب كلمة تانية.</p>';
     }
 

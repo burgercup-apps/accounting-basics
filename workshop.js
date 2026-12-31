@@ -434,6 +434,89 @@
       '<div class="ws-pg-body">' + body + '</div></details>';
   }
 
+  /* ---------- مصطلحات الورشة ---------- */
+  function glIndex() {
+    var GL = window.GLOSSARY || [];
+    var map = {};
+    GL.forEach(function (g) {
+      if (g && g.t) map[String(g.t).toLowerCase()] = g;
+    });
+    return map;
+  }
+  function glEntry(name) {
+    var m = glIndex();
+    return m[String(name || "").toLowerCase()] || null;
+  }
+  function escRe(s) { return String(s).replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }
+  function linkTerms(scope) {
+    var GL = window.GLOSSARY || [];
+    if (!GL.length || !scope) return;
+    var terms = GL.map(function (g) { return g.t; })
+      .filter(function (t) { return t && t.length > 2; })
+      .sort(function (a, b) { return b.length - a.length; });
+    if (!terms.length) return;
+    var re = new RegExp("(" + terms.map(escRe).join("|") + ")", "gi");
+    var probe = new RegExp("(" + terms.map(escRe).join("|") + ")", "i");
+    var walker = document.createTreeWalker(scope, NodeFilter.SHOW_TEXT, null, false);
+    var nodes = [];
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+    nodes.forEach(function (node) {
+      var v = node.nodeValue;
+      if (!v || !probe.test(v)) return;
+      var host = node.parentNode;
+      if (!host || host.closest(".wp-term,.wp-sheet,select,option,script,style")) return;
+      var frag = document.createDocumentFragment();
+      var last = 0, m;
+      re.lastIndex = 0;
+      while ((m = re.exec(v))) {
+        if (m.index > last) frag.appendChild(document.createTextNode(v.slice(last, m.index)));
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "wp-term";
+        btn.setAttribute("data-term", m[1]);
+        btn.textContent = m[1];
+        frag.appendChild(btn);
+        last = m.index + m[1].length;
+        if (m[0].length === 0) re.lastIndex++;
+      }
+      if (last < v.length) frag.appendChild(document.createTextNode(v.slice(last)));
+      host.replaceChild(frag, node);
+    });
+  }
+  function sheetHtml() {
+    return '<div class="wp-sheet" id="wp-sheet" hidden aria-live="polite">' +
+      '<div class="wp-sheet-in"><div class="wp-sheet-h"><b class="wp-sheet-t"></b>' +
+      '<button class="wp-sheet-x" type="button" aria-label="اقفل">×</button></div>' +
+      '<div class="wp-sheet-b"></div></div></div>';
+  }
+  function showTerm(name) {
+    var g = glEntry(name);
+    var sheet = document.getElementById("wp-sheet");
+    if (!sheet) return;
+    if (!g) {
+      sheet.querySelector(".wp-sheet-t").textContent = name;
+      sheet.querySelector(".wp-sheet-b").innerHTML = '<p class="wp-sheet-p">المصطلح ده لسه مش في القاموس.</p>';
+    } else {
+      var def = g.definition || g.def || g.mean || g.meaning || g.ex || "";
+      var ex = g.example || g.ex2 || g.ex || "";
+      var acc = g.account || g.acc || "";
+      var mis = g.mistake || g.wrong || g.common || "";
+      sheet.querySelector(".wp-sheet-t").textContent = g.t + (g.ar ? " — " + g.ar : "");
+      sheet.querySelector(".wp-sheet-b").innerHTML =
+        (def ? '<p class="wp-sheet-p">' + esc(def) + '</p>' : "") +
+        (ex ? '<p class="wp-sheet-row"><span>مثال:</span> ' + esc(ex) + '</p>' : "") +
+        (acc ? '<p class="wp-sheet-row"><span>الحساب:</span> ' + esc(acc) + '</p>' : "") +
+        (mis ? '<p class="wp-sheet-row bad"><span>الغلطة الشائعة:</span> ' + esc(mis) + '</p>' : "");
+    }
+    sheet.hidden = false;
+    document.body.style.overflow = "hidden";
+  }
+  function hideTerm() {
+    var sheet = document.getElementById("wp-sheet");
+    if (sheet) sheet.hidden = true;
+    document.body.style.overflow = "";
+  }
+
   /* ---------- الحسابات ---------- */
   function accounts() {
     var seen = {}, list = [];
@@ -619,6 +702,16 @@
     }
     root.innerHTML = html;
     bind(root);
+    if (!document.getElementById("wp-sheet")) {
+      document.body.insertAdjacentHTML("beforeend", sheetHtml());
+      document.addEventListener("click", function (ev) {
+        var t = ev.target.closest && ev.target.closest(".wp-term");
+        if (t) { showTerm(t.getAttribute("data-term")); return; }
+        var s2 = document.getElementById("wp-sheet");
+        if (s2 && !s2.hidden && (ev.target === s2 || (ev.target.closest && ev.target.closest(".wp-sheet-x")))) hideTerm();
+      });
+    }
+    linkTerms(root);
     if (TAB === "company") {
       var host = root.querySelector("#ws-co-root");
       if (host && window.COMPANY_FILE_HTML) {
