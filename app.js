@@ -1132,7 +1132,13 @@
       paint();
     });
     paint();
-    window.scrollTo(0, 0);
+    if (term) {
+      /* رابط مصطلح مباشر: ننزل على القايمة المفلترة بدل ما المستخدم يفضل فوق ومش شايف حاجة */
+      var gl = document.getElementById("gl-list");
+      if (gl) gl.scrollIntoView({ block: "start" });
+    } else {
+      window.scrollTo(0, 0);
+    }
   }
 
   /* ================= صفحة التقدم ================= */
