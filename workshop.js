@@ -379,6 +379,61 @@
     return '<div class="wp-paper" dir="' + (isEn() ? "ltr" : "rtl") + '" data-kind="' + esc(kind) + '">' + body + '</div>';
   }
 
+  /* ---------- أدلة التعليم ---------- */
+  function seenPostingKey() { return "ws.v1.postingSeen." + (WID || "x"); }
+  function postingSeen() { try { return localStorage.getItem(seenPostingKey()) === "1"; } catch (e) { return true; } }
+  function markPostingSeen() { try { localStorage.setItem(seenPostingKey(), "1"); } catch (e) {} }
+
+  function guideOf(t) {
+    var g = t && t.guide;
+    if (!g) return null;
+    var steps = g.steps || g.items || null;
+    if (!steps && !g.postingTip && !g.tip) return null;
+    return g;
+  }
+  function stepsHtml(steps, cls) {
+    if (!steps || !steps.length) return "";
+    return '<ol class="' + (cls || "ws-guide-steps") + '">' + steps.map(function (s) {
+      if (typeof s === "string") return "<li>" + esc(s) + "</li>";
+      var t = s.title || s.t || s.head || "";
+      var b = s.text || s.body || s.d || s.detail || "";
+      return "<li>" + (t ? "<b>" + esc(t) + "</b>" : "") + (b ? "<span>" + esc(b) + "</span>" : "") + "</li>";
+    }).join("") + "</ol>";
+  }
+  function teachPanel(t) {
+    var g = guideOf(t);
+    if (!g) return "";
+    var tip = g.postingTip || g.tip || "";
+    return '<div class="ws-guide" hidden>' +
+      '<div class="ws-guide-h"><b>اقرأ المستند وطلّع القيد</b>' +
+      '<button class="ws-guide-x" type="button" aria-label="اقفل">×</button></div>' +
+      stepsHtml(g.steps || g.items) +
+      (tip ? '<p class="ws-guide-tip"><span>الترحيل:</span> ' + esc(tip) + '</p>' : "") +
+      '</div>';
+  }
+  function postingGuideHtml() {
+    var g = W && W.postingGuide;
+    if (!g) return "";
+    var body = "";
+    if (typeof g === "string") body = '<p class="ws-pg-intro">' + esc(g) + '</p>';
+    else if (Array.isArray(g)) body = stepsHtml(g, "ws-pg-list");
+    else {
+      if (g.intro) body += '<p class="ws-pg-intro">' + esc(g.intro) + '</p>';
+      if (Array.isArray(g.sections)) {
+        body += g.sections.map(function (sec) {
+          return '<div class="ws-pg-sec">' + (sec.title ? '<h4>' + esc(sec.title) + '</h4>' : "") +
+            stepsHtml(sec.steps || sec.items, "ws-pg-list") + '</div>';
+        }).join("");
+      } else {
+        body += stepsHtml(g.steps || g.items, "ws-pg-list");
+      }
+      if (g.note) body += '<p class="ws-pg-note">' + esc(g.note) + '</p>';
+    }
+    var ttl = (g && g.title) ? g.title : "دليل الترحيل — إزاي تختار الحساب وتحسب الرصيد";
+    return '<details class="ws-pg"><summary>' + esc(ttl) + '</summary>' +
+      '<div class="ws-pg-body">' + body + '</div></details>';
+  }
+
   /* ---------- الحسابات ---------- */
   function accounts() {
     var seen = {}, list = [];
@@ -521,7 +576,7 @@
       '<div class="ws-prog"><div class="ws-bar"><i style="width:' + Math.round((solved / total) * 100) + '%"></i></div>' +
       '<span>' + solved + ' من ' + total + ' مستند</span></div>' +
       (c.brief ? '<p class="ws-brief">' + esc(c.brief) + '</p>' : "") +
-      '</div>';
+      '</div>' + postingGuideHtml();
 
     html += tabsHtml();
     if (TAB !== "doc") {
@@ -544,7 +599,10 @@
           '<div class="ws-strip static"><span class="ws-ic now">' + t.n + '</span>' +
           '<span class="ws-strip-t"><b>' + esc(t.docTitle) + '</b><small>' + esc(t.docRef) + ' · ' + esc(dateAr(t.docDate)) + ' · المستند ' + t.n + ' من ' + total + '</small></span></div>' +
           '<div class="ws-body">' +
-          '<div class="ws-paper-wrap"><div class="ws-tools"><button class="ws-zoom" type="button">تكبير</button></div>' + paper(t) + '</div>' +
+          '<div class="ws-paper-wrap"><div class="ws-tools">' +
+          (guideOf(t) ? '<button class="ws-teach" type="button">علّمني</button>' : "") +
+          '<button class="ws-zoom" type="button">تكبير</button></div>' + paper(t) + '</div>' +
+          teachPanel(t) +
           '<p class="ws-ask">' + esc(t.ask || "") + '</p>' +
           entryForm(t) + '</div></section>';
       } else {
@@ -595,6 +653,18 @@
     });
   }
 
+  function postingFirstTip(e) {
+    if (postingSeen()) return "";
+    var t = (W.tasks || []).filter(function (x) { return x.id === e.id; })[0] || {};
+    var g = (t.guide && (t.guide.postingTip || t.guide.tip)) || (W.postingGuide && (W.postingGuide.tip || W.postingGuide.intro)) || "";
+    var steps = (W.postingGuide && (W.postingGuide.steps || W.postingGuide.items)) || (t.guide && (t.guide.steps || t.guide.items)) || null;
+    return '<div class="ws-first">' +
+      '<div class="ws-first-h"><b>أول مرة ترحّل؟</b><button class="ws-first-x" type="button" aria-label="اقفل">×</button></div>' +
+      (g ? '<p class="ws-first-tip">' + esc(g) + '</p>' : "") +
+      stepsHtml(steps, "ws-pg-list") +
+      '<p class="ws-first-note">اقفلها وكمّل — مش هتظهر تاني لوحدها.</p></div>';
+  }
+
   function journalHtml(entries) {
     if (!entries.length) return '<div class="ws-led"><h2>دفتر اليومية</h2>' +
       '<p class="ws-empty">لسه مفيش قيود. ابدأ من تبويب «المستند» — كل قيد تصححه بيتسجل هنا لوحده.</p></div>';
@@ -632,6 +702,7 @@
           : '<button class="ws-post" type="button" data-id="' + esc(e.id) + '">رحّل للأستاذ</button>') +
         '</div>' +
         '<div class="ws-postform" hidden data-id="' + esc(e.id) + '">' +
+        postingFirstTip(e) +
         '<p class="ws-post-h">حدد حساب كل سطر في الأستاذ — لو غلط، الميزان هيبان مش متوازن</p>' +
         e.lines.map(function (l, i) {
           return '<div class="ws-post-row"><span class="ws-tag ' + (l.debit ? "d" : "c") + '">' + (l.debit ? "مدين" : "دائن") + '</span>' +
@@ -756,6 +827,31 @@
         TAB = b.getAttribute("data-tab");
         render(root);
         window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+    });
+    [].forEach.call(root.querySelectorAll(".ws-teach"), function (b) {
+      b.addEventListener("click", function () {
+        var host = b.closest ? b.closest(".ws-body") : b.parentNode.parentNode.parentNode;
+        var panel = host ? host.querySelector(".ws-guide") : null;
+        if (!panel) return;
+        panel.hidden = !panel.hidden;
+        b.classList.toggle("on", !panel.hidden);
+        if (!panel.hidden) panel.scrollIntoView({ block: "nearest", behavior: "smooth" });
+      });
+    });
+    [].forEach.call(root.querySelectorAll(".ws-guide-x"), function (b) {
+      b.addEventListener("click", function () {
+        var panel = b.closest(".ws-guide");
+        if (panel) panel.hidden = true;
+        var t = root.querySelector(".ws-teach");
+        if (t) t.classList.remove("on");
+      });
+    });
+    [].forEach.call(root.querySelectorAll(".ws-first-x"), function (b) {
+      b.addEventListener("click", function () {
+        var box = b.closest(".ws-first");
+        if (box) box.remove();
+        markPostingSeen();
       });
     });
     [].forEach.call(root.querySelectorAll(".ws-post"), function (b) {

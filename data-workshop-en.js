@@ -1,4 +1,4 @@
-/* Company workshop (EN) — Northbridge Trading Ltd. Generated and arithmetically verified. */
+/* Company workshop (EN) — Northbridge Trading Ltd. */
 window.WORKSHOP_EN = {
  "company": {
   "name": "Northbridge Trading Ltd.",
@@ -153,6 +153,16 @@ window.WORKSHOP_EN = {
     "receivedBy": "Storekeeper — A. Mostafa",
     "stamp": "Vendor Stamp",
     "signature": "Vendor Signature"
+   },
+   "guide": {
+    "steps": [
+     "The date at the top is the entry date, not the payment date.",
+     "Goods value before VAT goes to Inventory (debit).",
+     "VAT goes to VAT Input (debit) because it is recoverable.",
+     "The gross amount is owed to the vendor (credit).",
+     "On account means no Cash and no Bank in this entry."
+    ],
+    "postingTip": "This entry is still in the journal — the ledger has not moved yet. Posting: Inventory value to the debit column of Inventory, VAT to the debit column of VAT Input, and the gross to the credit column of Accounts Payable."
    }
   },
   {
@@ -253,6 +263,16 @@ window.WORKSHOP_EN = {
     "receivedBy": "Received by: Cairo Office Solutions",
     "stamp": "Northbridge Stamp",
     "signature": "Authorised Signature"
+   },
+   "guide": {
+    "steps": [
+     "The date is the sale date; revenue is recognised then, not on collection.",
+     "The customer is debited with the invoice total.",
+     "Sales is credited with the net amount and VAT Output is credited.",
+     "Pull the item cost from the item card and post a second entry: COGS debit / Inventory credit.",
+     "VAT is not revenue — it is held until remitted."
+    ],
+    "postingTip": "Posting: the gross to the debit column of Accounts Receivable, the net to the credit column of Sales, and VAT to the credit column of VAT Output."
    }
   },
   {
@@ -324,6 +344,16 @@ window.WORKSHOP_EN = {
     "receivedBy": "Cashier — N. Farouk",
     "stamp": "Cashier Stamp",
     "signature": "Cashier Signature"
+   },
+   "guide": {
+    "steps": [
+     "Check which invoice the receipt settles.",
+     "Cash received is debited to Cash.",
+     "The customer balance falls by the same amount (credit).",
+     "Do not touch Sales — revenue was recognised on the sale date.",
+     "If collected into the bank, debit Bank instead of Cash."
+    ],
+    "postingTip": "Posting: the amount to the debit column of Cash and the credit column of Accounts Receivable. The customer balance falls and cash rises."
    }
   },
   {
@@ -399,6 +429,15 @@ window.WORKSHOP_EN = {
     "approvedBy": "Finance Manager — J. Whitfield",
     "stamp": "Banque du Caire Stamp",
     "signature": "Drawer Signature"
+   },
+   "guide": {
+    "steps": [
+     "The deposit date is the entry date, not the date the cheque was received.",
+     "Bank is debited with the cheque value.",
+     "The customer is credited with the same amount.",
+     "If the cheque bounces later, reverse it: Bank credit, customer debit."
+    ],
+    "postingTip": "Posting: the amount to the debit column of Bank and the credit column of Accounts Receivable. If the cheque bounces, reverse the posting."
    }
   },
   {
@@ -475,6 +514,16 @@ window.WORKSHOP_EN = {
     "receivedBy": "Received by: Nile Paper Industries",
     "stamp": "Northbridge Stamp",
     "signature": "Authorised Signature"
+   },
+   "guide": {
+    "steps": [
+     "Read the voucher: who is paid and by which method.",
+     "Accounts Payable is debited as the liability falls.",
+     "Bank or Cash is credited depending on the payment method.",
+     "Settlement is not an expense.",
+     "For a partial payment, the remaining balance stays on the vendor account."
+    ],
+    "postingTip": "Posting: the amount to the debit column of Accounts Payable (liability down) and the credit column of Bank. The vendor balance is recalculated after each payment."
    }
   },
   {
@@ -564,6 +613,15 @@ window.WORKSHOP_EN = {
     "receivedBy": "Bank transfer — CIB",
     "stamp": "Landlord Stamp",
     "signature": "Landlord Signature"
+   },
+   "guide": {
+    "steps": [
+     "The date and period tell you which month bears the expense.",
+     "The full amount is an expense (debit) on the right account.",
+     "Credit Bank or Cash if it is paid.",
+     "If unpaid, credit Accounts Payable instead."
+    ],
+    "postingTip": "Posting: the amount to the debit column of the expense account and the credit column of Bank. The expense account is cleared by the closing entry."
    }
   },
   {
@@ -661,6 +719,16 @@ window.WORKSHOP_EN = {
     "receivedBy": "Storekeeper — A. Mostafa",
     "stamp": "Vendor Stamp",
     "signature": "Vendor Signature"
+   },
+   "guide": {
+    "steps": [
+     "The date at the top is the entry date, not the payment date.",
+     "Goods value before VAT goes to Inventory (debit).",
+     "VAT goes to VAT Input (debit) because it is recoverable.",
+     "The gross amount is owed to the vendor (credit).",
+     "On account means no Cash and no Bank in this entry."
+    ],
+    "postingTip": "This entry is still in the journal — the ledger has not moved yet. Posting: Inventory value to the debit column of Inventory, VAT to the debit column of VAT Input, and the gross to the credit column of Accounts Payable."
    }
   },
   {
@@ -761,6 +829,16 @@ window.WORKSHOP_EN = {
     "receivedBy": "Cashier — N. Farouk",
     "stamp": "Northbridge Stamp",
     "signature": "Cashier Signature"
+   },
+   "guide": {
+    "steps": [
+     "Cash sales are recorded on the sale date with Cash in the same entry.",
+     "Cash is debited with the gross, Sales credited with the net.",
+     "VAT Output is credited separately.",
+     "The cost entry is separate: COGS debit / Inventory credit.",
+     "Skipping the cost entry overstates both profit and inventory."
+    ],
+    "postingTip": "Posting: gross to Cash debit, net to Sales credit, VAT to VAT Output credit, and the cost to COGS debit and Inventory credit."
    }
   },
   {
@@ -863,6 +941,16 @@ window.WORKSHOP_EN = {
     "receivedBy": "Bank transfer — CIB",
     "stamp": "Northbridge Stamp",
     "signature": "Authorised Signature"
+   },
+   "guide": {
+    "steps": [
+     "Payroll is an expense of the month, not a distribution of profit.",
+     "Total net pay is charged to Salaries Expense (debit).",
+     "Withholdings sit in their own liability account until remitted.",
+     "The bank payment reduces the bank (credit).",
+     "Unpaid salaries credit Salaries Payable, not Bank."
+    ],
+    "postingTip": "Posting: total net pay to the debit column of Salaries Expense and the credit column of Bank. Any withholdings are posted to their own liability account."
    }
   },
   {
@@ -957,6 +1045,15 @@ window.WORKSHOP_EN = {
     "receivedBy": "Direct debit — bank account",
     "stamp": "Provider Stamp",
     "signature": "—"
+   },
+   "guide": {
+    "steps": [
+     "The period decides which month absorbs the cost.",
+     "All lines are collected into Utilities Expense (debit).",
+     "Credit Bank if paid, or Accounts Payable if on account.",
+     "An exempt invoice has no VAT line at all."
+    ],
+    "postingTip": "Posting: the amount to the debit column of Utilities Expense and the credit column of Bank. It is closed with the other expenses at month end."
    }
   },
   {
@@ -1076,7 +1173,17 @@ window.WORKSHOP_EN = {
     "stamp": "CIB Stamp",
     "signature": "—"
    },
-   "arHint": "تلميح: الفرق بين الكشف والدفاتر بيتصلح بقيد، مش بتعديل الرصيد بإيد."
+   "arHint": "تلميح: الفرق بين الكشف والدفاتر بيتصلح بقيد، مش بتعديل الرصيد بإيد.",
+   "guide": {
+    "steps": [
+     "Compare the statement balance with the ledger Bank balance.",
+     "Any movement on the statement not in the ledger needs an entry.",
+     "Bank charges are an expense (debit) and reduce Bank (credit).",
+     "After the entry the two balances must agree.",
+     "If a difference remains, look for unpresented cheques or deposits in transit."
+    ],
+    "postingTip": "Posting: the charges to the debit column of Bank Charges and the credit column of Bank. After posting, the ledger balance equals the statement balance."
+   }
   },
   {
    "id": "t12",
@@ -1148,7 +1255,17 @@ window.WORKSHOP_EN = {
     "stamp": "—",
     "signature": "Accountant Signature"
    },
-   "arHint": "تلميح: المجمع حساب مقابل للأصل، مش مصروف ومش خصم من الأصل مباشرة."
+   "arHint": "تلميح: المجمع حساب مقابل للأصل، مش مصروف ومش خصم من الأصل مباشرة.",
+   "guide": {
+    "steps": [
+     "Read cost, useful life and method from the schedule.",
+     "Monthly charge = annual depreciation ÷ 12.",
+     "Debit Depreciation Expense, credit Accumulated Depreciation.",
+     "Accumulated Depreciation is a contra-asset, not an expense.",
+     "Book value = cost − accumulated depreciation."
+    ],
+    "postingTip": "Posting: the monthly charge to the debit column of Depreciation Expense and the credit column of Accumulated Depreciation. The contra account grows and book value falls."
+   }
   },
   {
    "id": "t13",
@@ -1238,6 +1355,16 @@ window.WORKSHOP_EN = {
     "approvedBy": "Count Committee",
     "stamp": "Northbridge Stamp",
     "signature": "Count Committee Signature"
+   },
+   "guide": {
+    "steps": [
+     "Compare book quantities with the physical count line by line.",
+     "Difference × unit cost = value of the shortage.",
+     "Debit Inventory Shrinkage, credit Inventory.",
+     "If the count is higher than the books, the entry reverses.",
+     "Record the reason on the count sheet, not in the journal."
+    ],
+    "postingTip": "Posting: the shortage value to the debit column of Inventory Shrinkage and the credit column of Inventory. Inventory after posting equals the physical count."
    }
   },
   {
@@ -1327,7 +1454,17 @@ window.WORKSHOP_EN = {
     "stamp": "—",
     "signature": "Accountant Signature"
    },
-   "arHint": "تلميح: المخرجات مدين والمدخلات دائن، والفرق هو اللي يفضل التزام."
+   "arHint": "تلميح: المخرجات مدين والمدخلات دائن، والفرق هو اللي يفضل التزام.",
+   "guide": {
+    "steps": [
+     "Add up VAT Output from the sales invoices.",
+     "Add up VAT Input from the purchase invoices.",
+     "The difference is payable to the tax authority (or recoverable).",
+     "Debit VAT Output, credit VAT Input and credit VAT Payable.",
+     "When it is paid: VAT Payable debit, Bank credit."
+    ],
+    "postingTip": "Posting: total output to the debit column of VAT Output, input to the credit column of VAT Input, and the difference to the credit column of VAT Payable."
+   }
   },
   {
    "id": "t15",
@@ -1448,7 +1585,17 @@ window.WORKSHOP_EN = {
     "stamp": "Northbridge Stamp",
     "signature": "Authorised Signature"
    },
-   "arHint": "تلميح: الإيراد يتقفل مدين والمصروفات دائنة، والفرق يروح أرباح محتجزة."
+   "arHint": "تلميح: الإيراد يتقفل مدين والمصروفات دائنة، والفرق يروح أرباح محتجزة.",
+   "guide": {
+    "steps": [
+     "Close revenue with a debit.",
+     "Close every expense with a credit.",
+     "The difference is net profit and goes to Retained Earnings.",
+     "After the entry every P&L account is zero.",
+     "If it is a loss, the entry flips: Retained Earnings is debited."
+    ],
+    "postingTip": "Posting: revenue to the debit column of Sales, each expense to the credit column of its account, and the difference to the credit column of Retained Earnings. Those accounts then close."
+   }
   }
  ],
  "closing": {
@@ -1675,5 +1822,18 @@ window.WORKSHOP_EN = {
    }
   ],
   "note": "Trial balance before the closing entry (28 Feb). Income statement and balance sheet are after closing; the balance sheet balances: Assets = Liabilities + Equity."
+ },
+ "postingGuide": {
+  "title": "Posting from scratch",
+  "steps": [
+   "Posting is what turns a journal entry into a ledger movement: each line moves from the journal into its own account.",
+   "Before posting, pick the right account from the chart of accounts: assets increase on the debit side, liabilities on the credit side, expenses debit, revenue credit.",
+   "Write the debit line first and the credit line under it, then a one-line narration.",
+   "Check that total debits equal total credits before you post; if not, stop.",
+   "Post each line: debit amount into the debit column of its account, credit amount into the credit column.",
+   "Recompute the balance after every movement: balance = debits − credits, and note its direction.",
+   "Prove it with a trial balance: total debits must equal total credits. If only one side was posted, the gap equals that amount.",
+   "If you posted to the wrong account, do not delete: post a reversing entry and leave the audit trail."
+  ]
  }
 };

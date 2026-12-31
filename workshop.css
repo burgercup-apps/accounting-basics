@@ -286,3 +286,38 @@ table.ws-jlines tr.skipped td{opacity:.55}
 .wp-paper[dir="ltr"] .wp-title{text-align:right}
 .wp-paper[dir="ltr"] .wp-kind{align-self:flex-start}
 .wp-paper[dir="ltr"] .wp-party .wp-pl{min-width:64px}
+
+/* ---------- علّمني + دليل الترحيل ---------- */
+.ws-tools{gap:8px}
+.ws-teach{font-size:11.5px;font-weight:800;border:1px solid rgba(37,99,235,.45);color:#1D4ED8;
+  background:rgba(37,99,235,.08);border-radius:99px;padding:4px 13px}
+.ws-teach.on{background:#2563EB;color:#fff;border-color:#2563EB}
+.ws-guide{margin:10px 0 4px;border:1px solid rgba(37,99,235,.35);border-radius:14px;padding:12px 12px 10px;
+  background:linear-gradient(180deg,rgba(37,99,235,.07),rgba(37,99,235,.02))}
+.ws-guide-h{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.ws-guide-h b{font-size:13px}
+.ws-guide-x{width:26px;height:26px;border-radius:9px;background:rgba(0,0,0,.06);font-size:14px;line-height:1}
+.ws-guide-steps,.ws-pg-list{margin:0;padding:0 0 0 0;list-style:none;counter-reset:gs;display:flex;flex-direction:column;gap:7px}
+.ws-guide-steps li,.ws-pg-list li{position:relative;padding-right:28px;font-size:12px;line-height:1.75;counter-increment:gs}
+.ws-guide-steps li:before,.ws-pg-list li:before{content:counter(gs);position:absolute;right:0;top:2px;width:20px;height:20px;
+  border-radius:50%;background:#2563EB;color:#fff;font-size:10.5px;font-weight:800;display:grid;place-items:center}
+.ws-guide-steps li b,.ws-pg-list li b{display:block;font-size:12px;margin-bottom:1px}
+.ws-guide-steps li span,.ws-pg-list li span{color:var(--ink-2,#475569);font-size:11.5px;line-height:1.7}
+.ws-guide-tip{margin-top:10px;font-size:11.5px;line-height:1.75;background:rgba(217,176,90,.14);
+  border-radius:10px;padding:8px 10px;color:#78350F}
+.ws-guide-tip span{font-weight:800}
+.ws-pg{margin:0 0 14px;border:1px solid var(--line-2,rgba(0,0,0,.12));border-radius:14px;background:var(--card,#fff);overflow:hidden}
+.ws-pg summary{cursor:pointer;padding:11px 13px;font-size:12.5px;font-weight:800;color:#1D4ED8;list-style:none}
+.ws-pg summary::-webkit-details-marker{display:none}
+.ws-pg summary:before{content:"؟";display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;
+  background:rgba(37,99,235,.12);margin-left:8px;font-size:11px}
+.ws-pg-body{padding:0 13px 13px}
+.ws-pg-intro{font-size:12px;color:var(--ink-2,#475569);line-height:1.8;margin-bottom:9px}
+.ws-pg-sec h4{font-size:12px;margin:11px 0 6px;color:var(--ink,#111)}
+.ws-pg-note{font-size:11px;color:var(--ink-3,#7d90a8);margin-top:10px;line-height:1.7}
+.ws-first{margin:0 0 10px;border:1px solid rgba(217,176,90,.5);border-radius:12px;padding:10px 11px;background:rgba(217,176,90,.10)}
+.ws-first-h{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+.ws-first-h b{font-size:12.5px;color:#78350F}
+.ws-first-x{width:24px;height:24px;border-radius:8px;background:rgba(0,0,0,.06);font-size:13px}
+.ws-first-tip{font-size:11.5px;line-height:1.75;color:#78350F;margin-bottom:7px}
+.ws-first-note{font-size:10.5px;color:#8A6A1F;margin-top:7px}
