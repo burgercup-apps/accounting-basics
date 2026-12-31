@@ -1,0 +1,218 @@
+/* صفحات: ابدأ من هنا · امتحن نفسك · ملف الإنجاز
+   نفس نظام الشكل: ورق كريمي #FAF9F6، كروت بيضا radius 20، ماركر #FBE0A0، أزرار غامق #171A1F. */
+
+/* ---------- مشترك ---------- */
+.pl-today, .pl-week, .x-card, .pf-card, .x-run .x-bar {
+  background:#FFFFFF;border:0;border-radius:20px;box-shadow:0 1px 3px rgba(23,26,31,.05);
+}
+.btn.primary.wide{background:#171A1F;color:#FAF9F6}
+.btn.primary.wide:hover{background:#000}
+.btn.wide{display:block;width:100%;text-align:center;font-weight:800;font-size:15px;padding:13px;border-radius:14px;
+  background:#FFFFFF;border:1px solid #F1EEE7;color:#171A1F;margin-top:8px}
+.btn.wide:hover{background:#F6F4EE}
+.btn:disabled{opacity:.45;cursor:default}
+
+/* رابط ثانوي جنب الزرار الأساسي (الأزرار كلها غامقة في نظام الشكل، فالرابط بيفرّق) */
+.x-link{display:block;text-align:center;padding:11px;font-size:13px;font-weight:800;color:#6E6656;
+  text-decoration:none;border-radius:14px}
+.x-link:hover{background:#FAF9F6;color:#171A1F}
+.ltr{unicode-bidi:isolate;direction:ltr;display:inline-block}
+
+/* الشريط السفلي: ٧ تابات على ٣٦٠ */
+.tabbar{grid-template-columns:repeat(7,1fr)!important;padding:6px 4px calc(6px + env(safe-area-inset-bottom))!important;gap:0!important}
+.tabbar a{font-size:9.5px!important;gap:2px!important;padding:6px 1px!important;white-space:nowrap}
+.tabbar a .ic{font-size:14px!important}
+
+/* ================= ابدأ من هنا ================= */
+.pl-sum{display:flex;align-items:center;gap:10px;margin:12px 0 4px}
+.pl-sum .bar{flex:1;height:8px;border-radius:20px;background:#F1EEE7;overflow:hidden;display:block}
+.pl-sum .bar i{display:block;height:100%;background:#171A1F;border-radius:20px}
+.pl-sum b{font-size:12px;color:#8C8779;font-weight:800;white-space:nowrap}
+
+.pl-today{padding:18px 16px;margin:14px 0 18px;border-right:4px solid #FBE0A0}
+.pl-today .pl-tag{margin:0 0 6px;font-size:11.5px;font-weight:800;color:#8C8779;letter-spacing:.2px}
+.pl-today h2{margin:0 0 6px;font-size:19px;color:#171A1F;line-height:1.35}
+.pl-today .pl-sub{margin:0 0 14px;font-size:13px;color:#3D424A}
+
+.pl-weeks{display:grid;gap:12px;margin-bottom:20px}
+.pl-week{padding:14px 12px}
+.pl-wh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:0 4px 10px;flex-wrap:wrap}
+.pl-wh b{font-size:14px;color:#171A1F;font-weight:800}
+.pl-wh span{font-size:11px;color:#A29C8B}
+.pl-days{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+
+.pl-day{display:flex;gap:10px;align-items:flex-start;padding:10px;border-radius:14px;background:#FAF9F6}
+.pl-day.now{background:#FFFFFF;box-shadow:inset 0 0 0 1.5px #171A1F}
+.pl-day.ok .pl-t{color:#8C8779}
+.pl-check{
+  flex:0 0 auto;width:26px;height:26px;border-radius:9px;border:1.5px solid #E4DFD3;background:#FFFFFF;
+  color:#3F7D5A;font-size:14px;font-weight:800;line-height:1;display:flex;align-items:center;justify-content:center;
+  padding:0;cursor:pointer;transition:background .15s,border-color .15s
+}
+.pl-check[aria-pressed="true"]{background:#CFE9D8;border-color:#CFE9D8}
+.pl-body{display:grid;gap:2px;flex:1;min-width:0;text-decoration:none}
+.pl-d{font-size:11px;color:#A29C8B}
+.pl-d em{font-style:normal;color:#171A1F;font-weight:800;background:#FBE0A0;border-radius:5px;padding:0 5px;margin-right:2px}
+.pl-t{font-size:14px;font-weight:800;color:#171A1F;line-height:1.4}
+.pl-s{font-size:12px;color:#8C8779;line-height:1.5}
+
+/* ================= امتحن نفسك ================= */
+.x-card{padding:16px;margin:0 0 12px}
+.x-h{margin:0 0 10px;font-size:15px;color:#171A1F;font-weight:800}
+.x-note{margin:8px 0 0;font-size:12px;color:#8C8779;line-height:1.6}
+.x-chips{display:grid;gap:8px;margin-bottom:12px}
+.x-chip{
+  display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;text-align:right;
+  padding:12px 14px;border-radius:14px;border:1px solid #F1EEE7;background:#FFFFFF;color:#171A1F;
+  font-size:13.5px;font-weight:800;cursor:pointer;font-family:inherit
+}
+.x-chip span{font-size:11.5px;color:#A29C8B;font-weight:700;white-space:nowrap}
+.x-chip.on{background:#171A1F;color:#FAF9F6;border-color:#171A1F}
+.x-chip.on span{color:#CFC9B8}
+.x-chip:disabled{opacity:.5;cursor:default}
+.x-stat{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:4px}
+.x-stat div{background:#FAF9F6;border-radius:14px;padding:12px 8px;text-align:center;display:grid;gap:3px}
+.x-stat b{font-size:17px;color:#171A1F}
+.x-stat span{font-size:11px;color:#8C8779}
+
+.x-run .x-bar{
+  position:sticky;top:56px;z-index:30;display:flex;align-items:center;gap:10px;
+  padding:10px 12px;margin:0 0 12px;border-radius:16px
+}
+.x-clock{font-size:15px;font-weight:800;color:#171A1F;font-variant-numeric:tabular-nums;min-width:52px}
+.x-prog{flex:1;font-size:12px;color:#8C8779;text-align:center}
+.x-run .x-bar .btn{margin:0;padding:8px 16px;font-size:13px;font-weight:800;border-radius:12px;background:#171A1F;color:#FAF9F6}
+.x-warn{margin:0 0 10px;font-size:12px;color:#A6402F}
+.x-warn:empty{display:none}
+
+.x-q .x-qh{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.x-n{width:24px;height:24px;border-radius:8px;background:#F6F4EE;color:#6E6656;font-size:12px;font-weight:800;
+  display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+.x-tag{font-size:11px;color:#A29C8B}
+.x-qq{margin:0 0 12px;font-size:14.5px;color:#171A1F;line-height:1.65;font-weight:600}
+.x-opts{display:grid;gap:7px}
+.x-opt{
+  display:flex;align-items:center;gap:9px;width:100%;text-align:right;padding:11px 12px;border-radius:14px;
+  border:1px solid #F1EEE7;background:#FFFFFF;color:#171A1F;font-family:inherit;font-size:13.5px;cursor:pointer;
+  transition:background .15s,border-color .15s
+}
+.x-opt:hover{background:#FAF9F6}
+.x-opt.on{background:#FFFFFF;border-color:#171A1F;box-shadow:inset 0 0 0 1px #171A1F}
+.x-oj{flex:0 0 auto;width:22px;height:22px;border-radius:7px;background:#F6F4EE;color:#6E6656;font-size:11px;font-weight:800;
+  display:flex;align-items:center;justify-content:center}
+.x-opt.on .x-oj{background:#171A1F;color:#FAF9F6}
+.x-ot{flex:1;line-height:1.5}
+.x-in-wrap{display:grid;gap:6px}
+.x-in-wrap span{font-size:11.5px;color:#8C8779;font-weight:800}
+.x-in{
+  width:100%;padding:11px 12px;border-radius:14px;border:1px solid #F1EEE7;background:#FAF9F6;color:#171A1F;
+  font-family:inherit;font-size:13.5px;line-height:1.6;resize:vertical
+}
+.x-in:focus{outline:none;border-color:#171A1F;background:#FFFFFF}
+.x-foot{margin:14px 0 24px}
+
+.x-score{padding:20px 16px}
+.x-score .kicker{margin:0 0 4px}
+.x-big{display:flex;align-items:baseline;gap:6px}
+.x-big b{font-size:44px;line-height:1;color:#171A1F;font-weight:800}
+.x-big span{font-size:14px;color:#8C8779}
+.x-pct{display:flex;align-items:center;gap:10px;margin:12px 0 4px}
+.x-pct .bar{flex:1;height:10px;border-radius:20px;background:#F1EEE7;overflow:hidden;display:block}
+.x-pct .bar i{display:block;height:100%;border-radius:20px;background:#171A1F}
+.x-pct b{font-size:13px;color:#171A1F}
+.x-acts{display:grid;gap:2px;margin-top:14px}
+.x-acts .btn{margin:0;padding:12px;border-radius:12px;font-weight:800;font-size:13.5px;text-align:center}
+
+.x-lessons{display:grid;gap:7px}
+.x-lesson{display:flex;align-items:center;gap:8px;padding:11px 12px;border-radius:14px;background:#FAF9F6;color:#171A1F;text-decoration:none}
+.x-lesson b{font-size:11.5px;color:#6E6656;background:#FFFFFF;border-radius:20px;padding:2px 8px;font-weight:800;white-space:nowrap}
+.x-lesson span{font-size:13px;font-weight:700}
+
+.x-review{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.x-rv{padding:12px;border-radius:16px;background:#FAF9F6;border-right:3px solid #E4DFD3}
+.x-rv.ok{border-right-color:#3F7D5A}
+.x-rv.no{border-right-color:#A6402F}
+.x-rvh{display:flex;gap:8px;align-items:flex-start}
+.x-rn{font-size:11px;font-weight:800;color:#8C8779;padding-top:3px;min-width:14px}
+.x-rq{flex:1;font-size:13.5px;font-weight:700;color:#171A1F;line-height:1.55}
+.x-mark{font-size:14px;font-weight:800;color:#3F7D5A}
+.x-rv.no .x-mark{color:#A6402F}
+.x-ans,.x-right{margin:8px 0 0;font-size:12.5px;color:#3D424A;line-height:1.6}
+.x-ans span,.x-right span{color:#8C8779;font-weight:800;margin-left:4px}
+.x-right{background:#FFFFFF;border-radius:12px;padding:9px 11px;color:#171A1F}
+.x-ans em{color:#A29C8B;font-style:normal}
+.x-steps{margin-top:8px}
+.x-steps summary{font-size:12px;font-weight:800;color:#6E6656;cursor:pointer}
+.x-steps ol{margin:8px 0 0;padding-inline-start:18px;font-size:12.5px;color:#3D424A;line-height:1.7}
+.x-src{margin:8px 0 0;font-size:11.5px}
+.x-src a{color:#6E6656;text-decoration:none;border-bottom:1px dotted #C9A227}
+
+/* ================= ملف الإنجاز ================= */
+.pf-head{padding:24px 0 10px}
+.pf-head h1{margin:2px 0 4px;font-size:30px;color:#171A1F;letter-spacing:-.3px}
+.pf-sub{margin:0;font-size:12.5px;color:#8C8779}
+.pf-card{padding:16px;margin:0 0 12px}
+.pf-card h2{margin:0 0 12px;font-size:15px;color:#171A1F;font-weight:800}
+.pf-kpis{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pf-kpi{background:#FAF9F6;border-radius:16px;padding:14px 12px;display:grid;gap:3px}
+.pf-kpi b{font-size:22px;color:#171A1F;line-height:1.1}
+.pf-kpi span{font-size:11.5px;color:#8C8779}
+.pf-stage + .pf-stage{margin-top:16px}
+.pf-sh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.pf-sh b{font-size:13.5px;color:#171A1F}
+.pf-sh span{font-size:11.5px;color:#8C8779;white-space:nowrap}
+.pf-stage .bar{display:block;height:8px;border-radius:20px;background:#F1EEE7;overflow:hidden;margin-bottom:10px}
+.pf-stage .bar i{display:block;height:100%;background:#171A1F;border-radius:20px}
+.pf-lessons{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.pf-lessons li{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:12px;background:#FAF9F6;font-size:12.5px}
+.pf-ln{width:20px;height:20px;border-radius:6px;background:#FFFFFF;color:#6E6656;font-size:10.5px;font-weight:800;
+  display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+.pf-lt{flex:1;color:#171A1F;font-weight:700;line-height:1.4}
+.pf-lx{font-size:11px;color:#8C8779;white-space:nowrap}
+.pf-lm{font-size:12px;color:#A29C8B;width:12px;text-align:center}
+.pf-lessons li.ok .pf-lm{color:#3F7D5A}
+.pf-lessons li.ok .pf-ln{background:#CFE9D8;color:#2F6247}
+.pf-line{margin:8px 0 0;font-size:12.5px;color:#3D424A;line-height:1.7}
+.pf-line a{color:#6E6656}
+.pf-empty{margin:0;font-size:12.5px;color:#8C8779}
+.pf-att{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:5px}
+.pf-att li{display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border-radius:12px;background:#FAF9F6;font-size:12px;color:#8C8779}
+.pf-att li b{color:#171A1F}
+.pf-acts{margin:16px 0 12px}
+.pf-hint{margin:6px 0 0;font-size:11.5px;color:#A29C8B;text-align:center}
+.pf-msg{margin:8px 0 0;font-size:12.5px;text-align:center;min-height:0}
+.pf-msg:empty{display:none}
+.pf-msg.ok{color:#3F7D5A}
+.pf-li{width:100%;padding:12px;border-radius:14px;border:1px solid #F1EEE7;background:#FAF9F6;color:#171A1F;
+  font-family:inherit;font-size:12.5px;line-height:1.8;resize:vertical}
+.pf-li-card{margin-bottom:24px}
+
+/* ---------- الطباعة: ملف الإنجاز في صفحة أو اتنين ---------- */
+@media print {
+  @page { size:A4; margin:12mm 11mm; }
+  body{background:#fff !important;font-size:12px}
+  .site-head,.site-foot,.tabbar,.pf-acts,.pf-li-card,.skip,.head-back{display:none !important}
+  main.wrap{max-width:none;padding:0}
+  .pf-head{padding:0 0 6px}
+  .pf-head h1{font-size:22px;margin:0 0 2px}
+  .pf-sub{font-size:10.5px}
+  .pf-card{box-shadow:none;border:1px solid #E8E3D8;border-radius:10px;padding:9px 11px;margin:0 0 6px;break-inside:avoid}
+  .pf-card h2{font-size:12.5px;margin:0 0 8px}
+  .pf-kpis{gap:6px}
+  .pf-kpi{padding:7px 9px;border-radius:10px}
+  .pf-kpi b{font-size:16px}
+  .pf-kpi span{font-size:10px}
+  .pf-stage + .pf-stage{margin-top:9px}
+  .pf-sh{margin-bottom:5px}
+  .pf-sh b{font-size:12px}
+  .pf-sh span{font-size:10px}
+  .pf-stage .bar{height:6px;margin-bottom:6px}
+  .pf-lessons{gap:1px}
+  .pf-lessons li{padding:4px 7px;font-size:11px;border-radius:8px}
+  .pf-ln{width:17px;height:17px;font-size:9.5px}
+  .pf-line{margin-top:5px;font-size:10.5px}
+  .pf-att{margin-top:6px;gap:3px}
+  .pf-att li{padding:4px 8px;font-size:10.5px}
+  .pf-empty,.pf-soon{font-size:10px}
+  .route-in main{animation:none}
+}

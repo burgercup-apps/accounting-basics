@@ -941,6 +941,13 @@
 
   /* ================= صفحة التقدم ================= */
   /* النقل بين الأجهزة بقى في transfer.js (كود مضغوط + QR + ملف + دمج بالأحدث) */
+
+  function examLine() {
+    var st = window.EXAM ? window.EXAM.stats() : null;
+    if (!st || !st.count) return "لسه ماعملتش امتحان. ٢٠ سؤال عشوائي من اللي درسته، بمؤقت، ومراجعة سؤال سؤال بعد التسليم.";
+    return "أحسن نتيجة: " + st.best.score + " من " + st.best.total + " (" + st.best.pct + "%) · آخر امتحان: " + st.last.pct + "% · عدد الامتحانات: " + st.count;
+  }
+
   function renderProgress() {
     var qs = String(location.hash || "");
     if (window.TRANSFER && /[?&]d=/.test(qs) && !window.__tmsImporting) {
@@ -979,6 +986,11 @@
         '<div class="prog-txt"><strong>' + t.lessons + ' من ' + t.lessonsTotal + ' حلقة</strong>' +
           '<span class="prog-line">' + t.ex + ' من ' + t.exTotal + ' تمرين محلول</span>' +
           '<span class="bar"><i style="width:' + t.pct + '%"></i></span></div>' +
+      '</div>' +
+      '<div class="x-card"><h2 class="x-h">امتحن نفسك</h2>' +
+        '<p class="x-note">' + examLine() + '</p>' +
+        '<div class="x-acts"><a class="btn primary" href="#/exam">امتحن نفسك</a>' +
+          '<a class="x-link" href="#/portfolio">ملف الإنجاز ←</a></div>' +
       '</div>' +
       '<div class="transfer" id="tr-panel"></div>' +
       '<button class="btn ghost tr-reset" id="tr-reset" type="button">تصفير التقدم</button>' + rows;
@@ -1087,10 +1099,51 @@
     window.scrollTo(0, 0);
   }
 
+  /* ================= الصفحات التلاتة الجديدة ================= */
+  function renderStart() {
+    main.innerHTML = '<div id="start-root"></div>';
+    var root = document.getElementById("start-root");
+    if (window.STARTHERE) window.STARTHERE.render(root);
+    else root.innerHTML = '<div class="hero"><h1>الخطة لسه بتتحمّل</h1></div>';
+    window.scrollTo(0, 0);
+  }
+
+  function renderExam() {
+    main.innerHTML = '<div id="exam-root"></div>';
+    var root = document.getElementById("exam-root");
+    if (window.EXAM) window.EXAM.render(root);
+    else root.innerHTML = '<div class="hero"><h1>الامتحان لسه بيتحمّل</h1></div>';
+    window.scrollTo(0, 0);
+  }
+
+  function renderPortfolio() {
+    main.innerHTML = '<div id="pf-root"></div>';
+    var root = document.getElementById("pf-root");
+    if (window.PORTFOLIO) window.PORTFOLIO.render(root);
+    else root.innerHTML = '<div class="hero"><h1>الملف لسه بيتحمّل</h1></div>';
+    window.scrollTo(0, 0);
+  }
+
   function renderNotFound() {
     main.innerHTML = '<div class="hero"><h1>الصفحة مش موجودة</h1><p class="lede">الرابط غلط أو الدرس اتشال.</p>' +
       '<p><a class="continue" style="display:inline-flex" href="#/" data-back="#/"><span class="txt"><strong>رجوع للمسار</strong></span></a></p></div>';
   }
+
+  /* ================= واجهة عامة لصفحات: ابدأ من هنا · امتحن نفسك · ملف الإنجاز ================= */
+  window.PLATFORM = {
+    site: SITE,
+    ex: EX,
+    lessons: LESSONS,
+    available: function () { return available; },
+    lessonById: function (id) { return lessonById[id]; },
+    lessonDone: lessonDone,
+    exSolved: exSolved,
+    exSolvedIn: exSolvedIn,
+    totals: totals,
+    markEx: markEx,
+    esc: esc,
+    norm: norm
+  };
 
   /* ================= الراوتر ================= */
   var main = $("#main");
@@ -1122,6 +1175,9 @@
     else if (parts[0] === "exercises") { renderExercises(); setNav("exercises"); }
     else if (parts[0] === "library" || parts[0] === "glossary") { renderGlossary(parts[1] ? decodeURIComponent(parts[1]) : ""); setNav("library"); backTo = "#/"; }
     else if (parts[0] === "progress") { renderProgress(); setNav("progress"); }
+    else if (parts[0] === "start") { renderStart(); setNav("start"); backTo = "#/"; }
+    else if (parts[0] === "exam") { renderExam(); setNav("exam"); backTo = "#/"; }
+    else if (parts[0] === "portfolio") { renderPortfolio(); setNav("portfolio"); backTo = "#/"; }
     else if (parts[0] === "company") { renderCompany(); setNav("company"); backTo = "#/workshop"; }
     else if (parts[0] === "journal") { renderJournal(); setNav("company"); backTo = "#/workshop"; }
     else if (parts[0] === "workshop") { renderWorkshop(parts[1]); setNav("workshop"); backTo = parts[1] ? "#/workshop" : "#/"; }
