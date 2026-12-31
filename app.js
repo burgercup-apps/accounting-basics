@@ -437,9 +437,31 @@
     window.scrollTo(0, 0);
   }
 
+  function renderSoon(l) {
+    var part = partOf(l);
+    var ready = available.length;
+    main.innerHTML = '<a class="back" href="#/path" data-back="#/path">→ رجوع للمسار</a>' +
+      '<article class="lesson soon">' +
+        '<p class="lesson-tag">' + esc(part.step) + ' · ' + esc(part.title) + ' · الدرس ' + l.num + '</p>' +
+        '<h1>' + esc(l.title) + '</h1>' +
+        (l.en ? '<p class="en">' + esc(l.en) + '</p>' : "") +
+        '<div class="soon-box">' +
+          '<p class="soon-k">الدرس ده لسه بيتجهّز</p>' +
+          '<p class="soon-p">السكريبت خلص، وفاضل التسجيل والمونتاج. أول ما الفيديو ينزل، الدرس هيتفتح لوحده هنا بملخصه وتمارينه.</p>' +
+          '<p class="soon-p muted">الدروس الجاهزة دلوقتي: ' + ready + ' دروس في المراحل اللي فيها فيديو.</p>' +
+          '<div class="soon-acts">' +
+            '<a class="btn primary" href="#/path">شوف خطة المسار</a>' +
+            '<a class="btn ghost" href="#/progress">تقدّمي</a>' +
+          '</div>' +
+        '</div>' +
+      '</article>';
+    window.scrollTo(0, 0);
+  }
+
   function renderLesson(id) {
     var l = lessonById[id];
-    if (!l || l.planned) { renderNotFound(); return; }
+    if (!l) { renderNotFound(); return; }
+    if (l.planned) { renderSoon(l); return; }
     var part = SITE.parts.filter(function (p) { return p.id === l.partId; })[0];
     var avail = part.lessons.filter(function (x) { return !x.planned; });
     var idx = avail.map(function (x) { return x.id; }).indexOf(l.id);
@@ -1198,6 +1220,7 @@
   }
 
   function route() {
+    state = loadState();   /* التقدم ممكن يكون اتغيّر من برّه (نقل/استيراد) */
     if (window.NAV) { NAV.save(); NAV.sync(); NAV.reset(); }
     var h = location.hash.replace(/^#\/?/, "");
     if (h.indexOf("?") >= 0) h = h.slice(0, h.indexOf("?"));

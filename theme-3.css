@@ -457,3 +457,11 @@ body.is-offline .site-head{border-bottom-color:#E9DFC0}
 .ws-strip{align-items:flex-start}
 .ws-strip .ws-ic{margin-top:1px}
 .ws-codecard{position:relative;z-index:0}
+
+/* ---------- صفحة درس لسه بيتجهّز ---------- */
+.soon-box{background:#fff;border-radius:20px;padding:20px 18px;box-shadow:0 1px 3px rgba(23,26,31,.05);margin:18px 0 0}
+.soon-k{font-size:15px;font-weight:800;color:#171A1F;margin:0 0 8px}
+.soon-k:before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:#C9A227;margin-inline-end:8px;vertical-align:middle}
+.soon-p{font-size:13px;line-height:1.9;color:#3D424A;margin:0 0 8px}
+.soon-acts{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}
+.soon-acts .btn{margin:0}

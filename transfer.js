@@ -36,9 +36,32 @@
     return out;
   }
 
+  var KNOWN = [PKEY, CKEY, BKEY, XKEY];
+
+  /* أي مفتاح تاني في المتصفح بيبدأ بـtms. (زي الامتحان وخطة «ابدأ من هنا») بيتنقل زي ما هو */
+  function extraKeys() {
+    var out = {};
+    try {
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i) || "";
+        if (k.indexOf("tms.") !== 0) continue;
+        if (KNOWN.indexOf(k) >= 0) continue;
+        out[k] = lsGet(k);
+      }
+    } catch (e) {}
+    return out;
+  }
+  function stampOf(raw) {
+    try {
+      var v = JSON.parse(raw || "null");
+      if (!v || typeof v !== "object") return 0;
+      return Math.max(num(v.at), num(v.updated), num(v.t), num(v.best && v.best.at), num(v.last && v.last.at));
+    } catch (e) { return 0; }
+  }
+
   function collect() {
     var p = lsJSON(PKEY, {}) || {};
-    var out = { v: 3, t: Date.now(), L: [], E: [], W: [], C: null, S: [], P: [] };
+    var out = { v: 4, t: Date.now(), L: [], E: [], W: [], C: null, S: [], P: [], K: extraKeys() };
     var lessons = p.lessons || {}, ex = p.ex || {}, wk = p.wk || {}, wkAt = p.wkAt || {};
 
     Object.keys(lessons).forEach(function (id) {
@@ -153,7 +176,12 @@
   /* ================= الدمج: الأحدث يفوز ================= */
   function merge(a, b) {
     a = a || {}; b = b || {};
-    var out = { v: 3, t: Math.max(num(a.t), num(b.t)), L: [], E: [], W: [], C: null, S: [], P: [] };
+    var out = { v: 4, t: Math.max(num(a.t), num(b.t)), L: [], E: [], W: [], C: null, S: [], P: [], K: {} };
+    var KA = a.K || {}, KB = b.K || {};
+    Object.keys(KA).forEach(function (k) { out.K[k] = KA[k]; });
+    Object.keys(KB).forEach(function (k) {
+      if (!(k in out.K) || stampOf(KB[k]) >= stampOf(out.K[k])) out.K[k] = KB[k];
+    });
 
     var L = {}, E = {}, W = {};
     function addL(x) {
@@ -294,6 +322,13 @@
       if ((!tb.d && !tb.c) && m.C.b && (m.C.b[0] || m.C.b[1])) tb = { d: m.C.b[0] || "", c: m.C.b[1] || "" };
       lsSet(CKEY, JSON.stringify({ entries: entries, ledgerChecks: lc, tb: tb, at: Date.now() }));
     }
+
+    Object.keys(m.K || {}).forEach(function (k) {
+      var raw = m.K[k];
+      if (!raw) return;
+      var cur = lsGet(k);
+      if (!cur || stampOf(raw) >= stampOf(cur)) lsSet(k, raw);
+    });
 
     (m.S || []).forEach(function (pair) {
       var wid = String(pair[0]);
@@ -647,11 +682,18 @@
     return text;
   }
 
+  function refreshUI() {
+    try { window.dispatchEvent(new HashChangeEvent("hashchange")); }
+    catch (e) { try { window.dispatchEvent(new Event("hashchange")); } catch (e2) {} }
+    try { document.dispatchEvent(new CustomEvent("tms:changed")); } catch (e3) {}
+    if (window.__afterImport) { try { window.__afterImport(); } catch (e4) {} }
+  }
+
   function applyMerged(inc, isFull) {
     var st = apply(merge(collect(), inc));
     state.msg = { text: describe(st, inc && inc.legacy), ok: true };
-    msg(state.msg.text, true);
-    if (window.__afterImport) window.__afterImport();
+    refreshUI();
+    setTimeout(function () { msg(state.msg.text, true); }, 60);
   }
 
   function autoImport() {
@@ -662,6 +704,7 @@
     return unpack(code).then(function (inc) {
       var st = apply(merge(collect(), inc));
       state.msg = { text: describe(st, inc && inc.legacy), ok: true };
+      refreshUI();
       return st;
     }, function () {
       state.msg = { text: "الرابط اللي فتحته فيه كود مش مقروء. جرب تنسخه وتلصقه في خانة الاستيراد.", ok: false };
