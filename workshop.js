@@ -676,6 +676,70 @@
     return { ok: false, msgs: msgs.slice(0, 2), wrong: picked };
   }
 
+  /* ---------- أكواد المستندات (من الداتا نفسها) ---------- */
+  var DOCNAME = {
+    PI:  { en: "Purchase Invoice", ar: "فاتورة مشتريات", note: "بتيجي من المورد لما يورد بضاعة أو خدمة على الحساب." },
+    SI:  { en: "Sales Invoice", ar: "فاتورة مبيعات", note: "بنطلعها للعميل لما نبيعه." },
+    RC:  { en: "Cash Receipt Voucher", ar: "إيصال تحصيل نقدي", note: "ورقة بتثبت إن العميل دفع كاش." },
+    RV:  { en: "Receipt Voucher", ar: "إيصال تحصيل", note: "ورقة بتثبت إن العميل دفع كاش." },
+    CH:  { en: "Cheque Deposit", ar: "إيداع شيك", note: "شيك من عميل دخل البنك." },
+    PV:  { en: "Payment Voucher", ar: "سند صرف", note: "ورقة بتثبت إننا دفعنا لمورد أو لجهة." },
+    PVB: { en: "Payment Voucher — Cheque", ar: "سند صرف بشيك", note: "دفعنا لمورد بشيك من البنك." },
+    PB:  { en: "Purchase Bill", ar: "فاتورة مشتريات (Bill)", note: "نفس فاتورة المورد، بس بالاسم اللي أودو بيستخدمه." },
+    SB:  { en: "Sales Bill", ar: "فاتورة مبيعات (Bill)", note: "فاتورة العميل بالاسم اللي أودو بيستخدمه." },
+    EXP: { en: "Expense Invoice", ar: "فاتورة مصروف", note: "مصروف بيتدفع زي الإيجار." },
+    PAY: { en: "Payroll Sheet", ar: "مسير رواتب", note: "كشف الرواتب الشهري." },
+    UTL: { en: "Utility Invoice", ar: "فاتورة مرافق", note: "كهربا ومياه وتليفون." },
+    BS:  { en: "Bank Statement", ar: "كشف بنك", note: "كشف البنك الشهري — مصاريف وعمولات." },
+    DEP: { en: "Depreciation Schedule", ar: "جدول إهلاك", note: "قسط إهلاك الأصول الثابتة للشهر." },
+    ADJ: { en: "Inventory Count & Adjustment", ar: "تسوية جرد", note: "فرق بين الدفتر والجرد الفعلي." },
+    VAT: { en: "VAT Return", ar: "تسوية ض.ق.م", note: "تسوية ضريبة القيمة المضافة للشهر." },
+    CL:  { en: "Month-End Closing", ar: "إقفال الشهر", note: "ترحيل الإيرادات والمصروفات وصافي الربح." }
+  };
+  function codeOf(t) { return String((t && t.docRef) || "").split("-")[0].toUpperCase(); }
+  function refHtml(t) {
+    var c = codeOf(t);
+    var rest = String((t && t.docRef) || "").slice(c.length);
+    if (!DOCNAME[c]) return esc((t && t.docRef) || "");
+    return '<button class="ws-code" type="button" data-code="' + esc(c) + '" aria-label="يعني إيه ' + esc(c) + '">' + esc(c) + '</button>' + esc(rest);
+  }
+  function sideTxt(arr) {
+    return (arr || []).map(function (x) { return shortAcc(x.account) + " " + fmt(x.amount); }).join(" + ");
+  }
+  function entryOf(t) {
+    return { dr: sideTxt(t.debit), cr: sideTxt(t.credit) };
+  }
+  function codeSheetHtml() {
+    return '<div class="wp-sheet ws-code-sheet" id="ws-code-sheet" hidden aria-live="polite">' +
+      '<div class="wp-sheet-in"><div class="wp-sheet-h"><b class="ws-code-t"></b>' +
+      '<button class="ws-code-x" type="button" aria-label="اقفل">×</button></div>' +
+      '<div class="ws-code-b"></div></div></div>';
+  }
+  function showCode(t) {
+    var c = codeOf(t), nm = DOCNAME[c], sh = document.getElementById("ws-code-sheet");
+    if (!sh || !nm) return;
+    var e = entryOf(t);
+    sh.querySelector(".ws-code-t").innerHTML = '<span class="ws-code-big">' + esc(c) + '</span>' +
+      '<span class="ws-code-en">' + esc(nm.en) + '</span>';
+    sh.querySelector(".ws-code-b").innerHTML =
+      '<p class="ws-code-ar">' + esc(nm.ar) + '</p>' +
+      (nm.note ? '<p class="ws-code-note">' + esc(nm.note) + '</p>' : '') +
+      '<div class="ws-code-entry"><p><span>مدين</span><b>' + esc(e.dr) + '</b></p>' +
+      '<p><span>دائن</span><b>' + esc(e.cr) + '</b></p>' +
+      '<small>القيد ده متولّد من سطور المستند نفسه (' + esc(t.docRef) + ')</small></div>';
+    if (sh.hidden) pushLayer("code", hideCode);
+    sh.hidden = false;
+    document.body.style.overflow = "hidden";
+  }
+  function hideCode() {
+    var sh = document.getElementById("ws-code-sheet");
+    if (sh) sh.hidden = true;
+    document.body.style.overflow = "";
+  }
+  function dismissCode() {
+    if (window.NAV && NAV.top() === "code") NAV.close(); else hideCode();
+  }
+
   /* ---------- رندر ---------- */
   function refresh() {
     var root = document.getElementById("workshop-root");
@@ -734,6 +798,7 @@
       '<div class="ws-prog"><div class="ws-bar"><i style="width:' + Math.round((solved / total) * 100) + '%"></i></div>' +
       '<span>' + solved + ' من ' + total + ' مستند</span></div>' +
       (c.brief ? '<p class="ws-brief">' + esc(c.brief) + '</p>' : "") +
+      '<button class="ws-codes-link" type="button">دليل أكواد المستندات ←</button>' +
       '</div>' + postingGuideHtml();
 
     html += tabsHtml();
@@ -776,7 +841,7 @@
         html += '<section class="ws-slot done" data-id="' + esc(t.id) + '">' +
           '<button class="ws-strip" type="button" aria-expanded="false">' +
           '<span class="ws-ic ok">✓</span>' +
-          '<span class="ws-strip-t"><b>' + t.n + '. ' + esc(t.docTitle) + '</b><small>' + esc(t.docRef) + ' · ' + esc(dateAr(t.docDate)) + '</small></span>' +
+          '<span class="ws-strip-t"><b>' + t.n + '. ' + esc(t.docTitle) + '</b><small>' + refHtml(t) + ' · ' + esc(dateAr(t.docDate)) + '</small></span>' +
           '<span class="ws-strip-x">اعرض الورقة</span></button>' +
           '<div class="ws-body" hidden><p class="ws-prev-note">بتشوف مستند اترحّل — <button class="ws-collapse" type="button">ارجع للمستند الحالي</button></p>' +
           '<div class="ws-paper-wrap"><div class="ws-tools"><button class="ws-zoom" type="button">تكبير</button></div>' + paper(t) + '</div></div>' +
@@ -784,7 +849,7 @@
       } else if (isCur) {
         html += '<section class="ws-slot current" data-id="' + esc(t.id) + '">' +
           '<div class="ws-strip static"><span class="ws-ic now">' + t.n + '</span>' +
-          '<span class="ws-strip-t"><b>' + esc(t.docTitle) + '</b><small>' + esc(t.docRef) + ' · ' + esc(dateAr(t.docDate)) + ' · المستند ' + t.n + ' من ' + total + '</small></span></div>' +
+          '<span class="ws-strip-t"><b>' + esc(t.docTitle) + '</b><small>' + refHtml(t) + ' · ' + esc(dateAr(t.docDate)) + ' · المستند ' + t.n + ' من ' + total + '</small></span></div>' +
           '<div class="ws-body">' +
           '<div class="ws-paper-wrap"><div class="ws-tools">' +
           (guideOf(t) ? '<button class="ws-teach" type="button">علّمني</button>' : "") +
@@ -807,13 +872,23 @@
     root.innerHTML = html;
     bind(root);
     if (!document.getElementById("wp-sheet")) {
-      document.body.insertAdjacentHTML("beforeend", sheetHtml());
+      document.body.insertAdjacentHTML("beforeend", sheetHtml() + codeSheetHtml());
       document.addEventListener("click", function (ev) {
         var t = ev.target.closest && ev.target.closest(".wp-term");
         if (t) { showTerm(t.getAttribute("data-term")); return; }
         var s2 = document.getElementById("wp-sheet");
         if (s2 && !s2.hidden && ev.target.closest && ev.target.closest(".wp-sheet-go")) { dismissSheet(); return; }
         if (s2 && !s2.hidden && (ev.target === s2 || (ev.target.closest && ev.target.closest(".wp-sheet-x")))) dismissSheet();
+        var cd = ev.target.closest && ev.target.closest("[data-code]");
+        if (cd) {
+          var code = cd.getAttribute("data-code");
+          var found = null;
+          (W.tasks || []).forEach(function (t) { if (!found && codeOf(t) === code) found = t; });
+          if (found) showCode(found);
+          return;
+        }
+        var cs = document.getElementById("ws-code-sheet");
+        if (cs && !cs.hidden && (ev.target === cs || (ev.target.closest && ev.target.closest(".ws-code-x")))) dismissCode();
       });
     }
     [].forEach.call(root.querySelectorAll('.wp-paper'), function (pp) { linkTerms(pp); });
@@ -836,17 +911,40 @@
   /* ---------- التبويبات والدفاتر ---------- */
   function hasCompanyTab() { return WID === "delta" && !!window.COMPANY && !!window.COMPANY_FILE_HTML; }
   function tabsHtml() {
-    var t = [["doc", "المستند"], ["journal", "اليومية"], ["ledger", "الأستاذ"], ["tb", "الميزان"]];
+    var t = [["doc", "المستند"], ["journal", "اليومية"], ["ledger", "الأستاذ"], ["tb", "الميزان"], ["guide", "دليل المستندات"]];
     if (hasCompanyTab()) t.push(["company", "ملف الشركة"]);
     return '<div class="ws-tabs" role="tablist">' + t.map(function (x) {
       return '<button class="ws-tab' + (TAB === x[0] ? " on" : "") + '" type="button" role="tab" data-tab="' + x[0] + '" aria-selected="' + (TAB === x[0]) + '">' + x[1] + '</button>';
     }).join("") + '</div>';
   }
 
+  function guideHtml() {
+    var seen = {}, rows = "";
+    (W.tasks || []).forEach(function (t) {
+      var c = codeOf(t);
+      if (seen[c] || !DOCNAME[c]) return;
+      seen[c] = 1;
+      var e = entryOf(t);
+      rows += '<article class="ws-gcode" data-code="' + esc(c) + '">' +
+        '<div class="ws-gcode-h"><span class="ws-code-big">' + esc(c) + '</span>' +
+        '<span class="ws-gcode-n"><b>' + esc(DOCNAME[c].en) + '</b><small>' + esc(DOCNAME[c].ar) + '</small></span>' +
+        '<span class="ws-gcode-ref">' + esc(t.docRef) + '</span></div>' +
+        (DOCNAME[c].note ? '<p class="ws-gcode-note">' + esc(DOCNAME[c].note) + '</p>' : '') +
+        '<p class="ws-gcode-en"><span>مدين</span>' + esc(e.dr) + '</p>' +
+        '<p class="ws-gcode-en"><span>دائن</span>' + esc(e.cr) + '</p></article>';
+    });
+    if (!rows) return '<div class="ws-led"><h2>دليل المستندات</h2><p class="ws-empty">مفيش مستندات في الورشة دي.</p></div>';
+    return '<div class="ws-led ws-guide-codes"><h2>دليل المستندات</h2>' +
+      '<p class="ws-led-sub">كل كود مستخدم في الورشة دي، ومعناه بالإنجليزي والعربي، والقيد اللي المستند بيعمله — كله متولّد من المستندات نفسها.</p>' +
+      rows +
+      '<p class="ws-gcode-more">أكواد تانية زي JV · GL · TB · COA · CN · PAYSLIP بتلاقيها في <a href="#/library">قاموس الاختصارات</a>.</p></div>';
+  }
+
   function panelHtml(entries) {
     if (TAB === "journal") return journalHtml(entries);
     if (TAB === "ledger") return ledgerHtml(entries);
     if (TAB === "company") return '<div class="ws-co" id="ws-co-root"></div>';
+    if (TAB === "guide") return guideHtml();
     return tbHtml(entries);
   }
 
@@ -1038,6 +1136,13 @@
         if (host) host.scrollIntoView({ block: "center" });
       }
     }
+    var cl = root.querySelector(".ws-codes-link");
+    if (cl) cl.addEventListener("click", function () {
+      var from = TAB;
+      TAB = "guide"; render(root);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      pushLayer("tab:guide", function () { if (TAB !== from) { TAB = from; refresh(); } });
+    });
     [].forEach.call(root.querySelectorAll(".ws-tab"), function (b) {
       b.addEventListener("click", function () {
         var to = b.getAttribute("data-tab");
