@@ -104,6 +104,21 @@
     return s;
   }
 
+  var QKEY = "tms.questions.v1";
+  function loadQuestions() {
+    try { var v = JSON.parse(localStorage.getItem(QKEY) || "[]"); return Array.isArray(v) ? v : []; } catch (e) { return []; }
+  }
+  function saveQuestions(list) { try { localStorage.setItem(QKEY, JSON.stringify(list)); return true; } catch (e) { return false; } }
+  function addQuestion(lid, text) {
+    var list = loadQuestions();
+    list.unshift({ id: "q" + Date.now(), lesson: lid, q: text, at: Date.now() });
+    saveQuestions(list);
+    return list.length;
+  }
+  function qDate(at) {
+    try { return new Date(at).toLocaleDateString("ar-EG", { day: "numeric", month: "long" }); } catch (e) { return ""; }
+  }
+
   var state = loadState();
 
   function save() {
@@ -489,9 +504,18 @@
     var done = lessonDone(l.id);
     var exDone = exSolvedIn(l.id);
 
-    var lecture = l.video
+    var ask = '<div class="ask-wrap">' +
+      '<button class="ask-btn" type="button" id="ask-open">مش فاهم في الدرس ده؟</button>' +
+      '<form class="ask-form" id="ask-form" hidden>' +
+        '<p class="ask-l">السؤال عن: <b>' + esc(l.title) + '</b></p>' +
+        '<textarea class="ask-q" id="ask-q" rows="3" placeholder="اكتب اللي مش واضح في الدرس…" aria-label="سؤالك"></textarea>' +
+        '<div class="ask-acts"><button class="btn primary" type="submit">احفظ السؤال</button>' +
+          '<a class="ask-mine" href="#/questions">أسئلتي ←</a></div>' +
+      '</form>' +
+      '<p class="ask-fb" id="ask-fb" hidden></p></div>';
+    var lecture = (l.video
       ? '<div class="player"><video id="player" controls playsinline preload="metadata" poster="' + esc(l.poster || "") + '" src="' + esc(l.video) + '"></video></div>'
-      : '<div class="player-soon"><b>المحاضرة لسه بتترندر</b><span>الشرح الكامل تحت في الملخص وحل معايا، والفيديو هيتحط هنا أول ما يخلص.</span></div>';
+      : '<div class="player-soon"><b>المحاضرة لسه بتترندر</b><span>الشرح الكامل تحت في الملخص وحل معايا، والفيديو هيتحط هنا أول ما يخلص.</span></div>') + ask;
 
     var summary = '<p>' + esc(l.summary) + '</p><ul class="points">' +
       l.points.map(function (p) { return "<li>" + esc(p) + "</li>"; }).join("") + '</ul>' +
@@ -541,8 +565,60 @@
     var pslot = $("#practice-slot");
     if (pslot && window.PRACTICE) window.PRACTICE.render(pslot, l.id);
 
+    bindAsk(l.id);
     bindExercises(l.id);
     bindWorked(l.id);
+    window.scrollTo(0, 0);
+  }
+
+  function bindAsk(lid) {
+    var ab = $("#ask-open"), af = $("#ask-form"), fb = $("#ask-fb"), ta = $("#ask-q");
+    if (!ab || !af || !ta) return;
+    ab.addEventListener("click", function () {
+      af.hidden = !af.hidden;
+      if (!af.hidden) { fb.hidden = true; ta.focus(); }
+    });
+    af.addEventListener("submit", function (ev) {
+      ev.preventDefault();
+      var v = String(ta.value || "").replace(/\s+/g, " ").trim();
+      if (v.length < 5) {
+        fb.hidden = false; fb.className = "ask-fb warn";
+        fb.textContent = "اكتب سؤالك الأول (٥ حروف على الأقل).";
+        return;
+      }
+      var n = addQuestion(lid, v);
+      ta.value = ""; af.hidden = true;
+      ab.textContent = "أسئلتي (" + n + ")";
+      fb.hidden = false; fb.className = "ask-fb ok";
+      fb.innerHTML = "اتسجل ✓ — هتلاقيه في <a href=\"#/questions\">أسئلتي</a>.";
+    });
+  }
+
+  function renderQuestions() {
+    var list = loadQuestions();
+    var html = '<div class="hero" style="padding-bottom:0"><p class="kicker">أسئلتي</p>' +
+      '<h1>الأسئلة اللي كتبتها</h1>' +
+      '<p class="lede">كل سؤال بتحفظه من أي درس بيتجمع هنا. محفوظ في المتصفح ده، وبيتنقل مع كود نقل التقدم.</p></div>';
+    if (!list.length) {
+      html += '<p class="empty">مفيش أسئلة لسه. افتح أي درس ودوس «مش فاهم في الدرس ده؟».</p>';
+    } else {
+      html += '<p class="muted">' + list.length + ' سؤال</p><ul class="qlist">' + list.map(function (q) {
+        var l = lessonById[q.lesson] || {};
+        return '<li class="qcard">' +
+          '<a class="q-l" href="#/lesson/' + esc(q.lesson) + '">' + esc(l.title || q.lesson) + '</a>' +
+          '<p class="q-t">' + esc(q.q) + '</p>' +
+          '<div class="q-f"><span>' + esc(qDate(q.at)) + '</span>' +
+            '<button class="q-del" type="button" data-q="' + esc(q.id) + '">امسح</button></div></li>';
+      }).join("") + '</ul>';
+    }
+    main.innerHTML = html;
+    $$(".q-del").forEach(function (b) {
+      b.addEventListener("click", function () {
+        var id = b.getAttribute("data-q");
+        saveQuestions(loadQuestions().filter(function (x) { return x.id !== id; }));
+        renderQuestions();
+      });
+    });
     window.scrollTo(0, 0);
   }
 
@@ -1060,6 +1136,10 @@
         '<div class="x-acts"><a class="btn primary" href="#/exam">امتحن نفسك</a>' +
           '<a class="x-link" href="#/portfolio">ملف الإنجاز ←</a></div>' +
       '</div>' +
+      '<div class="x-card"><h2 class="x-h">أسئلتي</h2>' +
+        '<p class="x-note">' + (loadQuestions().length ? loadQuestions().length + ' سؤال محفوظ من الدروس.' : 'لسه مفيش أسئلة — من أي درس دوس «مش فاهم في الدرس ده؟».') + '</p>' +
+        '<div class="x-acts"><a class="btn primary" href="#/questions">افتح أسئلتي</a></div>' +
+      '</div>' +
       '<div class="transfer" id="tr-panel"></div>' +
       '<button class="btn ghost tr-reset" id="tr-reset" type="button">تصفير التقدم</button>' + rows;
 
@@ -1244,6 +1324,7 @@
     else if (parts[0] === "exercises") { renderExercises(); setNav("exercises"); }
     else if (parts[0] === "library" || parts[0] === "glossary") { renderGlossary(parts[1] ? decodeURIComponent(parts[1]) : ""); setNav("library"); backTo = "#/"; }
     else if (parts[0] === "progress") { renderProgress(); setNav("progress"); }
+    else if (parts[0] === "questions") { renderQuestions(); setNav("progress"); backTo = "#/progress"; }
     else if (parts[0] === "start") { renderStart(); setNav("start"); backTo = "#/"; }
     else if (parts[0] === "exam") { renderExam(); setNav("exam"); backTo = "#/"; }
     else if (parts[0] === "portfolio") { renderPortfolio(); setNav("portfolio"); backTo = "#/"; }

@@ -475,3 +475,24 @@ body.is-offline .site-head{border-bottom-color:#E9DFC0}
 .lterm b{color:#171A1F!important;font-size:13.5px;font-weight:800;padding:0 5px;border-radius:5px;background-image:linear-gradient(transparent 58%,#FBE0A0 58%)}
 .lterm span{color:#171A1F;font-size:12.5px;padding:0 5px;border-radius:5px;white-space:nowrap;background-image:linear-gradient(transparent 58%,#CFE9D8 58%)}
 .lterms-h{font-size:12px;font-weight:700;color:#8C8779;margin:18px 0 0}
+
+/* «مش فاهم» تحت المشغّل + صفحة أسئلتي */
+.ask-wrap{margin:14px 0 4px}
+.ask-btn{width:100%;background:#fff;color:#171A1F;border:0;border-radius:16px;padding:12px 16px;font:inherit;font-weight:800;font-size:14px;box-shadow:0 3px 14px rgba(23,26,31,.07);cursor:pointer}
+.ask-btn:active{transform:scale(.99)}
+.ask-form{margin-top:10px;background:#fff;border:0;border-radius:20px;padding:14px;box-shadow:0 3px 14px rgba(23,26,31,.07)}
+.ask-l{margin:0 0 8px;font-size:12.5px;color:#8C8779;font-weight:700}
+.ask-l b{color:#171A1F}
+.ask-q{width:100%;box-sizing:border-box;border:0;background:#F6F4EE;border-radius:14px;padding:12px;font:inherit;font-size:14px;color:#171A1F;resize:vertical;min-height:78px}
+.ask-q:focus{outline:2px solid #C9A22755}
+.ask-acts{display:flex;align-items:center;gap:12px;margin-top:10px}
+.ask-mine{font-size:13px;font-weight:700;color:#8A6A1F;text-decoration:none}
+.ask-fb{margin:10px 2px 0;font-size:13px;font-weight:700}
+.ask-fb.ok{color:#2F6B4F}
+.ask-fb.warn{color:#A23B2A}
+.qlist{list-style:none;margin:8px 0 24px;padding:0;display:flex;flex-direction:column;gap:10px}
+.qcard{background:#fff;border:0;border-radius:20px;padding:14px 16px;box-shadow:0 3px 14px rgba(23,26,31,.07)}
+.q-l{display:block;font-size:12.5px;font-weight:800;color:#8A6A1F;text-decoration:none;margin-bottom:6px}
+.q-t{margin:0;font-size:14.5px;line-height:1.7;color:#171A1F}
+.q-f{display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-size:12px;color:#8C8779}
+.q-del{background:#F6F4EE;border:0;border-radius:10px;padding:5px 10px;font:inherit;font-size:12px;font-weight:700;color:#A23B2A;cursor:pointer}
