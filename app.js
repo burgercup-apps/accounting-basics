@@ -19,6 +19,14 @@
     return true;
   }).sort(function (a, b) { return a.t.toLowerCase() < b.t.toLowerCase() ? -1 : 1; });
 
+  function refsOf(g) {
+    var out = [];
+    if (Array.isArray(g.ref)) out = out.concat(g.ref);
+    else if (g.ref) out = out.concat(String(g.ref).split(','));
+    if (g.also) out = out.concat(String(g.also).split(','));
+    return out.map(function (x) { return String(x).trim(); }).filter(function (x) { return x; });
+  }
+
   /* فلتر بالمستند */
   var GL_DOCS = [
     ["invoice", "فاتورة", /invoice|bill|فاتورة|شراء|مبيعات|مشتريات/i],
@@ -428,13 +436,6 @@
     var next = idx > -1 && idx < avail.length - 1 ? avail[idx + 1] : null;
 
     var ex = EX[l.id] || [];
-    function refsOf(g) {
-      var out = [];
-      if (Array.isArray(g.ref)) out = out.concat(g.ref);
-      else if (g.ref) out = out.concat(String(g.ref).split(','));
-      if (g.also) out = out.concat(String(g.also).split(','));
-      return out.map(function (x) { return String(x).trim(); }).filter(function (x) { return x; });
-    }
     var terms = GL.filter(function (g) { return refsOf(g).indexOf(l.id) !== -1; });
     function chip(g) {
       return '<a class="lterm" href="#/library/' + encodeURIComponent(g.t) + '"><b>' + esc(g.t) + '</b><span>' + esc(g.ar) + '</span></a>';
