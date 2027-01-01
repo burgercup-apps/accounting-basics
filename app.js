@@ -612,8 +612,13 @@
         '<button class="rs-go" type="button" id="rs-go">كمّل</button>' +
         '<button class="rs-new" type="button" id="rs-new">من الأول</button></div>'
       : '';
+    var dlRow = l.video
+      ? '<div class="dl-row" id="dl-row"><button class="dl-btn" type="button" id="dl-btn">حمّل الدرس ده</button>' +
+        '<span class="dl-info" id="dl-info"></span>' +
+        '<button class="dl-del" type="button" id="dl-del" hidden>امسح التحميل</button></div>'
+      : '';
     var lecture = (l.video
-      ? '<div class="player">' + rsBar + '<video id="player" controls playsinline preload="metadata" poster="' + esc(l.poster || "") + '" src="' + esc(l.video) + '"></video></div>'
+      ? '<div class="player">' + rsBar + '<video id="player" controls playsinline preload="metadata" poster="' + esc(l.poster || "") + '" src="' + esc(l.video) + '"></video></div>' + dlRow
       : '<div class="player-soon"><b>المحاضرة لسه بتترندر</b><span>الشرح الكامل تحت في الملخص وحل معايا، والفيديو هيتحط هنا أول ما يخلص.</span></div>') + ask;
 
     var summary = '<p>' + esc(l.summary) + '</p><ul class="points">' +
@@ -665,6 +670,7 @@
     if (pslot && window.PRACTICE) window.PRACTICE.render(pslot, l.id);
 
     bindVideo(l.id);
+    bindDownload(l.video);
     if (RS_PENDING && RS_PENDING.id === l.id && l.video) {
       var pv = $("#player"), pt = RS_PENDING.t;
       RS_PENDING = null;
@@ -678,6 +684,16 @@
     bindExercises(l.id);
     bindWorked(l.id);
     window.scrollTo(0, 0);
+  }
+
+  function swAsk(msg) {
+    return new Promise(function (resolve) {
+      if (!navigator.serviceWorker || !navigator.serviceWorker.controller) return resolve(null);
+      var ch = new MessageChannel(), done = false;
+      ch.port1.onmessage = function (e) { if (!done) { done = true; resolve(e.data); } };
+      try { navigator.serviceWorker.controller.postMessage(msg, [ch.port2]); } catch (e) { return resolve(null); }
+      setTimeout(function () { if (!done) { done = true; resolve(null); } }, 12000);
+    });
   }
 
   function bindVideo(lid) {
@@ -716,6 +732,55 @@
       try { v.currentTime = 0; } catch (e) {}
       lastSaved = 0;
       if (v.play) v.play().catch(function () {});
+    });
+  }
+
+  function bindDownload(src) {
+    var row = $("#dl-row"), btn = $("#dl-btn"), info = $("#dl-info"), del = $("#dl-del");
+    if (!row || !src || !btn) return;
+    var url = new URL(src, location.href).href;
+    function sizeTxt(b) {
+      b = Number(b) || 0;
+      if (!b) return "";
+      return (b >= 1048576 ? (b / 1048576).toFixed(1) + " ميجا" : Math.round(b / 1024) + " كيلو");
+    }
+    function paint(state, size) {
+      btn.hidden = false; del.hidden = true; btn.disabled = false; info.className = "dl-info";
+      if (state === "cached") {
+        btn.hidden = true; del.hidden = false;
+        info.textContent = "محفوظ ✓" + (size ? " · " + sizeTxt(size) : "");
+        info.className = "dl-info ok";
+      } else if (state === "busy") {
+        btn.disabled = true; btn.textContent = "بينزل…";
+        info.textContent = "سيب الصفحة مفتوحة لحد ما يخلص";
+      } else if (state === "nocs") {
+        btn.disabled = true; btn.textContent = "حمّل الدرس ده";
+        info.textContent = "حدّث الصفحة مرة واحدة عشان التحميل يشتغل";
+      } else if (state === "fail") {
+        btn.textContent = "حمّل الدرس ده";
+        info.textContent = "التحميل ماحصلش — جرّب تاني";
+        info.className = "dl-info warn";
+      } else {
+        btn.textContent = "حمّل الدرس ده";
+        info.textContent = "";
+      }
+    }
+    paint("idle");
+    swAsk({ type: "media-status", url: url }).then(function (r) {
+      if (r && r.cached) paint("cached", r.size);
+      else if (!navigator.serviceWorker || !navigator.serviceWorker.controller) paint("nocs");
+    });
+    btn.addEventListener("click", function () {
+      if (btn.disabled) return;
+      paint("busy");
+      swAsk({ type: "cache-media", url: url }).then(function (r) {
+        if (r && r.type === "cached") paint("cached", r.size);
+        else paint("fail");
+      });
+    });
+    del.addEventListener("click", function () {
+      del.disabled = true;
+      swAsk({ type: "uncache-media", url: url }).then(function () { del.disabled = false; paint("idle"); });
     });
   }
 

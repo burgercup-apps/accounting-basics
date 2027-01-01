@@ -108,3 +108,32 @@ self.addEventListener('fetch', function (e) {
     return caches.match(req, { ignoreSearch: true }).then(function (hit) { return hit || Response.error(); });
   }));
 });
+
+/* تحميل درس واحد أوفلاين: تخزين/مسح/استعلام عن ملف فيديو بعينه */
+self.addEventListener('message', function (e) {
+  var d = e.data || {};
+  var port = e.ports && e.ports[0];
+  function reply(o) { if (port) port.postMessage(o); else if (e.source) e.source.postMessage(o); }
+  if (!d.url) return;
+  if (d.type === 'media-status') {
+    e.waitUntil(caches.open(CACHE).then(function (c) { return c.match(d.url, { ignoreSearch: true }); }).then(function (hit) {
+      reply({ type: 'media-status', url: d.url, cached: !!hit, size: hit ? Number(hit.headers.get('content-length') || 0) : 0 });
+    }).catch(function () { reply({ type: 'media-status', url: d.url, cached: false, size: 0 }); }));
+    return;
+  }
+  if (d.type === 'cache-media') {
+    e.waitUntil(caches.open(CACHE).then(function (c) {
+      return fetch(new Request(d.url, { cache: 'reload' })).then(function (r) {
+        if (!r || !r.ok) throw new Error('http ' + (r ? r.status : 'fail'));
+        var size = Number(r.headers.get('content-length') || 0);
+        return c.put(d.url, r.clone()).then(function () { reply({ type: 'cached', url: d.url, size: size }); });
+      });
+    }).catch(function (err) { reply({ type: 'cache-fail', url: d.url, error: String(err && err.message || err) }); }));
+    return;
+  }
+  if (d.type === 'uncache-media') {
+    e.waitUntil(caches.open(CACHE).then(function (c) { return c.delete(d.url); }).then(function () {
+      reply({ type: 'uncached', url: d.url });
+    }).catch(function () { reply({ type: 'uncached', url: d.url }); }));
+  }
+});
