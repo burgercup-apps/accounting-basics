@@ -104,6 +104,7 @@
     return s;
   }
 
+  var RS_PENDING = null;   /* درس مطلوب يفتح على ثانية معينة (من كارت «كمّل من هنا») */
   var VKEY = "tms.video.v1";
   function loadVideos() {
     try { var v = JSON.parse(localStorage.getItem(VKEY) || "{}"); return (v && typeof v === "object") ? v : {}; } catch (e) { return {}; }
@@ -454,7 +455,15 @@
   function renderHome() {
     var nl = nextLesson();
     var t = totals();
-    main.innerHTML =
+    var lw = lastWatched();
+    var lwLesson = lw ? lessonById[lw.id] : null;
+    var rsCard = (lw && lwLesson && !lwLesson.planned)
+      ? '<section class="rs-home"><p class="rs-k">الفيديو اللي وقفت عنده</p>' +
+        '<b class="rs-h">' + esc(lwLesson.title) + '</b>' +
+        '<span class="rs-s">وقفت عند ' + fmt(lw.t) + '</span>' +
+        '<button class="btn primary rs-c" type="button" id="rs-home-go" data-id="' + esc(lw.id) + '" data-t="' + (lw.t || 0) + '">كمّل من ' + fmt(lw.t) + '</button></section>'
+      : '';
+    main.innerHTML = rsCard +
       (nl ? '<a class="continue big" href="#/lesson/' + nl.id + '">' +
         '<span class="play" aria-hidden="true">▶</span>' +
         '<span class="txt"><small>كمّل من هنا</small>' +
@@ -462,6 +471,11 @@
         '<em>' + esc(partOf(nl).step) + ' · المحاضرة ' + fmt(nl.duration) + ' · ' + ((EX[nl.id] || []).length) + ' تمارين</em></span></a>' : "") +
       '<div class="section-head"><h2>خريطة المراحل</h2><span class="hint">' + t.lessons + ' من ' + t.lessonsTotal + ' مكتمل</span></div>' +
       '<ul class="smap-list">' + stageMapHtml() + '</ul>';
+    var rgo = $("#rs-home-go");
+    if (rgo) rgo.addEventListener("click", function () {
+      RS_PENDING = { id: rgo.getAttribute("data-id"), t: Number(rgo.getAttribute("data-t")) || 0 };
+      location.hash = "#/lesson/" + rgo.getAttribute("data-id");
+    });
   }
 
   function renderPath() {
@@ -651,6 +665,15 @@
     if (pslot && window.PRACTICE) window.PRACTICE.render(pslot, l.id);
 
     bindVideo(l.id);
+    if (RS_PENDING && RS_PENDING.id === l.id && l.video) {
+      var pv = $("#player"), pt = RS_PENDING.t;
+      RS_PENDING = null;
+      if (pv && pt > 0) {
+        var once2 = function () { pv.removeEventListener("loadedmetadata", once2); try { pv.currentTime = pt; } catch (e) {} pv.play && pv.play().catch(function () {}); };
+        if (pv.readyState >= 1) { try { pv.currentTime = pt; } catch (e) {} pv.play && pv.play().catch(function () {}); }
+        else pv.addEventListener("loadedmetadata", once2);
+      }
+    } else { RS_PENDING = null; }
     bindAsk(l.id);
     bindExercises(l.id);
     bindWorked(l.id);

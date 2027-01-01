@@ -515,3 +515,10 @@ body.is-offline .site-head{border-bottom-color:#E9DFC0}
 .rs-t{font-size:13.5px;font-weight:800;color:#171A1F;flex:1}
 .rs-go{background:#171A1F;color:#FAF9F6;border:0;border-radius:12px;padding:8px 16px;font:inherit;font-size:13px;font-weight:800;cursor:pointer}
 .rs-new{background:transparent;color:#171A1F;border:0;border-radius:12px;padding:8px 10px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+
+/* كارت «كمّل من هنا» في الرئيسية */
+.rs-home{background:#fff;border:0;border-radius:20px;padding:16px 18px;margin:0 0 14px;box-shadow:0 4px 16px rgba(23,26,31,.08);display:flex;flex-direction:column;gap:6px}
+.rs-k{margin:0;font-size:12px;font-weight:700;color:#8C8779}
+.rs-h{font-size:16px;font-weight:800;color:#171A1F;line-height:1.5}
+.rs-s{font-size:13px;color:#8A6A1F;font-weight:700}
+.rs-c{align-self:flex-start;margin-top:6px}
