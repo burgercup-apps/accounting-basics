@@ -104,6 +104,33 @@
     return s;
   }
 
+  var VKEY = "tms.video.v1";
+  function loadVideos() {
+    try { var v = JSON.parse(localStorage.getItem(VKEY) || "{}"); return (v && typeof v === "object") ? v : {}; } catch (e) { return {}; }
+  }
+  function saveVideo(lid, t, d) {
+    if (!lid || !(t > 0)) return;
+    var v = loadVideos();
+    v[lid] = { t: Math.round(t), d: Math.round(d || 0), at: Date.now() };
+    try { localStorage.setItem(VKEY, JSON.stringify(v)); } catch (e) {}
+  }
+  function clearVideo(lid) {
+    var v = loadVideos();
+    if (!(lid in v)) return;
+    delete v[lid];
+    try { localStorage.setItem(VKEY, JSON.stringify(v)); } catch (e) {}
+  }
+  function lastWatched() {
+    var v = loadVideos(), best = null;
+    Object.keys(v).forEach(function (k) {
+      var x = v[k];
+      if (!x || !(x.t > 5)) return;
+      if (x.d && x.t >= x.d * 0.95) return;
+      if (!best || (x.at || 0) > (best.at || 0)) best = { id: k, t: x.t, d: x.d, at: x.at };
+    });
+    return best;
+  }
+
   var QKEY = "tms.questions.v1";
   function loadQuestions() {
     try { var v = JSON.parse(localStorage.getItem(QKEY) || "[]"); return Array.isArray(v) ? v : []; } catch (e) { return []; }
@@ -565,8 +592,14 @@
           '<a class="ask-mine" href="#/questions">أسئلتي ←</a></div>' +
       '</form>' +
       '<p class="ask-fb" id="ask-fb" hidden></p></div>';
+    var vinfo = l.video ? loadVideos()[l.id] : null;
+    var rsBar = (vinfo && vinfo.t > 5 && (!vinfo.d || vinfo.t < vinfo.d * 0.95))
+      ? '<div class="rs-bar" id="rs-bar"><span class="rs-t">كمّل من ' + fmt(vinfo.t) + '</span>' +
+        '<button class="rs-go" type="button" id="rs-go">كمّل</button>' +
+        '<button class="rs-new" type="button" id="rs-new">من الأول</button></div>'
+      : '';
     var lecture = (l.video
-      ? '<div class="player"><video id="player" controls playsinline preload="metadata" poster="' + esc(l.poster || "") + '" src="' + esc(l.video) + '"></video></div>'
+      ? '<div class="player">' + rsBar + '<video id="player" controls playsinline preload="metadata" poster="' + esc(l.poster || "") + '" src="' + esc(l.video) + '"></video></div>'
       : '<div class="player-soon"><b>المحاضرة لسه بتترندر</b><span>الشرح الكامل تحت في الملخص وحل معايا، والفيديو هيتحط هنا أول ما يخلص.</span></div>') + ask;
 
     var summary = '<p>' + esc(l.summary) + '</p><ul class="points">' +
@@ -617,10 +650,50 @@
     var pslot = $("#practice-slot");
     if (pslot && window.PRACTICE) window.PRACTICE.render(pslot, l.id);
 
+    bindVideo(l.id);
     bindAsk(l.id);
     bindExercises(l.id);
     bindWorked(l.id);
     window.scrollTo(0, 0);
+  }
+
+  function bindVideo(lid) {
+    var v = $("#player");
+    if (!v) return;
+    var lastSaved = 0, cleared = false;
+    function saveNow() {
+      if (!v.duration) return;
+      if (v.currentTime >= v.duration * 0.95) {
+        if (!cleared) { cleared = true; clearVideo(lid); }
+        return;
+      }
+      if (v.currentTime > 3) { lastSaved = v.currentTime; saveVideo(lid, v.currentTime, v.duration); }
+    }
+    v.addEventListener("timeupdate", function () {
+      if (v.currentTime - lastSaved >= 5) saveNow();
+      if (v.duration && v.currentTime >= v.duration * 0.95 && !cleared) { cleared = true; clearVideo(lid); }
+    });
+    v.addEventListener("pause", saveNow);
+    v.addEventListener("ended", function () { cleared = true; clearVideo(lid); });
+    var bar = $("#rs-bar"), go = $("#rs-go"), nw = $("#rs-new");
+    function seekTo(t) {
+      if (v.readyState >= 1) { try { v.currentTime = t; } catch (e) {} return; }
+      var once = function () { v.removeEventListener("loadedmetadata", once); try { v.currentTime = t; } catch (e) {} };
+      v.addEventListener("loadedmetadata", once);
+    }
+    if (go && bar) go.addEventListener("click", function () {
+      var vi = loadVideos()[lid];
+      bar.hidden = true;
+      lastSaved = 0;
+      if (vi) seekTo(vi.t);
+      if (v.play) v.play().catch(function () {});
+    });
+    if (nw && bar) nw.addEventListener("click", function () {
+      clearVideo(lid); cleared = false; bar.hidden = true;
+      try { v.currentTime = 0; } catch (e) {}
+      lastSaved = 0;
+      if (v.play) v.play().catch(function () {});
+    });
   }
 
   function bindAsk(lid) {
