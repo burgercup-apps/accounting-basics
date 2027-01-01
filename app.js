@@ -466,7 +466,7 @@
     main.innerHTML = rsCard +
       (nl ? '<a class="continue big" href="#/lesson/' + nl.id + '">' +
         '<span class="play" aria-hidden="true">▶</span>' +
-        '<span class="txt"><small>كمّل من هنا</small>' +
+        '<span class="txt"><small>الدرس الجاي</small>' +
         '<strong>' + esc(nl.title) + '</strong>' +
         '<em>' + esc(partOf(nl).step) + ' · المحاضرة ' + fmt(nl.duration) + ' · ' + ((EX[nl.id] || []).length) + ' تمارين</em></span></a>' : "") +
       '<div class="section-head"><h2>خريطة المراحل</h2><span class="hint">' + t.lessons + ' من ' + t.lessonsTotal + ' مكتمل</span></div>' +
