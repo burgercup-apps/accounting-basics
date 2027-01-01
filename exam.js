@@ -155,6 +155,28 @@
     });
   }
 
+  var REVIEW_N = 10;
+  function doneIds() {
+    var pl = P();
+    if (!pl || !pl.available) return [];
+    return pl.available().filter(function (l) { return pl.lessonDone(l.id); }).map(function (l) { return l.id; });
+  }
+
+  /* المراجعة: ١٠ أسئلة من الدروس اللي خلّصها بس */
+  function selectReview() {
+    var done = doneIds();
+    if (!done.length) return [];
+    var pool = bank().filter(function (b) { return done.indexOf(b.lid) !== -1; });
+    var seen = {}, out = [];
+    shuffle(pool).forEach(function (b) {
+      if (out.length >= REVIEW_N) return;
+      if (seen[b.id]) return;
+      seen[b.id] = 1;
+      out.push(b);
+    });
+    return shuffle(out);
+  }
+
   function select(stage) {
     var all = bank().filter(function (b) { return stage === "all" || b.partId === stage; });
     var texts = shuffle(all.filter(function (b) { return b.kind === "text"; }));
@@ -227,6 +249,20 @@
       '<div><b>' + st.count + '</b><span>عدد الامتحانات</span></div></div>';
   }
 
+  function reviewCard(done) {
+    var pool = done.length ? bank().filter(function (b) { return done.indexOf(b.lid) !== -1; }) : [];
+    var n = Math.min(REVIEW_N, pool.length);
+    var note = !done.length
+      ? "لسه مخلصتش أي درس. خلّص درس الأول (حل معايا + التمارين) والمراجعة هتشتغل."
+      : (done.length < REVIEW_N
+          ? 'عندك ' + done.length + ' ' + (done.length === 1 ? 'درس' : 'دروس') + ' جاهزة للمراجعة.'
+          : 'من ' + done.length + ' درس خلصتهم — ١٠ أسئلة عشوائية منهم.');
+    return '<section class="x-card x-review"><h2 class="x-h">راجع نفسك</h2>' +
+      '<p class="x-note">' + note + ' المراجعة مش بتتسجل في «نتايجك».</p>' +
+      '<button class="btn ghost wide" id="x-review" type="button"' + (pool.length ? '' : ' disabled') + '>' +
+        (pool.length ? 'راجع نفسك (' + n + ' سؤال)' : 'راجع نفسك — مش متاح لسه') + '</button></section>';
+  }
+
   function renderIntro(root, stage) {
     stage = stage || "all";
     var stages = stageList();
@@ -253,6 +289,7 @@
         ' · الوقت ' + Math.round(SECONDS / 60) + ' دقيقة.</p>' +
         '<button class="btn primary wide" id="x-go" type="button"' + (poolSize ? "" : " disabled") + '>ابدأ الامتحان</button>' +
       '</section>' +
+      reviewCard(doneIds()) +
       '<section class="x-card"><h2 class="x-h">نتايجك</h2>' + resultLine() + '</section>';
 
     Array.prototype.forEach.call(root.querySelectorAll(".x-chip"), function (b) {
@@ -263,10 +300,13 @@
     });
     var go = $("#x-go", root);
     if (go) go.addEventListener("click", function () { start(root, stage); });
+    var rv = $("#x-review", root);
+    if (rv) rv.addEventListener("click", function () { if (!rv.disabled) start(root, "review", "review"); });
   }
 
-  function start(root, stage) {
-    var items = select(stage);
+  function start(root, stage, mode) {
+    var review = mode === "review";
+    var items = review ? selectReview() : select(stage);
     if (!items.length) return;
     var prepared = items.map(function (b) {
       var q = {
@@ -285,7 +325,7 @@
       }
       return q;
     });
-    run = { items: prepared, answers: prepared.map(function () { return null; }), left: SECONDS, timer: null, stage: stage };
+    run = { items: prepared, answers: prepared.map(function () { return null; }), left: SECONDS, timer: null, stage: stage, review: review };
     paint(root);
     run.timer = setInterval(function () {
       run.left--;
@@ -405,9 +445,9 @@
     var pct = total ? Math.round((score / total) * 100) : 0;
     var att = {
       at: Date.now(), stage: run.stage, score: score, total: total, pct: pct,
-      secs: SECONDS - Math.max(0, run.left), timeUp: !!timeUp
+      secs: SECONDS - Math.max(0, run.left), timeUp: !!timeUp, review: !!run.review
     };
-    record(att);
+    if (!run.review) record(att);
     paintResult(root, results, att);
     window.scrollTo(0, 0);
   }
@@ -424,8 +464,8 @@
         '<div class="x-big"><b>' + att.score + '</b><span>من ' + att.total + '</span></div>' +
         '<div class="x-pct"><span class="bar"><i style="width:' + att.pct + '%"></i></span><b>' + att.pct + '%</b></div>' +
         '<p class="x-note">' + (att.timeUp ? "الوقت خلص والتسليم حصل لوحده. " : "") +
-          "الوقت اللي خدته: " + clock(att.secs) + ".</p>" +
-        '<div class="x-acts"><button class="btn primary" id="x-again" type="button">امتحن تاني</button>' +
+          "الوقت اللي خدته: " + clock(att.secs) + "." + (att.review ? " <b>مراجعة — النتيجة دي مش محسوبة في «نتايجك».</b>" : "") + "</p>" +
+        '<div class="x-acts"><button class="btn primary" id="x-again" type="button">' + (att.review ? "راجع تاني" : "امتحن تاني") + '</button>' +
           '<a class="x-link" href="#/progress">تقدمي في المسار ←</a></div>' +
       '</section>';
 
