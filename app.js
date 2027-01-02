@@ -238,6 +238,8 @@
     s = s.replace(/[٠-٩]/g, function (d) { return String(AR_DIGITS.indexOf(d)); });
     s = s.replace(/[«»"'`]/g, "");
     s = s.replace(/[،؛]/g, ",");
+    s = s.replace(/[٬\u066C]/g, "");          /* فاصل الألوف العربي */
+    s = s.replace(/٫/g, ".");                  /* العلامة العشرية العربية */
     s = s.replace(/[−–—]/g, "-").replace(/×/g, "*").replace(/÷/g, "/");
     s = s.replace(/[\u064B-\u0652]/g, "");
     s = s.replace(/\s+/g, "");
@@ -426,7 +428,7 @@
       var pp = av.length ? Math.round((dn / av.length) * 100) : 0;
       var planned = p.lessons.length - av.length;
       return '<li class="smap' + (nl && nl.partId === p.id ? " here" : "") + '">' +
-        '<a href="#/path"><span class="sm-t">' + esc(p.step) + ' · ' + esc(p.title) + '</span>' +
+        '<a href="#/path?p=' + esc(p.id) + '"><span class="sm-t">' + esc(p.step) + ' · ' + esc(p.title) + '</span>' +
         '<span class="sm-c">' + stageMeta(dn, p.lessons.length, av.length) + '</span></a>' +
         '<span class="bar"><i style="width:' + pp + '%"></i></span></li>';
     }).join("");
@@ -493,7 +495,9 @@
         '<strong>' + esc(nl.title) + '</strong>' +
         '<em>' + esc(partOf(nl).step) + ' · المحاضرة ' + fmt(nl.duration) + ' · ' + ((EX[nl.id] || []).length) + ' تمارين</em></span></a>' : "") +
       '<div class="section-head"><h2>خريطة المراحل</h2>' +
-        (t.lessons ? '<span class="hint">' + t.lessons + ' من ' + t.lessonsTotal + ' مكتمل</span>' : '<p class="hint-line">ابدأ من هنا — الدرس الأول مفتوح ومجاني.</p>') +
+        (t.lessons ? '<span class="hint">' + t.lessons + ' من ' + t.lessonsTotal + ' مكتمل</span>'
+        : (nl ? '<a class="hint-line hint-go" href="#/lesson/' + nl.id + '">ابدأ من هنا — الدرس الأول مفتوح ومجاني ←</a>'
+              : '<p class="hint-line">ابدأ من هنا — الدرس الأول مفتوح ومجاني.</p>')) +
       '</div>' +
       '<ul class="smap-list">' + stageMapHtml() + '</ul>';
     var rgo = $("#rs-home-go");
@@ -505,6 +509,9 @@
 
   function renderPath() {
     var nl = nextLesson();
+    /* #/path?p=<partId> بيفتح المرحلة دي ولو الكارت جاي من الرئيسية */
+    var focusM = /[?&]p=([a-zA-Z0-9_-]+)/.exec(location.hash || "");
+    var focusPart = focusM ? focusM[1] : null;
     var chips = [["all", "الكل"], ["ready", "جاهز"], ["soon", "قريب"], ["done", "خلصته"]];
     var html = '<div class="hero" style="padding-bottom:0"><p class="kicker">المسار</p>' +
       '<h1>المراحل والدروس</h1>' +
@@ -521,7 +528,7 @@
       var pp = av.length ? Math.round((dn / av.length) * 100) : 0;
       var planned = p.lessons.length - av.length;
       var hasVideo = p.lessons.some(function (l) { return !l.planned && l.video; });
-      var open = nl && nl.partId === p.id;
+      var open = (nl && nl.partId === p.id) || (focusPart && focusPart === p.id);
       return '<section class="stage pstage' + (planned === p.lessons.length ? ' is-plan' : '') + (open ? ' open' : '') + '" data-part="' + esc(p.id) + '">' +
         '<button class="stage-h pstage-h" type="button" aria-expanded="' + (open ? "true" : "false") + '">' +
           '<b>' + esc(p.step) + ' · ' + esc(p.title) + '</b>' +
@@ -545,6 +552,11 @@
     }).join("") + '</div>';
 
     main.innerHTML = html;
+
+    if (focusPart) {
+      var target = main.querySelector('.pstage[data-part="' + focusPart + '"]');
+      if (target) setTimeout(function () { target.scrollIntoView({ block: "start", behavior: "smooth" }); }, 60);
+    }
 
     var q = $("#pf-q");
     var filter = "all";
@@ -686,6 +698,12 @@
     var db = document.getElementById("btn-done");
     if (db) db.addEventListener("click", function () {
       if (lessonDone(l.id)) return;
+      var exN = (EX[l.id] || []).length, exD = exSolvedIn(l.id);
+      var wt = wkTotal(l.id), wd = wkDone(l.id);
+      if (exD < exN || wd < wt) {
+        var msg = "لسه فاضل: حل معايا " + wd + " من " + wt + " خطوة · التمارين " + exD + " من " + exN + ".\n\nتعتبر الدرس مكتمل برضه؟";
+        if (!confirm(msg)) return;
+      }
       markLesson(l.id);
       db.classList.add("is-done");
       db.textContent = doneText({ id: l.id });
@@ -1439,8 +1457,13 @@
       $("#tr-panel").innerHTML = '<h2>نقل التقدم</h2><p class="muted">محتاج تحدّث الصفحة (Ctrl+R) عشان جزء النقل يتحمّل.</p>';
     }
     $("#tr-reset").addEventListener("click", function () {
-      if (!confirm("هتمسح كل التقدم المحفوظ على المتصفح ده. متأكد؟")) return;
-      state = emptyState(); save(); renderProgress();
+      if (!confirm("هتمسح كل التقدم المحفوظ على المتصفح ده — الدروس والتمارين ونتايج الامتحانات. متأكد؟")) return;
+      state = emptyState(); save();
+      try {
+        ["tms.exam.v1", "tms.questions.v1", "tms.video.v1"].forEach(function (k) { localStorage.removeItem(k); });
+      } catch (e) { }
+      if (window.EXAM && window.EXAM.reset) { try { window.EXAM.reset(); } catch (e) { } }
+      renderProgress();
     });
     window.scrollTo(0, 0);
   }

@@ -87,7 +87,7 @@
 
   /* ---------- التصحيح ---------- */
   function check(e, box) {
-    var t = e.t, wrong = [], empty = true;
+    var t = e.t, wrong = [], empty = false;   /* empty = فيه خانة فاضية فعلًا */
 
     if (t.k === "calc") {
       var v = normNum(box.querySelector(".tk-num").value);

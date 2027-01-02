@@ -38,3 +38,7 @@
 .tb-tot{font-size:15px;font-weight:800;color:#171A1F;font-variant-numeric:tabular-nums}
 .tb-res{justify-content:center}
 @media (prefers-reduced-motion: reduce){.tb-row{transition:none}}
+/* نبضة على العمود اللي حصل فيه نقل جواه */
+.vb.pulse{animation:vbPulse 620ms cubic-bezier(.2,.7,.3,1)}
+@keyframes vbPulse{0%{box-shadow:0 0 0 0 rgba(0,130,133,.45)}70%{box-shadow:0 0 0 10px rgba(0,130,133,0)}100%{box-shadow:0 0 0 0 rgba(0,130,133,0)}}
+@media (prefers-reduced-motion: reduce){.vb.pulse{animation:none}}

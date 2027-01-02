@@ -9,7 +9,7 @@
       note: "دوس على العملية وشوف الفلوس بتتحرك بين الأعمدة. المعادلة بتفضل متساوية في كل خطوة.",
       start: { assets: 10000, liab: 3000, equity: 7000 },
       steps: [
-        { t: "شراء معدات 2,000 كاش", d: "أصل بينقل لأصل: الكاش نقص 2,000 والمعدات زادت 2,000، فإجمالي الأصول زي ما هو.", a: 0, l: 0, e: 0 },
+        { t: "شراء معدات 2,000 كاش", d: "الكاش نقص 2,000 والمعدات زادت 2,000 — أصل بينقل لأصل، عشان كده عمود الأصول نفسه ما بيتحركش.", a: 0, l: 0, e: 0, move: "الكاش −2,000 ← المعدات +2,000", pulse: "a" },
         { t: "قرض من البنك 3,000", d: "دخل كاش 3,000، بس ده مش إيراد — التزام زاد بنفس المقدار.", a: 3000, l: 3000, e: 0 },
         { t: "صاحب المشروع حط 2,000", d: "فلوس جوه الشركة، بس ملكه هو: حقوق الملكية زادت، مش إيراد.", a: 2000, l: 0, e: 2000 }
       ]
@@ -130,8 +130,12 @@
       if (i >= spec.steps.length) { msg.textContent = "خلصت العمليات التلاتة — المعادلة لسه متساوية."; return; }
       var s = spec.steps[i++];
       cur.a += s.a; cur.l += s.l; cur.e += s.e;
-      msg.textContent = s.t + " — " + s.d;
+      msg.textContent = s.t + " — " + s.d + (s.move ? " (" + s.move + ")" : "");
       paint();
+      if (s.pulse) {
+        var col = el.querySelector(".vb-" + s.pulse);
+        if (col) { col.classList.remove("pulse"); void col.offsetWidth; col.classList.add("pulse"); }
+      }
     });
     el.querySelector("#vis-reset").addEventListener("click", function () {
       cur = { a: spec.start.assets, l: spec.start.liab, e: spec.start.equity };

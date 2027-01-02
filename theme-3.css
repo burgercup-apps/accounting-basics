@@ -553,3 +553,11 @@ body.is-offline .site-head{border-bottom-color:#E9DFC0}
 
 /* الدرس «صفر»: دايرة أوسع بنفس الارتفاع عشان العمود يفضل مستوي */
 .ln.ln-w{width:auto;min-width:24px;padding:0 6px;border-radius:12px;flex:0 0 auto}
+
+/* «ابدأ من هنا» كرابط واضح مش زرار */
+.hint-go{display:inline-flex;align-items:center;gap:6px;color:#008285;font-weight:800;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:2px}
+/* زرار «خلصت» يبان قابل للضغط */
+.btn-done{cursor:pointer;position:relative;padding-inline-end:34px}
+.btn-done:after{content:"←";position:absolute;inset-inline-end:14px;top:50%;transform:translateY(-50%);font-weight:800;opacity:.7}
+.btn-done.is-done{cursor:default}
+.btn-done.is-done:after{content:"";}

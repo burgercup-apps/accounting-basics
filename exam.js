@@ -550,5 +550,8 @@
     renderIntro(root, "all");
   }
 
-  window.EXAM = { render: render, stats: stats, bank: bank, stageList: stageList, gradeText: gradeText };
+  function reset() {
+    try { localStorage.removeItem(KEY); } catch (e) { }
+  }
+  window.EXAM = { render: render, stats: stats, bank: bank, stageList: stageList, gradeText: gradeText, reset: reset };
 })();
