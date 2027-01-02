@@ -578,3 +578,17 @@ body.is-offline .site-head{border-bottom-color:#E9DFC0}
 .brand-logo{display:block;width:auto;max-width:none;height:40px;border-radius:0;object-fit:contain}
 @media(max-width:520px){.brand-logo{height:32px}}
 .home-hero .hero-img{display:block;width:100%;height:auto;aspect-ratio:1440/800;object-fit:cover;border-radius:20px;margin:0 0 18px;background:#0A193F}
+
+/* ---------- شرائح الدرس ---------- */
+.slides-sec{margin:14px 0 4px}
+.slides-h{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin:0 0 8px}
+.slides-h b{font-size:13.5px;color:#0A193F}
+.slides-h span{font-size:11.5px;color:#718096}
+.slides-strip{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch}
+.slides-strip::-webkit-scrollbar{height:6px}
+.slides-strip::-webkit-scrollbar-thumb{background:#DCE0E5;border-radius:6px}
+.slide-th{position:relative;flex:0 0 auto;width:186px;padding:0;border:1px solid #E8E6E0;border-radius:12px;background:#F7F6F2;cursor:zoom-in;scroll-snap-align:start;overflow:hidden;line-height:0}
+.slide-th img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover}
+.slide-th .slide-n{position:absolute;inset-block-start:6px;inset-inline-start:6px;background:#0A193F;color:#fff;font-size:11px;font-weight:800;line-height:1;padding:4px 7px;border-radius:999px}
+.slide-th:focus-visible{outline:2px solid #008285;outline-offset:2px}
+@media(max-width:520px){.slide-th{width:150px}}

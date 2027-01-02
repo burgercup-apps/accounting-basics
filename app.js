@@ -626,7 +626,8 @@
     if (!l) { renderNotFound(); return; }
     if (l.planned) { renderSoon(l); return; }
     var part = SITE.parts.filter(function (p) { return p.id === l.partId; })[0];
-    var avail = part.lessons.filter(function (x) { return !x.planned; });
+    var avail = part.lessons.filter(function (x) { return !x.planned; })
+      .slice().sort(function (a, b) { return (a.num || 0) - (b.num || 0); });
     var idx = avail.map(function (x) { return x.id; }).indexOf(l.id);
     var prev = idx > 0 ? avail[idx - 1] : null;
     var next = idx > -1 && idx < avail.length - 1 ? avail[idx + 1] : null;
@@ -659,9 +660,10 @@
         '<span class="dl-info" id="dl-info"></span>' +
         '<button class="dl-del" type="button" id="dl-del" hidden>امسح التحميل</button></div>'
       : '';
+    var slides = (window.SLIDES && window.SLIDES.has(l.id)) ? window.SLIDES.html(l.id) : "";
     var lecture = (l.video
-      ? '<div class="player">' + rsBar + '<video id="player" controls playsinline preload="metadata" poster="' + esc(l.poster || "") + '" src="' + esc(l.video) + '"></video></div>' + dlRow
-      : '<div class="player-soon"><b>المحاضرة لسه بتترندر</b><span>الشرح الكامل تحت في الملخص وحل معايا، والفيديو هيتحط هنا أول ما يخلص.</span></div>') + ask;
+      ? '<div class="player">' + rsBar + '<video id="player" controls playsinline preload="metadata" poster="' + esc(l.poster || "") + '" src="' + esc(l.video) + '"></video></div>' + dlRow + slides
+      : '<div class="player-soon"><b>المحاضرة لسه بتترندر</b><span>الشرح الكامل تحت في الملخص وحل معايا، والفيديو هيتحط هنا أول ما يخلص.</span></div>' + slides) + ask;
 
     var summary = '<p>' + esc(l.summary) + '</p><ul class="points">' +
       l.points.map(function (p) { return "<li>" + esc(p) + "</li>"; }).join("") + '</ul>' +
