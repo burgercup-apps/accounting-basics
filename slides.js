@@ -15,7 +15,7 @@
     for (var i = 1; i <= 8; i++) {
       var src = "slides/" + id + "/s" + pad(i) + ".png";
       out += '<button class="slide-th" type="button" data-zoom="' + src + '" aria-label="شريحة ' + AR[i - 1] + '">' +
-        '<img src="' + src + '" loading="lazy" decoding="async" alt="شريحة ' + AR[i - 1] + '">' +
+        '<img src="' + src + '" loading="lazy" decoding="async" alt="شريحة ' + AR[i - 1] + '" onerror="var s=this.closest(\'.slides-sec\'); if(s){s.remove();}">' +
         '<span class="slide-n">' + AR[i - 1] + '</span></button>';
     }
     return '<div class="slides-sec" id="slides-sec">' +
