@@ -20,4 +20,21 @@
 @media (prefers-reduced-motion: reduce){.vb-fill{transition:none}}
 
 .vis-acts .btn{font-size:13px}
-.vis-acts .btn:not(.primary){background:#F4F2EC;color:#3D424A;box-shadow:none}
+.vis-acts .btn.vis-alt{background:#F4F2EC;color:#3D424A;box-shadow:none;background-image:none}
+
+/* ميزان المراجعة */
+.tb-acc{list-style:none;display:grid;gap:6px;margin:0 0 12px}
+.tb-row{display:flex;align-items:center;justify-content:space-between;background:#FAF9F6;border-radius:12px;padding:9px 12px;
+  transition:opacity 240ms cubic-bezier(.2,.7,.3,1),transform 240ms cubic-bezier(.2,.7,.3,1),background-color 240ms}
+.tb-n{font-size:12.5px;font-weight:700;color:#171A1F}
+.tb-a{font-size:12.5px;font-weight:800;color:#3D424A;font-variant-numeric:tabular-nums}
+.tb-row.moved{opacity:.45}
+.tb-row.to-d{background:#E7F1E9}
+.tb-row.to-c{background:#FBF3DF}
+.tb-cols{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+.tb-col{border-radius:14px;padding:10px;text-align:center;display:grid;gap:2px}
+.tb-d{background:#E7F1E9}.tb-c{background:#FBF3DF}
+.tb-h{font-size:11px;font-weight:700;color:#3D424A}
+.tb-tot{font-size:15px;font-weight:800;color:#171A1F;font-variant-numeric:tabular-nums}
+.tb-res{justify-content:center}
+@media (prefers-reduced-motion: reduce){.tb-row{transition:none}}

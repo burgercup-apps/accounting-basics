@@ -16,11 +16,74 @@
     }
   };
 
+  /* ميزان المراجعة: الأرصدة بتنزل على عموديها واحد واحد لحد ما المجموعين يتساووا.
+     الأرقام دي هي نفس أرقام تمرين الدرس (l6) الأول بالحرف. */
+  V.l6 = {
+    type: "tb",
+    title: "شوف الميزان بيتقفل",
+    note: "دوس «رحّل رصيد» وشوف كل حساب بينزل على عموده. في الآخر المجموعين لازم يتساووا.",
+    accounts: [
+      { n: "كاش", a: 4000, side: "d" },
+      { n: "مخزون", a: 3000, side: "d" },
+      { n: "معدات", a: 20000, side: "d" },
+      { n: "موردين", a: 2000, side: "c" },
+      { n: "قرض", a: 5000, side: "c" },
+      { n: "رأس المال", a: 20000, side: "c" }
+    ]
+  };
+
   function fmt(n) { return Number(n).toLocaleString("en-US"); }
+
+  function renderTb(el, spec) {
+    var rows = spec.accounts.map(function (x, i) {
+      return '<li class="tb-row" data-i="' + i + '"><span class="tb-n">' + x.n + '</span>' +
+        '<span class="tb-a">' + fmt(x.a) + '</span></li>';
+    }).join("");
+    el.innerHTML =
+      '<section class="vis vis-tb">' +
+        '<div class="vis-h"><b>' + spec.title + '</b><span class="vis-n">ميزان المراجعة</span></div>' +
+        '<p class="vis-note">' + spec.note + '</p>' +
+        '<ul class="tb-acc">' + rows + '</ul>' +
+        '<div class="tb-cols">' +
+          '<div class="tb-col tb-d"><span class="tb-h">مدين</span><span class="tb-tot" data-k="d">0</span></div>' +
+          '<div class="tb-col tb-c"><span class="tb-h">دائن</span><span class="tb-tot" data-k="c">0</span></div>' +
+        '</div>' +
+        '<p class="vis-eq tb-res"><span data-k="d">0</span> = <span data-k="c">0</span><b class="vis-ok" hidden>متوازن ✓</b></p>' +
+        '<div class="vis-acts"><button class="btn primary" type="button" id="tb-next">رحّل رصيد</button>' +
+          '<button class="btn vis-alt" type="button" id="tb-reset">من الأول</button></div>' +
+      '</section>';
+    var i = 0, td = 0, tc = 0;
+    var accs = el.querySelectorAll(".tb-row");
+    var totD = el.querySelector('.tb-tot[data-k="d"]'), totC = el.querySelector('.tb-tot[data-k="c"]');
+    var resD = el.querySelector('.tb-res span[data-k="d"]'), resC = el.querySelector('.tb-res span[data-k="c"]');
+    var ok = el.querySelector(".tb-res .vis-ok");
+    var next = el.querySelector("#tb-next");
+    function paint() {
+      totD.textContent = fmt(td); totC.textContent = fmt(tc);
+      resD.textContent = fmt(td); resC.textContent = fmt(tc);
+      ok.hidden = !(i >= spec.accounts.length && td === tc);
+    }
+    paint();
+    next.addEventListener("click", function () {
+      if (i >= spec.accounts.length) return;
+      var a = spec.accounts[i];
+      var row = accs[i];
+      row.classList.add("moved", a.side === "d" ? "to-d" : "to-c");
+      if (a.side === "d") td += a.a; else tc += a.a;
+      i++; paint();
+      if (i >= spec.accounts.length) next.textContent = "خلص الترحيل";
+    });
+    el.querySelector("#tb-reset").addEventListener("click", function () {
+      i = 0; td = 0; tc = 0;
+      Array.prototype.forEach.call(accs, function (r) { r.classList.remove("moved", "to-d", "to-c"); });
+      next.textContent = "رحّل رصيد"; paint();
+    });
+  }
 
   function render(el, lid) {
     var spec = V[lid];
     if (!spec || !el) return;
+    if (spec.type === "tb") return renderTb(el, spec);
     var cur = { a: spec.start.assets, l: spec.start.liab, e: spec.start.equity };
     var max = spec.start.assets + spec.steps.reduce(function (s, x) { return s + Math.max(0, x.a); }, 0);
     var i = 0;
@@ -38,7 +101,7 @@
           '<b class="vis-ok">متوازنة ✓</b></p>' +
         '<p class="vis-msg" id="vis-msg">لسه مفيش عملية. دوس «العملية اللي بعدها».</p>' +
         '<div class="vis-acts"><button class="btn primary" type="button" id="vis-next">العملية اللي بعدها</button>' +
-          '<button class="btn" type="button" id="vis-reset">من الأول</button></div>' +
+          '<button class="btn vis-alt" type="button" id="vis-reset">من الأول</button></div>' +
       '</section>';
 
     var fills = el.querySelectorAll(".vb-fill");
