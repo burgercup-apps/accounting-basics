@@ -42,3 +42,14 @@
 .vb.pulse{animation:vbPulse 620ms cubic-bezier(.2,.7,.3,1)}
 @keyframes vbPulse{0%{box-shadow:0 0 0 0 rgba(0,130,133,.45)}70%{box-shadow:0 0 0 10px rgba(0,130,133,0)}100%{box-shadow:0 0 0 0 rgba(0,130,133,0)}}
 @media (prefers-reduced-motion: reduce){.vb.pulse{animation:none}}
+/* شريطين جوه عمود الأصول: كاش ومعدات */
+.vb-sub{position:absolute;left:6px;right:6px;bottom:6px;z-index:2;display:grid;gap:4px}
+.vbs{position:relative;display:flex;align-items:center;justify-content:space-between;gap:4px;background:rgba(255,255,255,.85);border-radius:8px;padding:3px 6px;overflow:hidden}
+.vbs i{position:absolute;inset-inline-start:0;top:0;bottom:0;background:#B9DCC0;transition:width 520ms cubic-bezier(.2,.7,.3,1)}
+.vbs-e i{background:#E7D6A0}
+.vbs em{position:relative;font-size:9.5px;font-style:normal;font-weight:700;color:#3D424A}
+.vbs b{position:relative;font-size:10px;font-weight:800;color:#171A1F}
+@media (prefers-reduced-motion: reduce){.vbs i{transition:none}}
+/* عمود الأصول: النص فوق والشريطين تحت */
+.vb-a{padding-bottom:56px}
+.vb-a .vb-t,.vb-a .vb-v{align-self:center}

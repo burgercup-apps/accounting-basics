@@ -268,10 +268,14 @@
   function resultLine() {
     var st = stats();
     if (!st.count) return '<p class="muted">لسه مفيش امتحان. أول امتحان بيبدأ من هنا.</p>';
-    return '<div class="x-stat">' +
+    var out = '<div class="x-stat">' +
       '<div><b>' + (st.best ? st.best.score + "/" + st.best.total : "—") + '</b><span>أحسن نتيجة</span></div>' +
       '<div><b>' + (st.last ? st.last.pct + "%" : "—") + '</b><span>آخر امتحان</span></div>' +
       '<div><b>' + st.count + '</b><span>عدد الامتحانات</span></div></div>';
+    if (st.last && st.last.timeUp) {
+      out += '<p class="x-note x-timeup">الوقت خلص في آخر امتحان والتسليم حصل لوحده — الأسئلة اللي ما لحقتش تحلها اتسجلت من غير إجابة. خد وقتك في اللي جاي، الوقت ' + Math.round(SECONDS / 60) + ' دقيقة.</p>';
+    }
+    return out;
   }
 
   function reviewCard(done) {

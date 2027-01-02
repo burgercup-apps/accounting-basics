@@ -7,11 +7,11 @@
     l0: {
       title: "جرّب المعادلة بنفسك",
       note: "دوس على العملية وشوف الفلوس بتتحرك بين الأعمدة. المعادلة بتفضل متساوية في كل خطوة.",
-      start: { assets: 10000, liab: 3000, equity: 7000 },
+      start: { cash: 10000, equip: 0, liab: 3000, equity: 7000 },
       steps: [
-        { t: "شراء معدات 2,000 كاش", d: "الكاش نقص 2,000 والمعدات زادت 2,000 — أصل بينقل لأصل، عشان كده عمود الأصول نفسه ما بيتحركش.", a: 0, l: 0, e: 0, move: "الكاش −2,000 ← المعدات +2,000", pulse: "a" },
-        { t: "قرض من البنك 3,000", d: "دخل كاش 3,000، بس ده مش إيراد — التزام زاد بنفس المقدار.", a: 3000, l: 3000, e: 0 },
-        { t: "صاحب المشروع حط 2,000", d: "فلوس جوه الشركة، بس ملكه هو: حقوق الملكية زادت، مش إيراد.", a: 2000, l: 0, e: 2000 }
+        { t: "شراء معدات 2,000 كاش", d: "الكاش نقص 2,000 والمعدات زادت 2,000 — أصل بينقل لأصل، عشان كده إجمالي الأصول ما بيتحركش.", cash: -2000, equip: 2000, l: 0, e: 0, pulse: "a" },
+        { t: "قرض من البنك 3,000", d: "دخل كاش 3,000، بس ده مش إيراد — التزام زاد بنفس المقدار.", cash: 3000, equip: 0, l: 3000, e: 0 },
+        { t: "صاحب المشروع حط 2,000", d: "فلوس جوه الشركة، بس ملكه هو: حقوق الملكية زادت، مش إيراد.", cash: 2000, equip: 0, l: 0, e: 2000 }
       ]
     }
   };
@@ -84,8 +84,9 @@
     var spec = V[lid];
     if (!spec || !el) return;
     if (spec.type === "tb") return renderTb(el, spec);
-    var cur = { a: spec.start.assets, l: spec.start.liab, e: spec.start.equity };
-    var max = spec.start.assets + spec.steps.reduce(function (s, x) { return s + Math.max(0, x.a); }, 0);
+    var cur = { cash: spec.start.cash, equip: spec.start.equip, l: spec.start.liab, e: spec.start.equity };
+    function assetsOf(c) { return c.cash + c.equip; }
+    var max = assetsOf(spec.start) + spec.steps.reduce(function (s, x) { return s + Math.max(0, x.cash || 0); }, 0);
     var i = 0;
 
     el.innerHTML =
@@ -93,11 +94,14 @@
         '<div class="vis-h"><b>' + spec.title + '</b><span class="vis-n">الدرس صفر</span></div>' +
         '<p class="vis-note">' + spec.note + '</p>' +
         '<div class="vis-bars">' +
-          '<div class="vb vb-a"><span class="vb-t">الأصول</span><span class="vb-v" data-k="a">' + fmt(cur.a) + '</span><span class="vb-fill" data-k="a"></span></div>' +
+          '<div class="vb vb-a"><span class="vb-t">الأصول</span><span class="vb-v" data-k="a">' + fmt(assetsOf(cur)) + '</span><span class="vb-fill" data-k="a"></span>' +
+            '<span class="vb-sub"><span class="vbs vbs-c"><i style="width:0"></i><em>كاش</em><b data-k="cash">' + fmt(cur.cash) + '</b></span>' +
+            '<span class="vbs vbs-e"><i style="width:0"></i><em>معدات</em><b data-k="equip">' + fmt(cur.equip) + '</b></span></span>' +
+          '</div>' +
           '<div class="vb vb-l"><span class="vb-t">الالتزامات</span><span class="vb-v" data-k="l">' + fmt(cur.l) + '</span><span class="vb-fill" data-k="l"></span></div>' +
           '<div class="vb vb-e"><span class="vb-t">حقوق الملكية</span><span class="vb-v" data-k="e">' + fmt(cur.e) + '</span><span class="vb-fill" data-k="e"></span></div>' +
         '</div>' +
-        '<p class="vis-eq"><span data-k="a">' + fmt(cur.a) + '</span> = <span data-k="l">' + fmt(cur.l) + '</span> + <span data-k="e">' + fmt(cur.e) + '</span>' +
+        '<p class="vis-eq"><span data-k="a">' + fmt(assetsOf(cur)) + '</span> = <span data-k="l">' + fmt(cur.l) + '</span> + <span data-k="e">' + fmt(cur.e) + '</span>' +
           '<b class="vis-ok">متوازنة ✓</b></p>' +
         '<p class="vis-msg" id="vis-msg">لسه مفيش عملية. دوس «العملية اللي بعدها».</p>' +
         '<div class="vis-acts"><button class="btn primary" type="button" id="vis-next">العملية اللي بعدها</button>' +
@@ -105,31 +109,32 @@
       '</section>';
 
     var fills = el.querySelectorAll(".vb-fill");
-    var vals = el.querySelectorAll(".vb-v");
+    var vals = el.querySelectorAll(".vb-v, .vb-sub b");
     var eqs = el.querySelectorAll(".vis-eq span");
     var msg = el.querySelector("#vis-msg");
 
     function paint() {
+      function valOf(k) { return k === "a" ? assetsOf(cur) : (k === "l" ? cur.l : (k === "e" ? cur.e : cur[k])); }
       Array.prototype.forEach.call(fills, function (f) {
-        var k = f.getAttribute("data-k");
-        var v = k === "a" ? cur.a : (k === "l" ? cur.l : cur.e);
-        f.style.height = Math.max(6, Math.round((v / max) * 100)) + "%";
+        f.style.height = Math.max(6, Math.round((valOf(f.getAttribute("data-k")) / max) * 100)) + "%";
       });
       Array.prototype.forEach.call(vals, function (v) {
-        var k = v.getAttribute("data-k");
-        v.textContent = fmt(k === "a" ? cur.a : (k === "l" ? cur.l : cur.e));
+        v.textContent = fmt(valOf(v.getAttribute("data-k")));
       });
       Array.prototype.forEach.call(eqs, function (v) {
-        var k = v.getAttribute("data-k");
-        v.textContent = fmt(k === "a" ? cur.a : (k === "l" ? cur.l : cur.e));
+        v.textContent = fmt(valOf(v.getAttribute("data-k")));
       });
+      var a = assetsOf(cur) || 1;
+      var sc = el.querySelector(".vbs-c i"), se = el.querySelector(".vbs-e i");
+      if (sc) sc.style.width = Math.round((cur.cash / a) * 100) + "%";
+      if (se) se.style.width = Math.round((cur.equip / a) * 100) + "%";
     }
     paint();
 
     el.querySelector("#vis-next").addEventListener("click", function () {
       if (i >= spec.steps.length) { msg.textContent = "خلصت العمليات التلاتة — المعادلة لسه متساوية."; return; }
       var s = spec.steps[i++];
-      cur.a += s.a; cur.l += s.l; cur.e += s.e;
+      cur.cash += (s.cash || 0); cur.equip += (s.equip || 0); cur.l += s.l; cur.e += s.e;
       msg.textContent = s.t + " — " + s.d + (s.move ? " (" + s.move + ")" : "");
       paint();
       if (s.pulse) {
@@ -138,7 +143,7 @@
       }
     });
     el.querySelector("#vis-reset").addEventListener("click", function () {
-      cur = { a: spec.start.assets, l: spec.start.liab, e: spec.start.equity };
+      cur = { cash: spec.start.cash, equip: spec.start.equip, l: spec.start.liab, e: spec.start.equity };
       i = 0; msg.textContent = "رجعنا للأول: 10,000 = 3,000 + 7,000.";
       paint();
     });

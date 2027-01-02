@@ -688,7 +688,7 @@
           stepCard(4, "التمارين", ex.length ? ex.length + " تمارين" : "—", exBody, false) +
         '</div>' +
         '<div class="lesson-actions">' +
-          '<div class="btn-done' + (done ? " is-done" : "") + '" id="btn-done">' +
+          '<div class="btn-done' + (done ? " is-done" : "") + '" id="btn-done" role="button" tabindex="0" aria-label="علّم الدرس مكتمل">' +
             doneText(l) + '</div>' +
         '</div>' +
         (window.VISUAL && window.VISUAL.has(l.id) ? '<div id="visual-slot"></div>' : "") +
@@ -699,6 +699,9 @@
       '</article>';
 
     var db = document.getElementById("btn-done");
+    if (db) db.addEventListener("keydown", function (ev) {
+      if (ev.key === "Enter" || ev.key === " " || ev.key === "Spacebar") { ev.preventDefault(); db.click(); }
+    });
     if (db) db.addEventListener("click", function () {
       if (lessonDone(l.id)) return;
       var exN = (EX[l.id] || []).length, exD = exSolvedIn(l.id);
