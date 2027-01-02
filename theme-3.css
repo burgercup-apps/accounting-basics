@@ -575,6 +575,6 @@ body.is-offline .site-head{border-bottom-color:#E9DFC0}
 .tabbar a .ic{display:flex;align-items:center;justify-content:center;font-size:0}
 
 /* ---------- هوية ٢٠٢٧: اللوجو والهيرو ---------- */
-.brand-logo{display:block;width:auto;height:64px;border-radius:0;object-fit:contain}
-@media(max-width:520px){.brand-logo{height:52px}}
+.brand-logo{display:block;width:auto;max-width:none;height:40px;border-radius:0;object-fit:contain}
+@media(max-width:520px){.brand-logo{height:32px}}
 .home-hero .hero-img{display:block;width:100%;height:auto;aspect-ratio:1440/800;object-fit:cover;border-radius:20px;margin:0 0 18px;background:#0A193F}
