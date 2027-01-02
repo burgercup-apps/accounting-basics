@@ -1,0 +1,27 @@
+/* حركة المنصة — مرحلة أ: توكِنز، ظهور عند التمرير، ميكرو-إنتراكشن، انتقال بين الصفحات.
+   كل الحركة transform/opacity بس، وفي مفتاح واحد بيطفيها مع prefers-reduced-motion. */
+:root{
+  --m1:140ms; --m2:220ms; --m3:320ms;
+  --me:cubic-bezier(.2,.7,.3,1);
+}
+/* (١) ظهور تدريجي عند التمرير */
+html.motion .reveal{opacity:0;transform:translateY(10px);
+  transition:opacity var(--m2) var(--me),transform var(--m2) var(--me);will-change:opacity,transform}
+html.motion .reveal.in{opacity:1;transform:none;will-change:auto}
+/* (٢) انتقال بين الصفحات */
+html.motion #main{animation:routeIn var(--m2) var(--me) both}
+@keyframes routeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+/* (٣) ميكرو-إنتراكشن */
+html.motion .btn,html.motion .lesson-card,html.motion .x-chip,html.motion .pf-chip,
+html.motion .tabbar a,html.motion .head-enter,html.motion .dl-btn,html.motion .xp-o{
+  transition:transform var(--m1) var(--me),box-shadow var(--m2) var(--me),background-color var(--m1) var(--me)}
+html.motion .btn:active,html.motion .lesson-card:active,html.motion .x-chip:active,
+html.motion .pf-chip:active,html.motion .dl-btn:active,html.motion .xp-o:active{transform:scale(.985)}
+html.motion .lesson-card:hover{box-shadow:0 6px 20px rgba(23,26,31,.08)}
+html.motion .tabbar a:active{transform:scale(.94)}
+/* (٤) احترام إعداد المستخدم */
+@media (prefers-reduced-motion: reduce){
+  html.motion .reveal{opacity:1!important;transform:none!important;transition:none!important}
+  html.motion #main{animation:none!important}
+  html.motion *{transition-duration:1ms!important;animation-duration:1ms!important}
+}
