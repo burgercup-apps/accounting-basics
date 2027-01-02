@@ -98,3 +98,11 @@ html.motion .wk-step.now .wk-ans{animation:moRiseSoft var(--mo-d) var(--me) both
   html.motion .xp-fb:not([hidden]),html.motion .ex-fb:not(:empty),html.motion .wk-fb:not(:empty),
   html.motion .ex-sol.open,html.motion .wk-step.now .wk-ans{animation:none!important}
 }
+
+/* ===== مرحلة ج: أشرطة التقدم بتتملي مرة واحدة، والأرقام بتعدّ لوحدها ===== */
+html.motion .bar > i{transform-origin:100% 50%;animation:moFill 700ms var(--me) both}
+@keyframes moFill{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+html.motion .prog-txt strong,html.motion .prog-txt .prog-line{font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion: reduce){
+  html.motion .bar > i{animation:none!important;transform:none!important}
+}

@@ -41,11 +41,31 @@
     }
   }
   setTimeout(sweep, 1800);
-  window.MOTION = { arm: arm };
+  /* مرحلة ج: عدّ الأرقام مرة واحدة عند ظهور صفحة التقدم */
+  function countUp(el) {
+    var m = el.textContent.match(/\d+/); if (!m) return;
+    var target = parseInt(m[0], 10); if (!(target > 0)) return;
+    var full = el.textContent, start = 0;
+    el.setAttribute("data-counted", "1");
+    function step(t) {
+      if (!start) start = t;
+      var k = Math.min(1, (t - start) / 700);
+      var v = Math.round(target * (1 - Math.pow(1 - k, 3)));
+      el.textContent = full.replace(/\d+/, String(v));
+      if (k < 1) requestAnimationFrame(step); else el.textContent = full;
+    }
+    requestAnimationFrame(step);
+  }
+  function countAll() {
+    var els = document.querySelectorAll(".prog-txt strong, .prog-txt .prog-line");
+    for (var i = 0; i < els.length; i++) if (!els[i].getAttribute("data-counted")) countUp(els[i]);
+  }
+  window.MOTION = { arm: arm, count: countAll };
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function () { arm(); });
   else arm();
 
   /* كل صفحة بتترسم من جديد (SPA) — نعيد التسليح بعد كل تغيير في المسار */
-  window.addEventListener("hashchange", function () { setTimeout(function () { arm(); }, 30); });
+  window.addEventListener("hashchange", function () { setTimeout(function () { arm(); countAll(); }, 30); });
+  setTimeout(countAll, 60);
 })();
