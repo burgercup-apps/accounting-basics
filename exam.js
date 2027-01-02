@@ -539,6 +539,7 @@
     root.innerHTML = html;
     var a1 = $("#x-again", root), a2 = $("#x-again2", root);
     var back = att.stage || "all";
+    if (back === "review") back = "all";   /* المراجعة مش مرحلة — البداية بترجع لكل حاجة */
     if (a1) a1.addEventListener("click", function () { renderIntro(root, back); });
     if (a2) a2.addEventListener("click", function () { renderIntro(root, back); });
   }

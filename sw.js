@@ -2,6 +2,7 @@
    كاشين منفصلين: كاش الكود (بيتبدّل مع كل تحديث) وكاش الفيديوهات (بيعيش لوحده، التحديث مش بيمسحه). */
 var CODE = 'acc-code-v3';
 var MEDIA = 'acc-media-v1';
+var KEEP = 'acc-media-keep';   /* مفاتيح الفيديوهات اللي المستخدم طلب يحمّلها — التقليم بيتخطاها */
 var MEDIA_MAX = 60;            /* أقصى عدد ملفات فيديو/صور في كاش الميديا */
 var CORE = [
   'index.html',
@@ -101,12 +102,27 @@ function saveMedia(url, res) {
   return res;
 }
 
-/* تقليم كاش الميديا: الأقدم بيتشال لما نعدّي الحد */
+/* علامة «محفوظ بطلب المستخدم» — عشان التقليم ميمسحش اللي الطالب حمّله للسفر */
+function keepMark(url) {
+  return caches.open(KEEP).then(function (c) { return c.put(keyFor(url), new Response('keep')); });
+}
+function keepDrop(url) {
+  return caches.open(KEEP).then(function (c) { return c.delete(keyFor(url)); });
+}
+function keptSet() {
+  return caches.open(KEEP).then(function (c) { return c.keys(); })
+    .then(function (ks) { return ks.map(function (r) { return r.url; }); })
+    .catch(function () { return []; });
+}
+
+/* تقليم كاش الميديا: الأقدم بيتشال لما نعدّي الحد — بس المعلَّم «محفوظ» بيتخطى */
 function trim() {
-  return caches.open(MEDIA).then(function (c) {
+  return Promise.all([caches.open(MEDIA), keptSet()]).then(function (res) {
+    var c = res[0], kept = res[1] || [];
     return c.keys().then(function (ks) {
-      if (ks.length <= MEDIA_MAX) return;
-      var extra = ks.slice(0, ks.length - MEDIA_MAX);
+      var free = ks.filter(function (r) { return kept.indexOf(r.url) < 0; });
+      if (free.length <= MEDIA_MAX) return;
+      var extra = free.slice(0, free.length - MEDIA_MAX);
       return Promise.all(extra.map(function (k) { return c.delete(k); }));
     });
   }).catch(function () { });
@@ -201,7 +217,7 @@ self.addEventListener('message', function (e) {
       return fetch(new Request(d.url, { cache: 'reload' })).then(function (r) {
         if (!r || !r.ok) throw new Error('http ' + (r ? r.status : 'fail'));
         var size = Number(r.headers.get('content-length') || 0);
-        return c.put(key, r.clone()).then(function () { return trim(); }).then(function () {
+        return c.put(key, r.clone()).then(function () { return keepMark(d.url); }).then(function () { return trim(); }).then(function () {
           reply({ type: 'cached', url: d.url, size: size });
         });
       });
@@ -209,7 +225,7 @@ self.addEventListener('message', function (e) {
     return;
   }
   if (d.type === 'uncache-media') {
-    e.waitUntil(caches.open(MEDIA).then(function (c) { return c.delete(key); }).then(function () {
+    e.waitUntil(caches.open(MEDIA).then(function (c) { return c.delete(key); }).then(function () { return keepDrop(d.url); }).then(function () {
       reply({ type: 'uncached', url: d.url });
     }).catch(function () { reply({ type: 'uncached', url: d.url }); }));
   }

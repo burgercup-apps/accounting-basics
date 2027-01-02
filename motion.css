@@ -6,8 +6,8 @@
 }
 /* (١) ظهور تدريجي عند التمرير */
 html.motion .reveal{opacity:0;transform:translateY(10px);
-  transition:opacity var(--m2) var(--me),transform var(--m2) var(--me);will-change:opacity,transform}
-html.motion .reveal.in{opacity:1;transform:none;will-change:auto}
+  transition:opacity var(--m2) var(--me),transform var(--m2) var(--me)}
+html.motion .reveal.in{opacity:1;transform:none}
 /* (٢) انتقال بين الصفحات */
 html.motion #main{animation:routeIn var(--m2) var(--me) both}
 @keyframes routeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}

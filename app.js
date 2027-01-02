@@ -137,10 +137,11 @@
     try { var v = JSON.parse(localStorage.getItem(QKEY) || "[]"); return Array.isArray(v) ? v : []; } catch (e) { return []; }
   }
   function saveQuestions(list) { try { localStorage.setItem(QKEY, JSON.stringify(list)); return true; } catch (e) { return false; } }
+  var lastQuestionOk = true;
   function addQuestion(lid, text) {
     var list = loadQuestions();
     list.unshift({ id: "q" + Date.now(), lesson: lid, q: text, at: Date.now() });
-    saveQuestions(list);
+    lastQuestionOk = saveQuestions(list);
     return list.length;
   }
   function qDate(at) {
@@ -162,11 +163,14 @@
     try { route(); } catch (err) { }
   });
 
+  var lastSaveOk = true;
   function save() {
     state.updated = Date.now();
-    try { localStorage.setItem(KEY, JSON.stringify(state)); }
-    catch (e) { console.warn("مش قادر أحفظ التقدم في المتصفح ده:", e && e.message); }
+    try { localStorage.setItem(KEY, JSON.stringify(state)); lastSaveOk = true; }
+    catch (e) { lastSaveOk = false; console.warn("مش قادر أحفظ التقدم في المتصفح ده:", e && e.message); }
+    return lastSaveOk;
   }
+  function saveFailText() { return "مش قادر أحفظ في المتصفح ده — التقدم مش محفوظ."; }
 
   function wkStepsOf(lid) {
     var list = EX[lid] || [], e = list[0];
@@ -821,7 +825,7 @@
     btn.addEventListener("click", function () {
       if (btn.disabled) return;
       paint("busy");
-      swAsk({ type: "cache-media", url: url }).then(function (r) {
+      swAsk({ type: "cache-media", url: url }, 900000).then(function (r) {
         if (r && r.type === "cached") paint("cached", r.size);
         else paint("fail");
       });
@@ -850,8 +854,8 @@
       var n = addQuestion(lid, v);
       ta.value = ""; af.hidden = true;
       ab.textContent = "أسئلتي (" + n + ")";
-      fb.hidden = false; fb.className = "ask-fb ok";
-      fb.innerHTML = "اتسجل ✓ — هتلاقيه في <a href=\"#/questions\">أسئلتي</a>.";
+      fb.hidden = false; fb.className = lastQuestionOk ? "ask-fb ok" : "ask-fb warn";
+      fb.innerHTML = lastQuestionOk ? "اتسجل ✓ — هتلاقيه في <a href=\"#/questions\">أسئلتي</a>." : saveFailText();
     });
   }
 
@@ -1024,7 +1028,7 @@
           markEx(lid, idx, true);
           solvedNow();
           fb.className = "ex-fb ok";
-          fb.textContent = "اتسجلت كمحلولة ✓ (تحقق شخصي).";
+          fb.textContent = lastSaveOk ? "اتسجلت كمحلولة ✓ (تحقق شخصي)." : saveFailText();
           self.classList.remove("show");
         });
       }
@@ -1152,7 +1156,7 @@
     });
     if (self) self.addEventListener("click", function () {
       markEx(lid, idx, true); paint(); unlock();
-      fb.className = "ex-fb ok"; fb.textContent = "اتسجلت محلولة ✓";
+      fb.className = lastSaveOk ? "ex-fb ok" : "ex-fb warn"; fb.textContent = lastSaveOk ? "اتسجلت محلولة ✓" : saveFailText();
     });
   }
 
@@ -1195,7 +1199,7 @@
     if (input) input.addEventListener("keydown", function (ev) { if (ev.key === "Enter") { ev.preventDefault(); btn.click(); } });
     if (self) self.addEventListener("click", function () {
       markEx(lid, idx, true); paint(); unlock();
-      fb.className = "ex-fb ok"; fb.textContent = "اتسجلت كمحلولة ✓ (تحقق شخصي).";
+      fb.className = lastSaveOk ? "ex-fb ok" : "ex-fb warn"; fb.textContent = lastSaveOk ? "اتسجلت كمحلولة ✓ (تحقق شخصي)." : saveFailText();
       self.classList.remove("show");
     });
     if (toggle) toggle.addEventListener("click", function () {
