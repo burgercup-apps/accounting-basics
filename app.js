@@ -506,7 +506,7 @@
         '<div class="stage-b">' +
           '<p class="stage-d">' + esc(p.desc) + '</p>' +
           '<span class="bar"><i style="width:' + pp + '%"></i></span>' +
-          (hasVideo ? '<button class="dl-stage" type="button" data-dl-stage="' + esc(p.id) + '" data-label="حمّل المرحلة للطريق">حمّل المرحلة للطريق</button>' : '') +
+          (hasVideo ? '<button class="dl-stage" type="button" data-dl-stage="' + esc(p.id) + '" data-label="تحميل المرحلة أوفلاين">تحميل المرحلة أوفلاين</button>' : '') +
           '<ul class="stage-l">' + p.lessons.map(function (l) {
             var st = lessonDone(l.id) ? "done" : (l.planned ? "soon" : "ready");
             var label = st === "done" ? "مكتمل ✓" : (st === "soon" ? "قريب" : "مفتوح");
@@ -613,7 +613,7 @@
         '<button class="rs-new" type="button" id="rs-new">من الأول</button></div>'
       : '';
     var dlRow = l.video
-      ? '<div class="dl-row" id="dl-row"><button class="dl-btn" type="button" id="dl-btn">حمّل الدرس ده</button>' +
+      ? '<div class="dl-row" id="dl-row"><button class="dl-btn" type="button" id="dl-btn">تحميل الدرس أوفلاين</button>' +
         '<span class="dl-info" id="dl-info"></span>' +
         '<button class="dl-del" type="button" id="dl-del" hidden>امسح التحميل</button></div>'
       : '';
@@ -754,14 +754,14 @@
         btn.disabled = true; btn.textContent = "بينزل…";
         info.textContent = "سيب الصفحة مفتوحة لحد ما يخلص";
       } else if (state === "nocs") {
-        btn.disabled = true; btn.textContent = "حمّل الدرس ده";
+        btn.disabled = true; btn.textContent = "تحميل الدرس أوفلاين";
         info.textContent = "حدّث الصفحة مرة واحدة عشان التحميل يشتغل";
       } else if (state === "fail") {
-        btn.textContent = "حمّل الدرس ده";
+        btn.textContent = "تحميل الدرس أوفلاين";
         info.textContent = "التحميل ماحصلش — جرّب تاني";
         info.className = "dl-info warn";
       } else {
-        btn.textContent = "حمّل الدرس ده";
+        btn.textContent = "تحميل الدرس أوفلاين";
         info.textContent = "";
       }
     }
@@ -1307,7 +1307,7 @@
 
   function examLine() {
     var st = window.EXAM ? window.EXAM.stats() : null;
-    if (!st || !st.count) return "لسه ماعملتش امتحان. ٢٠ سؤال عشوائي من اللي درسته، بمؤقت، ومراجعة سؤال سؤال بعد التسليم.";
+    if (!st || !st.count) return "لسه ماعملتش امتحان. 20 سؤال من بنك أسئلة المرحلة، بمؤقت، ومراجعة سؤال سؤال بعد التسليم.";
     return "أحسن نتيجة: " + st.best.score + " من " + st.best.total + " (" + st.best.pct + "%) · آخر امتحان: " + st.last.pct + "% · عدد الامتحانات: " + st.count;
   }
 

@@ -270,23 +270,24 @@
     var bankSize = bank().length;
     var poolSize = bank().filter(function (b) { return stage === "all" || b.partId === stage; }).length;
 
-    var chips = '<button class="x-chip' + (stage === "all" ? " on" : "") + '" type="button" data-stage="all">كل حاجة' +
-      '<span>' + bankSize + ' سؤال</span></button>' + stages.map(function (s) {
+    var chips = '<button class="x-chip' + (stage === "all" ? " on" : "") + '" type="button" data-stage="all"><span class="x-lbl">كل حاجة</span>' +
+      '<span class="x-cnt">' + bankSize + ' سؤال</span></button>' + stages.map(function (s) {
         var n = bank().filter(function (b) { return b.partId === s.id; }).length;
         return '<button class="x-chip' + (stage === s.id ? " on" : "") + '" type="button" data-stage="' + s.id + '"' +
-          (s.ready ? "" : " disabled") + '>' + esc(s.step) + ' · ' + esc(s.title) +
-          '<span>' + (s.ready ? n + ' سؤال' : "لسه مفيش دروس جاهزة") + '</span></button>';
+          (s.ready ? "" : " disabled") + '><span class="x-lbl">' + esc(s.step) + ' · ' + esc(s.title) + '</span>' +
+          '<span class="x-cnt">' + (s.ready ? n + ' سؤال' : "قريب") + '</span></button>';
       }).join("");
 
     root.innerHTML =
       '<div class="hero" style="padding-bottom:6px"><p class="kicker">امتحن نفسك</p>' +
         '<h1>امتحان زي الامتحان</h1>' +
-        '<p class="lede">' + PER_EXAM + ' سؤال عشوائي من تمارين الدروس الجاهزة، بمؤقت، وبعد التسليم بتشوف درجتك وسؤال سؤال: غلطت في إيه وإيه الصح.</p></div>' +
+        '<p class="lede">' + PER_EXAM + ' سؤال من بنك أسئلة المرحلة اللي تختارها، بمؤقت، وبعد التسليم بتشوف درجتك وسؤال سؤال: غلطت في إيه وإيه الصح.</p></div>' +
       '<section class="x-card"><h2 class="x-h">اختار المرحلة</h2><div class="x-chips">' + chips + '</div>' +
         '<p class="x-note">' + (poolSize >= PER_EXAM
-          ? 'الامتحان بياخد ' + PER_EXAM + ' سؤال من ' + poolSize + ' — عشوائي وبدون تكرار.'
-          : 'المرحلة دي فيها ' + poolSize + ' سؤال بس دلوقتي، فالامتحان هيبقى ' + poolSize + ' سؤال. الباقي بيتفتح مع الدروس.') +
+          ? PER_EXAM + ' سؤال من بنك أسئلة ' + (stage === "all" ? 'المرحلة الأولى' : 'المرحلة دي') + ' (' + poolSize + ' سؤال متاح حاليًا)، عشوائي وبدون تكرار.'
+          : 'المرحلة دي فيها ' + poolSize + ' سؤال متاح حاليًا، فالامتحان هيبقى ' + poolSize + ' سؤال. الباقي بيتفتح مع الدروس.') +
         ' · الوقت ' + Math.round(SECONDS / 60) + ' دقيقة.</p>' +
+        (stages.some(function (s) { return !s.ready; }) ? '<p class="x-note">المراحل من التانية للخامسة بتفتح لما دروسها تنزل.</p>' : '') +
         '<button class="btn primary wide" id="x-go" type="button"' + (poolSize ? "" : " disabled") + '>ابدأ الامتحان</button>' +
       '</section>' +
       reviewCard(doneIds()) +

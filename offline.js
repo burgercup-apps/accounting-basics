@@ -1,4 +1,4 @@
-/* أوفلاين — تسجيل الـ service worker + مؤشر «مفيش نت» + زرار «حمّل المرحلة للطريق» */
+/* أوفلاين — تسجيل الـ service worker + مؤشر «مفيش نت» + زرار «تحميل المرحلة أوفلاين» */
 (function () {
   "use strict";
   var SW = "sw.js";
@@ -60,7 +60,7 @@
   function download(partId, btn) {
     if (!("caches" in window)) { btn.textContent = "المتصفح مش بيدعم الحفظ"; return; }
     var files = stageFiles(partId);
-    var label = btn.getAttribute("data-label") || "حمّل المرحلة للطريق";
+    var label = btn.getAttribute("data-label") || "تحميل المرحلة أوفلاين";
     if (!files.length) { btn.textContent = "مفيش فيديوهات في المرحلة دي لسه"; return; }
     btn.disabled = true;
     var done = 0, bytes = 0;

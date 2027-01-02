@@ -66,9 +66,11 @@
   padding:12px 14px;border-radius:14px;border:1px solid #F1EEE7;background:#FFFFFF;color:#171A1F;
   font-size:13.5px;font-weight:800;cursor:pointer;font-family:inherit
 }
-.x-chip span{font-size:11.5px;color:#A29C8B;font-weight:700;white-space:nowrap}
+.x-chip .x-lbl{flex:1 1 auto;min-width:0;line-height:1.6}
+.x-chip .x-cnt{flex:0 0 auto;font-size:11.5px;color:#A29C8B;font-weight:700;white-space:nowrap}
+@media(max-width:390px){.x-chip{font-size:12.5px;padding:11px 12px;gap:10px}}
 .x-chip.on{background:#171A1F;color:#FAF9F6;border-color:#171A1F}
-.x-chip.on span{color:#CFC9B8}
+.x-chip.on .x-cnt{color:#CFC9B8}
 .x-chip:disabled{opacity:.5;cursor:default}
 .x-stat{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:4px}
 .x-stat div{background:#FAF9F6;border-radius:14px;padding:12px 8px;text-align:center;display:grid;gap:3px}
