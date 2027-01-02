@@ -29,6 +29,8 @@ var CORE = [
   'data-ex-batch1.js',
   'data-ex-extra.js',
   'topup-questions.js',
+  'questions-new-14-lessons.js',
+  'questions-merge.js',
   'data-wk.js',
   'data-wk-odoo.js',
   'data-wk2.js',
