@@ -25,3 +25,76 @@ html.motion .tabbar a:active{transform:scale(.94)}
   html.motion #main{animation:none!important}
   html.motion *{transition-duration:1ms!important;animation-duration:1ms!important}
 }
+
+/* ===== مرحلة ب: حركة لكل نوع محتوى + إيقاع انتقال واحد ===== */
+:root{--mo-stag:40ms;--mo-d:280ms;--mo-fast:180ms}
+/* (٥) دخول المشهد: كل عنصر جوه المشهد بيدخل بنفس الحركة ونفس الإيقاع، الفرق في التوقيت بس */
+@keyframes moRise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes moRiseSoft{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes moPop{from{opacity:0;transform:translateY(8px) scale(.99)}to{opacity:1;transform:none}}
+@keyframes moWarnIn{from{opacity:0;transform:translateY(4px) scale(.985)}to{opacity:1;transform:none}}
+@keyframes moFade{from{opacity:0}to{opacity:1}}
+html.motion .stepc.open .sb > *{animation:moRise var(--mo-d) var(--me) both}
+html.motion .stepc.open .sb > :nth-child(2){animation-delay:calc(var(--mo-stag)*1)}
+html.motion .stepc.open .sb > :nth-child(3){animation-delay:calc(var(--mo-stag)*2)}
+html.motion .stepc.open .sb > :nth-child(4){animation-delay:calc(var(--mo-stag)*3)}
+html.motion .stepc.open .sb > :nth-child(5){animation-delay:calc(var(--mo-stag)*4)}
+html.motion .stepc.open .sb > :nth-child(6){animation-delay:calc(var(--mo-stag)*5)}
+html.motion .stepc.open .sb > :nth-child(n+7){animation-delay:calc(var(--mo-stag)*6)}
+/* نص: صعود هادي */
+html.motion .stepc.open .sb > p,
+html.motion .stepc.open .sb > ul.points,
+html.motion .stepc.open .sb > ol{animation-name:moRiseSoft}
+/* مثال / تمرين محلول: دخول بوب خفيف */
+html.motion .stepc.open .sb > .worked,
+html.motion .stepc.open .sb > .ex,
+html.motion .stepc.open .sb > .ex-item{animation-name:moPop}
+/* سؤال */
+html.motion .stepc.open .sb > .ex-q,
+html.motion .stepc.open .sb > .wq,
+html.motion .stepc.open .sb > .xp-q,
+html.motion .stepc.open .sb .xp-q{animation:moRiseSoft var(--mo-d) var(--me) both}
+/* جدول: يبان من غير ما يزحزح حاجة */
+html.motion .stepc.open .sb > table,
+html.motion .stepc.open .sb > .abbr-wrap,
+html.motion .stepc.open .sb > .co-table,
+html.motion .stepc.open .sb table,
+html.motion .lesson #visual-slot table,
+html.motion .lesson #practice-slot table,
+html.motion .lesson #visual-slot .tb-wrap,
+html.motion .lesson #visual-slot .eq-wrap{animation:moPop var(--mo-d) var(--me) both}
+/* بلوكات الفيجوال والتمرين بيدخلوا بنفس إيقاع المشهد */
+html.motion .lesson #visual-slot > *,
+html.motion .lesson #practice-slot > *{animation:moRiseSoft var(--mo-d) var(--me) both}
+/* تحذير: نبضة انتباه واحدة، مش رجّة */
+html.motion .stepc.open .sb .ex-fb.warn,
+html.motion .stepc.open .sb .wk-fb.warn,
+html.motion .stepc.open .sb .ask-fb.warn,
+html.motion .stepc.open .sb .x-warn,
+html.motion .stepc.open .sb .co-note.warn,
+html.motion .stepc.open .sb .ws-postrep .warn{animation:moWarnIn var(--mo-d) var(--me) both}
+/* التمارين جوه المشهد: نفس الإيقاع، متدرّج */
+html.motion .ex > .ex-item{animation:moPop var(--mo-d) var(--me) both}
+html.motion .ex > .ex-item:nth-child(2){animation-delay:calc(var(--mo-stag)*1)}
+html.motion .ex > .ex-item:nth-child(3){animation-delay:calc(var(--mo-stag)*2)}
+html.motion .ex > .ex-item:nth-child(4){animation-delay:calc(var(--mo-stag)*3)}
+html.motion .ex > .ex-item:nth-child(n+5){animation-delay:calc(var(--mo-stag)*4)}
+/* (٦) الإجابة الصح والغلط: حركة واحدة قصيرة، مش رقصة */
+@keyframes moOk{0%{transform:scale(1)}45%{transform:scale(1.025)}100%{transform:scale(1)}}
+@keyframes moBad{0%,100%{transform:translateX(0)}22%{transform:translateX(-3px)}66%{transform:translateX(3px)}}
+html.motion .xp-o.ok{animation:moOk var(--mo-d) var(--me) both}
+html.motion .xp-o.bad{animation:moBad 240ms var(--me) both}
+html.motion .xp-fb:not([hidden]),
+html.motion .ex-fb:not(:empty),
+html.motion .wk-fb:not(:empty){animation:moFade var(--mo-fast) var(--me) both}
+/* (٧) الحل لما يفتح: نفس مدة المشهد، مش رقم تالت */
+html.motion .ex-sol.open{animation:moRiseSoft var(--mo-d) var(--me) both}
+html.motion .wk-step.now .wk-ans{animation:moRiseSoft var(--mo-d) var(--me) both}
+/* (٨) احترام إعداد المستخدم في المرحلة ب كمان */
+@media (prefers-reduced-motion: reduce){
+  html.motion .stepc.open .sb > *,
+  html.motion .ex > .ex-item,
+  html.motion .xp-o.ok,html.motion .xp-o.bad,
+  html.motion .xp-fb:not([hidden]),html.motion .ex-fb:not(:empty),html.motion .wk-fb:not(:empty),
+  html.motion .ex-sol.open,html.motion .wk-step.now .wk-ans{animation:none!important}
+}
