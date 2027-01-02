@@ -48,6 +48,7 @@ var CORE = [
   'tasks.js',
   'data-l0.js',
   'data-renumber.js',
+  'data-content-extra.js',
   'data-plan.js',
   'data-workshop.js',
   'data-workshop-en.js',
