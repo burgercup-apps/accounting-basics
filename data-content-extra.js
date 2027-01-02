@@ -562,15 +562,23 @@
     }
   };
 
-  var S = window.SITE;
-  if (!S || !S.parts) return;
-  S.parts.forEach(function (p) {
-    (p.lessons || []).forEach(function (l) {
-      var c = C[l.id];
-      if (!c) return;
-      if (!l.summary || !String(l.summary).trim()) l.summary = c.summary;
-      if (!(l.points || []).length) l.points = c.points.slice();
+  function fill() {
+    var S = window.SITE;
+    if (!S || !S.parts) return;
+    S.parts.forEach(function (p) {
+      (p.lessons || []).forEach(function (l) {
+        var c = C[l.id];
+        if (!c) return;
+        if (!l.summary || !String(l.summary).trim()) l.summary = c.summary;
+        if (!(l.points || []).length) l.points = c.points.slice();
+      });
     });
-  });
+  }
+  fill();                       /* قبل data-plan عشان الدروس المستنية تفضل مقفولة */
+  /* وبعد ما كل السكربتات تخلص: أي درس اتكوّن متأخر (زي x4) بيتاخد محتواه برضه.
+     الدرس المقفول بيعرض «قريب» من l.planned، فالمحتوى ده مخزون ومش ظاهر للطالب. */
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", fill);
+  else setTimeout(fill, 0);
+  setTimeout(fill, 400);
   window.CONTENT_EXTRA = C;
 })();
