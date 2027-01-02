@@ -202,7 +202,7 @@
   /* ================= أدوات ================= */
   function fmt(sec) {
     if (!sec) return "";
-    var m = Math.floor(sec / 60), s = Math.round(sec % 60);
+    var m = Math.floor(sec / 60), s = Math.floor(sec % 60);
     return m + ":" + (s < 10 ? "0" + s : s);
   }
   function esc(s) {
@@ -434,6 +434,8 @@
       '<text x="50%" y="50%" text-anchor="middle" dy=".36em" class="ring-t">' + pct + '%</text></svg>';
   }
 
+  function freeId() { return available.length ? available[0].id : null; }
+
   function lessonCard(l) {
     if (l.planned) {
       return '<li><div class="lesson-card planned">' +
@@ -449,7 +451,7 @@
       '<span class="num" aria-hidden="true">' + (done ? "✓" : l.num) + '</span>' +
       '<span class="info"><span class="l-title">' + esc(l.title) + '</span>' +
       '<span class="l-sub">' + esc(l.en) + '</span>' + exChip + '</span>' +
-      '<span class="dur">' + fmt(l.duration) + '</span></a></li>';
+      '<span class="dur">' + (l.id === freeId() ? '<span class="free-b">مجاني</span> ' : '') + fmt(l.duration) + '</span></a></li>';
   }
 
   function renderHome() {
@@ -463,13 +465,16 @@
         '<span class="rs-s">وقفت عند ' + fmt(lw.t) + '</span>' +
         '<button class="btn primary rs-c" type="button" id="rs-home-go" data-id="' + esc(lw.id) + '" data-t="' + (lw.t || 0) + '">كمّل من ' + fmt(lw.t) + '</button></section>'
       : '';
-    main.innerHTML = rsCard +
+    var hero = '<div class="home-hero">' +
+      '<h1>من أول قيد لحد ما تقفل ميزانية — داخل شركة حقيقية.</h1>' +
+      '<p class="lede">' + t.lessonsTotal + ' درس بالعربي، من المعادلة لحد القوائم المالية.</p></div>';
+    main.innerHTML = hero + rsCard +
       (nl ? '<a class="continue big" href="#/lesson/' + nl.id + '">' +
         '<span class="play" aria-hidden="true">▶</span>' +
         '<span class="txt"><small>الدرس الجاي</small>' +
         '<strong>' + esc(nl.title) + '</strong>' +
         '<em>' + esc(partOf(nl).step) + ' · المحاضرة ' + fmt(nl.duration) + ' · ' + ((EX[nl.id] || []).length) + ' تمارين</em></span></a>' : "") +
-      '<div class="section-head"><h2>خريطة المراحل</h2><span class="hint">' + t.lessons + ' من ' + t.lessonsTotal + ' مكتمل</span></div>' +
+      '<div class="section-head"><h2>خريطة المراحل</h2><span class="hint">' + (t.lessons ? t.lessons + ' من ' + t.lessonsTotal + ' مكتمل' : 'ابدأ من هنا') + '</span></div>' +
       '<ul class="smap-list">' + stageMapHtml() + '</ul>';
     var rgo = $("#rs-home-go");
     if (rgo) rgo.addEventListener("click", function () {
@@ -513,7 +518,7 @@
             return '<li data-s="' + st + '" data-t="' + esc((l.title + " " + (l.en || "")).toLowerCase()) + '">' +
               '<span class="ln">' + l.num + '</span>' +
               (l.planned ? '<span class="lt plan">' + esc(l.title) + '</span>'
-                         : '<a class="lt" href="#/lesson/' + l.id + '">' + esc(l.title) + '</a>') +
+                         : '<a class="lt" href="#/lesson/' + l.id + '">' + esc(l.title) + '</a>' + (l.id === freeId() ? ' <span class="free-b">مجاني</span>' : '')) +
               '<span class="ls ' + (st === "done" ? "ok" : (st === "soon" ? "pl" : "")) + '">' + label + '</span></li>';
           }).join("") + '</ul>' +
         '</div></section>';
@@ -564,7 +569,7 @@
     main.innerHTML = '<a class="back" href="#/path" data-back="#/path">→ رجوع للمسار</a>' +
       '<article class="lesson soon">' +
         '<p class="lesson-tag">' + esc(part.step) + ' · ' + esc(part.title) + ' · الدرس ' + l.num + '</p>' +
-        '<h1>' + esc(l.title) + '</h1>' +
+        '<h1>' + esc(l.title) + (l.id === freeId() ? ' <span class="free-b">مجاني</span>' : '') + '</h1>' +
         (l.en ? '<p class="en">' + esc(l.en) + '</p>' : "") +
         '<div class="soon-box">' +
           '<p class="soon-k">الدرس ده لسه بيتجهّز</p>' +
@@ -637,7 +642,7 @@
       '<article class="lesson">' +
         '<a class="back" href="#/path" data-back="#/path">→ رجوع للمسار</a>' +
         '<p class="lesson-tag">' + esc(part.step) + ' · ' + esc(part.title) + ' · الدرس ' + l.num + '</p>' +
-        '<h1>' + esc(l.title) + '</h1>' +
+        '<h1>' + esc(l.title) + (l.id === freeId() ? ' <span class="free-b">مجاني</span>' : '') + '</h1>' +
         '<p class="en">' + esc(l.en) + '</p>' +
         '<div class="lsteps">' +
           stepCard(1, "المحاضرة", l.video ? fmt(l.duration) : "قيد الرندر", lecture, true) +
@@ -654,6 +659,18 @@
               : '<p class="muted" style="margin:6px 0 24px">دي آخر حلقة متاحة دلوقتي.</p>') +
         (prev ? '<p class="muted" style="margin:0 0 24px"><a href="#/lesson/' + prev.id + '">→ الدرس السابق: ' + esc(prev.title) + '</a></p>' : "") +
       '</article>';
+
+    var pv = document.getElementById("player");
+    if (pv) {
+      var syncDur = function () {
+        var d = pv.duration;
+        if (!d || !isFinite(d)) return;
+        var sm = document.querySelector(".stepc .steph .sm");
+        if (sm) sm.textContent = fmt(Math.floor(d));
+      };
+      if (pv.duration && isFinite(pv.duration)) syncDur();
+      else pv.addEventListener("loadedmetadata", syncDur);
+    }
 
     $$(".steph").forEach(function (h) {
       h.addEventListener("click", function () {

@@ -263,6 +263,41 @@
         (pool.length ? 'راجع نفسك (' + n + ' سؤال)' : 'راجع نفسك — مش متاح لسه') + '</button></section>';
   }
 
+  /* معاينة مجانية: سؤالين من بنك المرحلة الأولى من غير امتحان */
+  function previewCard() {
+    var mc = bank().filter(function (b) { return b.kind === "mc" && (b.opts || []).length >= 2; }).slice(0, 2);
+    if (!mc.length) return "";
+    return '<section class="x-card x-prev"><h2 class="x-h">معاينة مجانية</h2>' +
+      '<p class="x-note">سؤالين من بنك أسئلة المرحلة الأولى، من غير ما تبدأ امتحان ومن غير تسجيل.</p>' +
+      mc.map(function (b, i) {
+        return '<div class="xp-q" data-ans="' + b.ansIdx + '"><p class="xp-qq">' + (i + 1) + '. ' + esc(b.q) + '</p>' +
+          '<div class="xp-opts">' + b.opts.map(function (o, j) {
+            return '<button class="xp-o" type="button" data-i="' + j + '">' + esc(o) + '</button>';
+          }).join("") + '</div><p class="xp-fb" hidden></p></div>';
+      }).join("") + '</section>';
+  }
+
+  function wirePreview(root) {
+    Array.prototype.forEach.call(root.querySelectorAll(".xp-o"), function (b) {
+      b.addEventListener("click", function () {
+        var wrap = b.closest(".xp-q");
+        if (!wrap || wrap.getAttribute("data-done")) return;
+        wrap.setAttribute("data-done", "1");
+        var ans = Number(wrap.getAttribute("data-ans"));
+        var idx = Number(b.getAttribute("data-i"));
+        var opts = wrap.querySelectorAll(".xp-o");
+        Array.prototype.forEach.call(opts, function (o, j) {
+          if (j === ans) o.classList.add("ok");
+          else if (j === idx) o.classList.add("bad");
+          o.disabled = true;
+        });
+        var fb = wrap.querySelector(".xp-fb");
+        fb.hidden = false;
+        fb.textContent = (idx === ans ? "صح. " : "مش صح. ") + "الإجابة الصح: " + opts[ans].textContent;
+      });
+    });
+  }
+
   function renderIntro(root, stage) {
     stage = stage || "all";
     var stages = stageList();
@@ -290,9 +325,11 @@
         (stages.some(function (s) { return !s.ready; }) ? '<p class="x-note">المراحل من التانية للخامسة بتفتح لما دروسها تنزل.</p>' : '') +
         '<button class="btn primary wide" id="x-go" type="button"' + (poolSize ? "" : " disabled") + '>ابدأ الامتحان</button>' +
       '</section>' +
+      previewCard() +
       reviewCard(doneIds()) +
       '<section class="x-card"><h2 class="x-h">نتايجك</h2>' + resultLine() + '</section>';
 
+    wirePreview(root);
     Array.prototype.forEach.call(root.querySelectorAll(".x-chip"), function (b) {
       b.addEventListener("click", function () {
         if (b.disabled) return;
