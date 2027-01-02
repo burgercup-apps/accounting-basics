@@ -152,6 +152,16 @@
   if (!state.ex) state.ex = {};
   if (!state.lessons) state.lessons = {};
 
+  /* تاب تاني كتب التقدم؟ بنقرا من جديد ونرسم — بدل ما نكتب فوق بعض */
+  window.addEventListener("storage", function (e) {
+    if (!e || e.key !== KEY) return;
+    state = loadState();
+    if (!state.wk) state.wk = {};
+    if (!state.ex) state.ex = {};
+    if (!state.lessons) state.lessons = {};
+    try { route(); } catch (err) { }
+  });
+
   function save() {
     state.updated = Date.now();
     try { localStorage.setItem(KEY, JSON.stringify(state)); }
@@ -443,7 +453,7 @@
   function lessonCard(l) {
     if (l.planned) {
       return '<li><div class="lesson-card planned">' +
-        '<span class="num" aria-hidden="true">' + (l.num || '•') + '</span>' +
+        '<span class="num' + (typeof l.num === "string" ? " ln-w" : "") + '" aria-hidden="true">' + (l.num || '•') + '</span>' +
         '<span class="info"><span class="l-title">' + esc(l.title) + '</span>' +
         '<span class="l-sub">' + esc(l.desc || "") + '</span></span>' +
         '<span class="state">قريب</span></div></li>';
@@ -522,7 +532,7 @@
             var st = lessonDone(l.id) ? "done" : (l.planned ? "soon" : "ready");
             var label = st === "done" ? "مكتمل ✓" : (st === "soon" ? "قريب" : "مفتوح");
             return '<li data-s="' + st + '" data-t="' + esc((l.title + " " + (l.en || "")).toLowerCase()) + '">' +
-              '<span class="ln">' + l.num + '</span>' +
+              '<span class="ln' + (typeof l.num === "string" ? " ln-w" : "") + '">' + l.num + '</span>' +
               (l.planned ? '<span class="lt plan">' + esc(l.title) + '</span>'
                          : '<a class="lt" href="#/lesson/' + l.id + '">' + esc(l.title) + '</a>' + (l.id === freeId() ? ' <span class="free-b">مجاني</span>' : '')) +
               '<span class="ls ' + (st === "done" ? "ok" : (st === "soon" ? "pl" : "")) + '">' + label + '</span></li>';
