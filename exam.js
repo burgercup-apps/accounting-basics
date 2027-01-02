@@ -23,8 +23,13 @@
     return v.toLocaleString("en-US", { maximumFractionDigits: 2 });
   }
   function numList(s) {
-    return (String(s || "").match(/\d[\d,]*(?:\.\d+)?/g) || [])
-      .map(function (x) { return Number(x.replace(/,/g, "")); })
+    var t = String(s || "")
+      .replace(/[٠-٩]/g, function (d) { return String("٠١٢٣٤٥٦٧٨٩".indexOf(d)); })
+      .replace(/[۰-۹]/g, function (d) { return String("۰۱۲۳۴۵۶۷۸۹".indexOf(d)); })
+      .replace(/٫/g, ".")
+      .replace(/[٬,\u066C\s]/g, "");
+    return (t.match(/\d+(?:\.\d+)?/g) || [])
+      .map(function (x) { return Number(x); })
       .filter(function (n) { return isFinite(n); });
   }
   function shuffle(a) {
@@ -363,10 +368,11 @@
       }
       return q;
     });
-    run = { items: prepared, answers: prepared.map(function () { return null; }), left: SECONDS, timer: null, stage: stage, review: review };
+    run = { items: prepared, answers: prepared.map(function () { return null; }), left: SECONDS,
+            endAt: Date.now() + SECONDS * 1000, timer: null, stage: stage, review: review };
     paint(root);
     run.timer = setInterval(function () {
-      run.left--;
+      run.left = Math.max(0, Math.round((run.endAt - Date.now()) / 1000));
       var el = document.getElementById("x-clock");
       if (el) el.textContent = clock(run.left);
       if (run.left <= 0) { stopTimer(); submit(root, true); }
@@ -532,8 +538,9 @@
 
     root.innerHTML = html;
     var a1 = $("#x-again", root), a2 = $("#x-again2", root);
-    if (a1) a1.addEventListener("click", function () { renderIntro(root, att.stage); });
-    if (a2) a2.addEventListener("click", function () { renderIntro(root, att.stage); });
+    var back = att.stage || "all";
+    if (a1) a1.addEventListener("click", function () { renderIntro(root, back); });
+    if (a2) a2.addEventListener("click", function () { renderIntro(root, back); });
   }
 
   function render(root, sub) {

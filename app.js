@@ -83,7 +83,7 @@
   var KEY = "tms.progress.v2";
   var OLD_KEY = "tms.progress.v1";
 
-  function emptyState() { return { v: 2, lessons: {}, ex: {}, updated: 0 }; }
+  function emptyState() { return { v: 2, lessons: {}, ex: {}, wk: {}, updated: 0 }; }
 
   function loadState() {
     var s = null;
@@ -148,10 +148,14 @@
   }
 
   var state = loadState();
+  if (!state.wk) state.wk = {};
+  if (!state.ex) state.ex = {};
+  if (!state.lessons) state.lessons = {};
 
   function save() {
     state.updated = Date.now();
-    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+    try { localStorage.setItem(KEY, JSON.stringify(state)); }
+    catch (e) { console.warn("مش قادر أحفظ التقدم في المتصفح ده:", e && e.message); }
   }
 
   function wkStepsOf(lid) {
@@ -474,7 +478,9 @@
         '<span class="txt"><small>الدرس الجاي</small>' +
         '<strong>' + esc(nl.title) + '</strong>' +
         '<em>' + esc(partOf(nl).step) + ' · المحاضرة ' + fmt(nl.duration) + ' · ' + ((EX[nl.id] || []).length) + ' تمارين</em></span></a>' : "") +
-      '<div class="section-head"><h2>خريطة المراحل</h2><span class="hint">' + (t.lessons ? t.lessons + ' من ' + t.lessonsTotal + ' مكتمل' : 'ابدأ من هنا') + '</span></div>' +
+      '<div class="section-head"><h2>خريطة المراحل</h2>' +
+        (t.lessons ? '<span class="hint">' + t.lessons + ' من ' + t.lessonsTotal + ' مكتمل</span>' : '<p class="hint-line">ابدأ من هنا — الدرس الأول مفتوح ومجاني.</p>') +
+      '</div>' +
       '<ul class="smap-list">' + stageMapHtml() + '</ul>';
     var rgo = $("#rs-home-go");
     if (rgo) rgo.addEventListener("click", function () {
@@ -568,7 +574,8 @@
     var ready = available.length;
     main.innerHTML = '<a class="back" href="#/path" data-back="#/path">→ رجوع للمسار</a>' +
       '<article class="lesson soon">' +
-        '<p class="lesson-tag">' + esc(part.step) + ' · ' + esc(part.title) + ' · الدرس ' + l.num + '</p>' +
+        '<p class="lesson-tag">' + esc(part.step) + ' · ' + esc(part.title) + ' · الدرس ' + l.num +
+          (l.id === freeId() ? ' · <span class="free-b">مجاني</span>' : '') + '</p>' +
         '<h1>' + esc(l.title) + (l.id === freeId() ? ' <span class="free-b">مجاني</span>' : '') + '</h1>' +
         (l.en ? '<p class="en">' + esc(l.en) + '</p>' : "") +
         '<div class="soon-box">' +
@@ -641,8 +648,9 @@
     main.innerHTML =
       '<article class="lesson">' +
         '<a class="back" href="#/path" data-back="#/path">→ رجوع للمسار</a>' +
-        '<p class="lesson-tag">' + esc(part.step) + ' · ' + esc(part.title) + ' · الدرس ' + l.num + '</p>' +
-        '<h1>' + esc(l.title) + (l.id === freeId() ? ' <span class="free-b">مجاني</span>' : '') + '</h1>' +
+        '<p class="lesson-tag">' + esc(part.step) + ' · ' + esc(part.title) + ' · الدرس ' + l.num +
+          (l.id === freeId() ? ' · <span class="free-b">مجاني</span>' : '') + '</p>' +
+        '<h1>' + esc(l.title) + '</h1>' +
         '<p class="en">' + esc(l.en) + '</p>' +
         '<div class="lsteps">' +
           stepCard(1, "المحاضرة", l.video ? fmt(l.duration) : "قيد الرندر", lecture, true) +
@@ -659,6 +667,18 @@
               : '<p class="muted" style="margin:6px 0 24px">دي آخر حلقة متاحة دلوقتي.</p>') +
         (prev ? '<p class="muted" style="margin:0 0 24px"><a href="#/lesson/' + prev.id + '">→ الدرس السابق: ' + esc(prev.title) + '</a></p>' : "") +
       '</article>';
+
+    var db = document.getElementById("btn-done");
+    if (db) db.addEventListener("click", function () {
+      if (lessonDone(l.id)) return;
+      markLesson(l.id);
+      db.classList.add("is-done");
+      db.textContent = doneText({ id: l.id });
+      var pill = document.querySelector(".ex-pill");
+      if (pill) pill.textContent = exSolvedIn(l.id) + " من " + (EX[l.id] || []).length + " تمرين محلول";
+      var nx = document.querySelector(".lesson-actions .nx-hint");
+      if (nx) nx.hidden = true;
+    });
 
     var pv = document.getElementById("player");
     if (pv) {
@@ -703,13 +723,14 @@
     window.scrollTo(0, 0);
   }
 
-  function swAsk(msg) {
+  function swAsk(msg, timeoutMs) {
+    var wait = timeoutMs == null ? 12000 : timeoutMs;
     return new Promise(function (resolve) {
       if (!navigator.serviceWorker || !navigator.serviceWorker.controller) return resolve(null);
       var ch = new MessageChannel(), done = false;
       ch.port1.onmessage = function (e) { if (!done) { done = true; resolve(e.data); } };
       try { navigator.serviceWorker.controller.postMessage(msg, [ch.port2]); } catch (e) { return resolve(null); }
-      setTimeout(function () { if (!done) { done = true; resolve(null); } }, 12000);
+      if (wait > 0) setTimeout(function () { if (!done) { done = true; resolve(null); } }, wait);
     });
   }
 
@@ -1330,13 +1351,27 @@
 
   function renderProgress() {
     var qs = String(location.hash || "");
-    if (window.TRANSFER && /[?&]d=/.test(qs) && !window.__tmsImporting) {
-      window.__tmsImporting = 1;
-      window.TRANSFER.autoImport().then(function (st) {
-        window.__tmsImporting = 0;
-        window.__tmsImported = st;
+    if (window.TRANSFER && /[?&]d=/.test(qs) && !window.__tmsImporting && !window.__tmsImportOk) {
+      /* مفيش استيراد أوتوماتيك من لينك: بنسأل الأول */
+      main.innerHTML = '<div class="hero" style="padding-bottom:0"><p class="kicker">نقل تقدم</p>' +
+        '<h1>اللينك ده فيه تقدم جاهز للنقل</h1>' +
+        '<p class="lede">مش هيتنقل حاجة غير لما توافق. لو وافقت، بيتضاف تقدم الدروس والتمارين اللي في اللينك على اللي عندك — من غير ما يقلّل أي حاجة، ومش بينقل أسئلتك ولا نتايج الامتحانات.</p></div>' +
+        '<div class="section-head"><h2>تنقل التقدم؟</h2></div>' +
+        '<p style="display:flex;gap:10px;flex-wrap:wrap">' +
+          '<button class="btn primary" type="button" id="imp-yes">استورد التقدم</button>' +
+          '<button class="btn" type="button" id="imp-no">استخدم تقدمي الحالي</button></p>';
+      var yes = document.getElementById("imp-yes"), no = document.getElementById("imp-no");
+      if (yes) yes.addEventListener("click", function () {
+        window.__tmsImportOk = 1;
+        window.__tmsImporting = 1;
+        window.TRANSFER.autoImport().then(function (st) {
+          window.__tmsImporting = 0; window.__tmsImported = st; renderProgress();
+        }, function () { window.__tmsImporting = 0; renderProgress(); });
+      });
+      if (no) no.addEventListener("click", function () {
+        try { history.replaceState(null, "", location.pathname + location.search + "#/progress"); } catch (e) {}
         renderProgress();
-      }, function () { window.__tmsImporting = 0; renderProgress(); });
+      });
       return;
     }
 

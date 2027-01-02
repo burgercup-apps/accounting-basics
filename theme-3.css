@@ -547,3 +547,6 @@ body.is-offline .site-head{border-bottom-color:#E9DFC0}
 .home-hero .lede{font-size:13.5px;line-height:1.9;color:#5B6474;margin:8px 0 0}
 .free-b{display:inline-block;background:#E7F3E9;color:#1F5B33;border-radius:8px;padding:2px 7px;font-size:10.5px;font-weight:800;white-space:nowrap;vertical-align:middle}
 @media(max-width:390px){.home-hero h1{font-size:21px}}
+
+/* «ابدأ من هنا» سطر تحت عنوان خريطة المراحل */
+.hint-line{font-size:12.5px;color:#6B6555;font-weight:600;margin:6px 0 0}

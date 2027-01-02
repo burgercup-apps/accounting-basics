@@ -2,7 +2,7 @@
 (function () {
   "use strict";
   var SW = "sw.js";
-  var CACHE = "acc-offline-v1";
+  var CACHE = "acc-media-v1";   /* نفس كاش الميديا في sw.js — مش كاش الكود */
 
   /* ---------- التسجيل ---------- */
   if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
@@ -63,28 +63,36 @@
     var label = btn.getAttribute("data-label") || "تحميل المرحلة أوفلاين";
     if (!files.length) { btn.textContent = "مفيش فيديوهات في المرحلة دي لسه"; return; }
     btn.disabled = true;
-    var done = 0, bytes = 0;
+    btn.classList.remove("done");
+    var done = 0, bytes = 0, failed = 0;
     caches.open(CACHE).then(function (c) {
       return files.reduce(function (chain, f) {
         return chain.then(function () {
           btn.textContent = "بينزّل… " + done + " من " + files.length;
           return fetch(f, { cache: "reload" }).then(function (r) {
-            if (!r.ok) throw new Error(f);
+            if (!r.ok) throw new Error("http " + r.status);
             var size = Number(r.headers.get("content-length") || 0);
             return c.put(f, r.clone()).then(function () {
               done++; bytes += size;
               btn.textContent = "بينزّل… " + done + " من " + files.length + " · " + human(bytes);
             });
-          }).catch(function () { done++; });
+          }).catch(function () { failed++; });
         });
       }, Promise.resolve());
     }).then(function () {
       btn.disabled = false;
+      if (failed) {
+        /* مفيش نجاح مزيف: لو جزء فشل بنقول الحقيقة */
+        btn.classList.remove("done");
+        btn.textContent = "ناقص " + failed + " من " + files.length + " ملف — دوس تاني وأنا أكمل";
+        return;
+      }
       btn.classList.add("done");
       btn.textContent = "✓ المرحلة محفوظة للطريق (" + human(bytes) + ")";
       try { localStorage.setItem("off.stage." + partId, String(Date.now())); } catch (e) { }
     }).catch(function () {
       btn.disabled = false;
+      btn.classList.remove("done");
       btn.textContent = label;
     });
   }

@@ -1,14 +1,17 @@
 /* أوفلاين — الموقع يفتح من غير نت بعد أول زيارة.
-   بيخزّن الصفحة والأكواد والصور، والفيديوهات بتتخزن لما تفتح الدرس أو تدوس «حمّل المرحلة للطريق». */
-var CACHE = 'acc-offline-v2';
+   كاشين منفصلين: كاش الكود (بيتبدّل مع كل تحديث) وكاش الفيديوهات (بيعيش لوحده، التحديث مش بيمسحه). */
+var CODE = 'acc-code-v3';
+var MEDIA = 'acc-media-v1';
+var MEDIA_MAX = 60;            /* أقصى عدد ملفات فيديو/صور في كاش الميديا */
 var CORE = [
   'index.html',
   'style.css',
   'st.css',
   'theme-base.css',
   'theme-2.css',
-  'workshop.css',
   'theme-3.css',
+  'workshop.css',
+  'pages.css',
   'data.js',
   'company.js',
   'company-ui.js',
@@ -23,6 +26,7 @@ var CORE = [
   'st-exercises.js',
   'data-l23-29.js',
   'data-ex-l24-29.js',
+  'data-ex-batch1.js',
   'data-ex-extra.js',
   'data-wk.js',
   'data-wk-odoo.js',
@@ -45,10 +49,22 @@ var CORE = [
   'workshop.js',
   'app.js',
   'transfer.js',
+  'exam.js',
+  'offline.js',
+  'start.js',
+  'portfolio.js',
 ];
 
+/* مفتاح الكاش: نفس المسار من غير ?v= — عشان تحديث النسخة يكتب فوق القديم مش يكرر */
+function keyFor(url) {
+  var u = new URL(url, location.origin);
+  u.searchParams.delete('v');
+  var q = u.searchParams.toString();
+  return u.origin + u.pathname + (q ? '?' + q : '');
+}
+
 self.addEventListener('install', function (e) {
-  e.waitUntil(caches.open(CACHE).then(function (c) {
+  e.waitUntil(caches.open(CODE).then(function (c) {
     return Promise.all(CORE.map(function (u) {
       return c.add(new Request(u, { cache: 'reload' })).catch(function () { });
     }));
@@ -57,15 +73,66 @@ self.addEventListener('install', function (e) {
 
 self.addEventListener('activate', function (e) {
   e.waitUntil(caches.keys().then(function (ks) {
-    return Promise.all(ks.filter(function (k) { return k !== CACHE; }).map(function (k) { return caches.delete(k); }));
+    /* بنمسح كاش الكود القديم بس. كاش الفيديوهات مالوش دعوة بالتحديث */
+    return Promise.all(ks.filter(function (k) {
+      return k !== CODE && k !== MEDIA && k.indexOf('acc-media') !== 0;
+    }).map(function (k) { return caches.delete(k); }));
   }).then(function () { return self.clients.claim(); }));
 });
 
-function save(req, res) {
+function saveCode(req, res) {
   if (!res || !res.ok) return res;
   var cp = res.clone();
-  caches.open(CACHE).then(function (c) { c.put(req, cp); });
+  caches.open(CODE).then(function (c) { c.put(keyFor(req.url), cp); }).catch(function () { });
   return res;
+}
+
+function saveMedia(url, res) {
+  if (!res || !res.ok) return res;
+  var cp = res.clone();
+  caches.open(MEDIA).then(function (c) {
+    return c.put(keyFor(url), cp).then(function () { return trim(); });
+  }).catch(function () { });
+  return res;
+}
+
+/* تقليم كاش الميديا: الأقدم بيتشال لما نعدّي الحد */
+function trim() {
+  return caches.open(MEDIA).then(function (c) {
+    return c.keys().then(function (ks) {
+      if (ks.length <= MEDIA_MAX) return;
+      var extra = ks.slice(0, ks.length - MEDIA_MAX);
+      return Promise.all(extra.map(function (k) { return c.delete(k); }));
+    });
+  }).catch(function () { });
+}
+
+/* رد 206 من الملف المخزّن كامل — السيك على iPhone محتاج Partial Content */
+function rangeFromCached(req, hit) {
+  return hit.blob().then(function (blob) {
+    var size = blob.size;
+    var m = /bytes=(\d*)-(\d*)/.exec(req.headers.get('range') || '');
+    var start = 0, end = size - 1;
+    if (m) {
+      if (m[1] === '' && m[2]) start = Math.max(0, size - Number(m[2]));
+      else start = Math.min(Number(m[1] || 0), size - 1);
+      if (m[1] !== '' && m[2]) end = Math.min(Number(m[2]), size - 1);
+    }
+    if (start >= size) {
+      return new Response(null, { status: 416, headers: { 'Content-Range': 'bytes */' + size } });
+    }
+    var slice = blob.slice(start, end + 1);
+    return new Response(slice, {
+      status: 206,
+      statusText: 'Partial Content',
+      headers: {
+        'Content-Type': hit.headers.get('content-type') || 'video/mp4',
+        'Content-Range': 'bytes ' + start + '-' + end + '/' + size,
+        'Content-Length': String(end - start + 1),
+        'Accept-Ranges': 'bytes',
+      },
+    });
+  });
 }
 
 self.addEventListener('fetch', function (e) {
@@ -73,12 +140,13 @@ self.addEventListener('fetch', function (e) {
   if (req.method !== 'GET') return;
   var url = new URL(req.url);
   if (url.origin !== location.origin) return;
+  var key = keyFor(req.url);
 
   var isPage = req.mode === 'navigate' || (req.headers.get('accept') || '').indexOf('text/html') !== -1;
   if (isPage) {
-    e.respondWith(fetch(req).then(function (r) { return save(req, r); }).catch(function () {
-      return caches.match(req, { ignoreSearch: true }).then(function (hit) {
-        return hit || caches.match('index.html', { ignoreSearch: true });
+    e.respondWith(fetch(req).then(function (r) { return saveCode(req, r); }).catch(function () {
+      return caches.match(key).then(function (hit) {
+        return hit || caches.match('index.html');
       });
     }));
     return;
@@ -86,26 +154,27 @@ self.addEventListener('fetch', function (e) {
 
   var ranged = !!req.headers.get('range');
   if (ranged) {
-    /* فيديو بيطلب جزء: من النت، ولو مفيش نت نرجّع الملف المخزّن كامل */
     e.respondWith(fetch(req).catch(function () {
-      return caches.match(req, { ignoreSearch: true }).then(function (hit) { return hit || Response.error(); });
+      return caches.open(MEDIA).then(function (c) { return c.match(key); }).then(function (hit) {
+        if (!hit) return Response.error();
+        return rangeFromCached(req, hit);
+      });
     }));
     return;
   }
 
   var heavy = /\.(mp4|jpg|jpeg|png|webp|mp3)$/i.test(url.pathname);
   if (heavy) {
-    /* فيديو/صورة: من الكاش الأول — مش منطقي ننزّلها كل مرة */
-    e.respondWith(caches.match(req, { ignoreSearch: true }).then(function (hit) {
+    e.respondWith(caches.open(MEDIA).then(function (c) { return c.match(key); }).then(function (hit) {
       if (hit) return hit;
-      return fetch(req).then(function (r) { return save(req, r); });
+      return fetch(req).then(function (r) { return saveMedia(req.url, r); });
     }));
     return;
   }
 
   /* كود وستايل: من النت الأول عشان التحديثات توصل، ولو مفيش نت من الكاش */
-  e.respondWith(fetch(req).then(function (r) { return save(req, r); }).catch(function () {
-    return caches.match(req, { ignoreSearch: true }).then(function (hit) { return hit || Response.error(); });
+  e.respondWith(fetch(req).then(function (r) { return saveCode(req, r); }).catch(function () {
+    return caches.match(key).then(function (hit) { return hit || Response.error(); });
   }));
 });
 
@@ -115,24 +184,27 @@ self.addEventListener('message', function (e) {
   var port = e.ports && e.ports[0];
   function reply(o) { if (port) port.postMessage(o); else if (e.source) e.source.postMessage(o); }
   if (!d.url) return;
+  var key = keyFor(d.url);
   if (d.type === 'media-status') {
-    e.waitUntil(caches.open(CACHE).then(function (c) { return c.match(d.url, { ignoreSearch: true }); }).then(function (hit) {
+    e.waitUntil(caches.open(MEDIA).then(function (c) { return c.match(key); }).then(function (hit) {
       reply({ type: 'media-status', url: d.url, cached: !!hit, size: hit ? Number(hit.headers.get('content-length') || 0) : 0 });
     }).catch(function () { reply({ type: 'media-status', url: d.url, cached: false, size: 0 }); }));
     return;
   }
   if (d.type === 'cache-media') {
-    e.waitUntil(caches.open(CACHE).then(function (c) {
+    e.waitUntil(caches.open(MEDIA).then(function (c) {
       return fetch(new Request(d.url, { cache: 'reload' })).then(function (r) {
         if (!r || !r.ok) throw new Error('http ' + (r ? r.status : 'fail'));
         var size = Number(r.headers.get('content-length') || 0);
-        return c.put(d.url, r.clone()).then(function () { reply({ type: 'cached', url: d.url, size: size }); });
+        return c.put(key, r.clone()).then(function () { return trim(); }).then(function () {
+          reply({ type: 'cached', url: d.url, size: size });
+        });
       });
     }).catch(function (err) { reply({ type: 'cache-fail', url: d.url, error: String(err && err.message || err) }); }));
     return;
   }
   if (d.type === 'uncache-media') {
-    e.waitUntil(caches.open(CACHE).then(function (c) { return c.delete(d.url); }).then(function () {
+    e.waitUntil(caches.open(MEDIA).then(function (c) { return c.delete(key); }).then(function () {
       reply({ type: 'uncached', url: d.url });
     }).catch(function () { reply({ type: 'uncached', url: d.url }); }));
   }

@@ -271,6 +271,8 @@
 
   function apply(m) {
     var stats = { lessons: 0, ex: 0, wk: 0, company: 0, ws: 0 };
+    /* الأمان: مفاتيح K (tms.*) مش بتتنقل من لينك أو كود حد تاني — بتتجاهل تمامًا */
+    var blockedKeys = !!(m && m.K);
 
     var p = lsJSON(PKEY, null) || {};
     var lessons = p.lessons || {}, ex = p.ex || {}, wk = p.wk || {}, wkAt = p.wkAt || {};
@@ -323,12 +325,9 @@
       lsSet(CKEY, JSON.stringify({ entries: entries, ledgerChecks: lc, tb: tb, at: Date.now() }));
     }
 
-    Object.keys(m.K || {}).forEach(function (k) {
-      var raw = m.K[k];
-      if (!raw) return;
-      var cur = lsGet(k);
-      if (!cur || stampOf(raw) >= stampOf(cur)) lsSet(k, raw);
-    });
+    /* مفاتيح tms.* (الأسئلة، نتايج الامتحانات، الخطة) مش بتتقبل من برّه خالص:
+       أي لينك أو كود يقدر يزوّرها، وهي بتتعرض في innerHTML في صفحات تانية. */
+    if (blockedKeys) stats.blockedKeys = true;
 
     (m.S || []).forEach(function (pair) {
       var wid = String(pair[0]);

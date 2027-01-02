@@ -11,7 +11,7 @@
   function normNum(s) {
     s = String(s == null ? "" : s);
     s = s.replace(/[٠-٩]/g, function (d) { return String(AR_DIGITS.indexOf(d)); });
-    s = s.replace(/[٬,\s]/g, "").replace(/[−–—]/g, "-");
+    s = s.replace(/٫/g, ".").replace(/[٬,\s]/g, "").replace(/[−–—]/g, "-");
     s = s.replace(/[^\d.\-]/g, "");
     if (s === "" || s === "-" || s === ".") return null;
     var n = Number(s);
@@ -91,13 +91,13 @@
 
     if (t.k === "calc") {
       var v = normNum(box.querySelector(".tk-num").value);
-      if (v == null) empty = true; else empty = false;
+      if (v == null) empty = true;
       if (!same(v, t.ans)) wrong.push(t.label || "الإجابة");
     }
 
     if (t.k === "pick") {
       var sel = box.querySelector(".tk-opt.on");
-      if (!sel) empty = true; else empty = false;
+      if (!sel) empty = true;
       if (!sel || Number(sel.getAttribute("data-i")) !== Number(t.ans)) wrong.push("الاختيار");
     }
 
@@ -105,7 +105,6 @@
       (t.items || []).forEach(function (it, i) {
         var s = box.querySelector('select[data-i="' + i + '"]');
         if (!s.value) { empty = true; return; }
-        empty = empty && false;
         if (s.value !== it.ans) wrong.push(it.n);
       });
     }
@@ -117,7 +116,6 @@
         var side = row.querySelector(".tk-side").value;
         var amt = normNum(row.querySelector(".tk-amt").value);
         if (!acc || !side || amt == null) { empty = true; return; }
-        empty = empty && false;
         if (acc !== ln.acc) wrong.push("حساب السطر " + (i + 1));
         else if (side !== ln.side) wrong.push("طرف السطر " + (i + 1));
         else if (!same(amt, ln.amt)) wrong.push("مبلغ السطر " + (i + 1));
@@ -129,7 +127,6 @@
         var el = box.querySelector('.tk-num[data-i="' + i + '"]');
         var v = normNum(el ? el.value : "");
         if (v == null) { empty = true; return; }
-        empty = empty && false;
         if (!same(v, f.ans)) wrong.push(f.n);
       });
     }
