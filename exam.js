@@ -216,6 +216,26 @@
   }
   function saveStore(s) { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {} }
 
+  /* ---- استئناف الامتحان بعد قفل التاب ---- */
+  var RUNKEY = "tms.exam.run.v1";
+  function saveRun() {
+    if (!run) return;
+    try {
+      localStorage.setItem(RUNKEY, JSON.stringify({
+        at: Date.now(), endAt: run.endAt, stage: run.stage, review: !!run.review,
+        items: run.items, answers: run.answers
+      }));
+    } catch (e) { }
+  }
+  function loadRun() {
+    var r = null;
+    try { r = JSON.parse(localStorage.getItem(RUNKEY) || "null"); } catch (e) { r = null; }
+    if (!r || !Array.isArray(r.items) || !r.items.length) return null;
+    if (!r.endAt || r.endAt <= Date.now()) { clearRun(); return null; }
+    return r;
+  }
+  function clearRun() { try { localStorage.removeItem(RUNKEY); } catch (e) { } }
+
   function stats() {
     var s = load(), best = null, last = s.attempts[s.attempts.length - 1] || null;
     s.attempts.forEach(function (a) {
@@ -371,6 +391,7 @@
     run = { items: prepared, answers: prepared.map(function () { return null; }), left: SECONDS,
             endAt: Date.now() + SECONDS * 1000, timer: null, stage: stage, review: review };
     paint(root);
+    saveRun();
     run.timer = setInterval(function () {
       run.left = Math.max(0, Math.round((run.endAt - Date.now()) / 1000));
       var el = document.getElementById("x-clock");
@@ -445,6 +466,7 @@
   function progress(root) {
     var el = $("#x-prog", root);
     if (el) el.textContent = answered() + " من " + run.items.length;
+    saveRun();
   }
 
   function askSubmit(root) {
@@ -473,6 +495,7 @@
 
   function submit(root, timeUp) {
     stopTimer();
+    clearRun();
     var results = run.items.map(function (q, i) {
       var a = run.answers[i], ok = false, given = "";
       if (q.kind === "text") {
@@ -547,6 +570,22 @@
   function render(root, sub) {
     stopTimer();
     run = null;
+    var saved = loadRun();
+    if (saved) {
+      run = {
+        items: saved.items, answers: saved.answers || saved.items.map(function () { return null; }),
+        left: Math.max(0, Math.round((saved.endAt - Date.now()) / 1000)),
+        endAt: saved.endAt, timer: null, stage: saved.stage || "all", review: !!saved.review, resumed: true
+      };
+      paint(root);
+      run.timer = setInterval(function () {
+        run.left = Math.max(0, Math.round((run.endAt - Date.now()) / 1000));
+        var el = document.getElementById("x-clock");
+        if (el) el.textContent = clock(run.left);
+        if (run.left <= 0) { stopTimer(); submit(root, true); }
+      }, 1000);
+      return;
+    }
     renderIntro(root, "all");
   }
 
