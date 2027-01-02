@@ -16,7 +16,9 @@
     ".slides-lb-nav:focus-visible{outline:2px solid #fff;outline-offset:2px}",
     ".slides-lb-next{left:12px}",
     ".slides-lb-prev{right:12px}",
-    ".slides-lb-count{position:absolute;top:14px;left:50%;transform:translateX(-50%);z-index:2;background:rgba(10,25,63,.6);color:#fff;font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;direction:rtl;white-space:nowrap}",
+    
+    ".zoom .zoom-hint{bottom:calc(14px + env(safe-area-inset-bottom,0px)) !important;padding-bottom:0}",
+    ".zoom{padding-top:calc(8px + env(safe-area-inset-top,0px)) !important;padding-bottom:calc(48px + env(safe-area-inset-bottom,0px)) !important}",
     "@media (prefers-reduced-motion: reduce){.slides-strip .slide-th{animation:none !important}.slides-lb-img{transition:none !important}}"
   ].join("");
 
@@ -78,8 +80,6 @@
     if (!ui) return;
     var n = list.length;
     var multi = n > 1;
-    ui.count.textContent = arNum(idx + 1) + " / " + arNum(n);
-    ui.count.style.display = multi ? "" : "none";
     ui.next.style.display = multi ? "" : "none";
     ui.prev.style.display = multi ? "" : "none";
     ui.next.disabled = idx >= n - 1;   // الزرار اللي على الشمال بصرياً = التالي
@@ -94,12 +94,8 @@
 
     var next = mkBtn("slides-lb-next", "الشريحة التالية", "&lsaquo;");
     var prev = mkBtn("slides-lb-prev", "الشريحة السابقة", "&rsaquo;");
-    var count = document.createElement("span");
-    count.className = "slides-lb-count";
     z.appendChild(next);
-
     z.appendChild(prev);
-    z.appendChild(count);
 
     next.addEventListener("click", function (e) { e.stopPropagation(); go(1); });
     prev.addEventListener("click", function (e) { e.stopPropagation(); go(-1); });
@@ -121,7 +117,7 @@
       go(dx < 0 ? 1 : -1);
     }, { passive: true });
 
-    ui = { z: z, img: img, next: next, prev: prev, count: count };
+    ui = { z: z, img: img, next: next, prev: prev };
     return ui;
   }
 
