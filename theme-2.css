@@ -3,7 +3,7 @@
   --bg:#FFFFFF;--bg-2:#F6F7F9;--card:#FFFFFF;--card-2:#FAFBFC;
   --line:rgba(15,23,42,.10);--line-2:rgba(15,23,42,.16);
   --ink:#0F172A;--ink-2:#475569;--ink-3:#5B6673;
-  --gold:#2563EB;--gold-2:#1D4ED8;--lime:#EFF6FF;--lime-d:#BFDBFE;
+  --gold:#2563EB;--gold-2:#0A193F;--lime:#EFF6FF;--lime-d:#BFDBFE;
   --grad:#2563EB;--shadow:0 6px 16px rgba(15,23,42,.06);
   --acc-rgb:37,99,235; --tint:#EFF6FF; --tint-2:#F8FAFC; --tint-line:#BFDBFE; --acc-track:#E2E8F0;
 }
@@ -14,30 +14,30 @@ body{background:#fff;background-image:none;background-attachment:scroll}
 .brand-mark{background:#2563EB;color:#fff;box-shadow:none}
 .site-nav a{color:#475569}
 .site-nav a:hover{background:#F1F5F9;color:#0F172A}
-.site-nav a[aria-current="page"]{background:#EFF6FF;color:#1D4ED8}
+.site-nav a[aria-current="page"]{background:#EFF6FF;color:#0A193F}
 .tabbar{background:#fff;border-top:1px solid rgba(15,23,42,.12);box-shadow:0 -2px 10px rgba(15,23,42,.05)}
 .tabbar a{color:#64748B}
 .tabbar a[aria-current="page"]{color:#2563EB;background:#EFF6FF}
 .hero h1 span{background:none;-webkit-text-fill-color:#2563EB;color:#2563EB}
-.kicker{background:#EFF6FF;border-color:#DBEAFE;color:#1D4ED8}
+.kicker{background:#EFF6FF;border-color:#DBEAFE;color:#0A193F}
 .prog-card,.path li,.ex-item,.stats li{box-shadow:none;border:1px solid rgba(15,23,42,.12)}
 .prog-card.big{background:#F8FAFC}
 .bar{background:#E2E8F0}.bar i{background:#2563EB}
 .continue{background:#2563EB;box-shadow:none}
 .continue .play{background:#fff;color:#2563EB}
 .continue .txt small{color:#DBEAFE}
-.path li.here{background:#1D4ED8;border-color:#1D4ED8;box-shadow:none}
+.path li.here{background:#0A193F;border-color:#0A193F;box-shadow:none}
 .path li.here .p-title{color:#fff}
 .path li.here .step{color:#DBEAFE}
 .path li.here .p-desc{color:#F1F5F9}
 .next{background:#2563EB;box-shadow:none}
 table.abbr th{background:#2563EB}
 .ex-check,.btn{background:#2563EB;color:#fff;box-shadow:none}
-.ex-toggle{border-color:#DBEAFE;color:#1D4ED8;background:#EFF6FF}
+.ex-toggle{border-color:#DBEAFE;color:#0A193F;background:#EFF6FF}
 .dl-item{background:#F1F5F9;border-color:#E2E8F0;color:#334155}
-.dl-item.is-new{background:#EFF6FF;border-color:#BFDBFE;color:#1D4ED8}
+.dl-item.is-new{background:#EFF6FF;border-color:#BFDBFE;color:#0A193F}
 .dl-item em{background:#2563EB;color:#fff}
-.ab-k{background:#EFF6FF;color:#1D4ED8;border-color:#DBEAFE}
+.ab-k{background:#EFF6FF;color:#0A193F;border-color:#DBEAFE}
 .lterm{background:#F1F5F9;border-color:#E2E8F0;color:#334155}
 
 /* لون أساسي واحد */
@@ -56,12 +56,12 @@ table.abbr th{background:#2563EB}
 .btn-done.is-done{color:#0E9F6E;background:rgba(14,159,110,.10);border-color:rgba(14,159,110,.35)}
 .d-hint{color:#2563EB}
 .ex-final b,.ex-fb{color:#2563EB}
-.here-tag{background:#fff;color:#1D4ED8}
-.d-abbr{color:#1D4ED8}
+.here-tag{background:#fff;color:#0A193F}
+.d-abbr{color:#0A193F}
 .path li.here .p-desc{color:#F1F5F9}
 .path li.here .p-count{color:rgba(255,255,255,.9)}
 .path li.here .p-desc{color:rgba(255,255,255,.9)}
-.lede b{color:#1D4ED8}
+.lede b{color:#0A193F}
 .ex-pill,.muted b{color:inherit}
 .prog-card svg circle[stroke="rgba(124,58,237,.14)"]{stroke:var(--acc-track)}
 .prog-card svg circle[stroke="rgba(124,58,237,.14)"]:not([class]){stroke:var(--acc-track)}

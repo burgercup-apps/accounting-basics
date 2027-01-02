@@ -6,7 +6,7 @@
 .ws-brief{font-size:13.5px;color:var(--ink-2);margin-top:10px;line-height:1.8}
 .ws-prog{display:flex;align-items:center;gap:10px;margin-top:12px}
 .ws-bar{flex:1;height:9px;border-radius:99px;background:rgba(37,99,235,.14);overflow:hidden}
-.ws-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#2563EB,#1D4ED8);transition:width .4s var(--t, ease)}
+.ws-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#2563EB,#0A193F);transition:width .4s var(--t, ease)}
 .ws-prog span{font-size:12.5px;font-weight:700;color:var(--ink-2);white-space:nowrap}
 
 /* ---------- ستاك المستندات ---------- */
@@ -31,7 +31,7 @@
 /* ---------- الورقة ---------- */
 .ws-paper-wrap{position:relative;overflow-x:auto;-webkit-overflow-scrolling:touch;padding:12px 0 4px}
 .ws-tools{display:flex;justify-content:flex-end;margin:0 2px 6px}
-.ws-zoom{font-size:11.5px;font-weight:700;border:1px solid rgba(37,99,235,.35);color:#1D4ED8;
+.ws-zoom{font-size:11.5px;font-weight:700;border:1px solid rgba(37,99,235,.35);color:#0A193F;
   background:rgba(37,99,235,.07);border-radius:99px;padding:4px 12px}
 .wp-paper{width:100%;min-width:320px;max-width:620px;margin:0 auto;background:#fff;color:#0F172A;
   border:1px solid #E2E8F0;border-radius:10px;padding:16px 15px 14px;
@@ -40,15 +40,15 @@
 .ws-paper-wrap.zoomed .wp-paper{max-width:900px;min-width:860px}
 .wp-paper *{box-sizing:border-box}
 
-.wp-head{display:flex;justify-content:space-between;gap:12px;border-bottom:2px solid #1D4ED8;padding-bottom:10px}
+.wp-head{display:flex;justify-content:space-between;gap:12px;border-bottom:2px solid #0A193F;padding-bottom:10px}
 .wp-brand{display:flex;flex-direction:column;gap:1px;min-width:0}
-.wp-brand b{font-size:14.5px;font-weight:800;color:#1D4ED8}
+.wp-brand b{font-size:14.5px;font-weight:800;color:#0A193F}
 .wp-brand span{font-size:10.5px;color:#475569;line-height:1.5}
 .wp-brand .wp-reg{color:#64748B;font-size:10px}
 .wp-title{text-align:left;display:flex;flex-direction:column;gap:1px;flex:0 0 auto}
 .wp-kind{font-size:11px;font-weight:800;color:#0F172A;background:#EFF6FF;border:1px solid #BFDBFE;
   border-radius:99px;padding:1px 9px;display:inline-block;align-self:flex-end}
-.wp-ref{font-size:12.5px;font-weight:800;color:#1D4ED8;letter-spacing:.2px;direction:ltr;text-align:left}
+.wp-ref{font-size:12.5px;font-weight:800;color:#0A193F;letter-spacing:.2px;direction:ltr;text-align:left}
 .wp-date{font-size:10.5px;color:#64748B}
 
 .wp-party{display:flex;align-items:baseline;gap:8px;margin:11px 0 9px;background:#F8FAFC;border:1px solid #E2E8F0;
@@ -66,8 +66,8 @@ table.wp-tbl td.wp-desc{width:52%}
 .wp-tot>div{display:flex;justify-content:space-between;gap:10px;font-size:11.5px;color:#334155;
   border-bottom:1px dashed #E2E8F0;padding:3px 2px}
 .wp-tot>div b{font-variant-numeric:tabular-nums}
-.wp-tot>div.grand{border-bottom:0;border-top:2px solid #1D4ED8;margin-top:3px;padding-top:6px;
-  font-size:13px;font-weight:800;color:#1D4ED8}
+.wp-tot>div.grand{border-bottom:0;border-top:2px solid #0A193F;margin-top:3px;padding-top:6px;
+  font-size:13px;font-weight:800;color:#0A193F}
 
 .wp-notes{margin:8px 0 10px;padding:0;list-style:none;display:flex;flex-direction:column;gap:3px}
 .wp-notes li{font-size:10.5px;color:#64748B;padding-right:12px;position:relative}
@@ -85,7 +85,7 @@ table.wp-tbl td.wp-desc{width:52%}
 .wp-receipt .wp-rc-amt{background:#EFF6FF;border:1px solid #BFDBFE;border-radius:10px;padding:10px 12px;margin:12px 0;
   display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
 .wp-rc-amt span{font-size:10.5px;color:#475569}
-.wp-rc-amt b{font-size:22px;font-weight:800;color:#1D4ED8;font-variant-numeric:tabular-nums}
+.wp-rc-amt b{font-size:22px;font-weight:800;color:#0A193F;font-variant-numeric:tabular-nums}
 .wp-rc-amt small{font-size:10px;color:#64748B}
 .wp-rc-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .wp-rc-grid>div{background:#F8FAFC;border:1px solid #E2E8F0;border-radius:8px;padding:6px 9px;display:flex;flex-direction:column;gap:1px}
@@ -115,7 +115,7 @@ table.wp-tbl td.wp-desc{width:52%}
 
 /* كشف بنك */
 .wp-bank-head{display:flex;justify-content:space-between;gap:10px;font-size:10.5px;color:#475569;margin:10px 0 6px;flex-wrap:wrap}
-.wp-bank-foot{font-size:11.5px;font-weight:800;color:#1D4ED8;text-align:left;margin-top:4px}
+.wp-bank-foot{font-size:11.5px;font-weight:800;color:#0A193F;text-align:left;margin-top:4px}
 
 /* ---------- فورم القيد ---------- */
 .ws-entry{border:1px solid var(--line-2,rgba(0,0,0,.1));border-radius:var(--r-lg,18px);padding:13px 12px 12px;
@@ -125,9 +125,9 @@ table.wp-tbl td.wp-desc{width:52%}
 .ws-entry-h span{font-size:11px;color:var(--ink-3,#7d90a8)}
 .ws-side-h{display:flex;align-items:center;justify-content:space-between;margin:8px 0 6px}
 .ws-tag{font-size:11px;font-weight:800;border-radius:99px;padding:2px 11px}
-.ws-tag.d{background:rgba(37,99,235,.12);color:#1D4ED8}
+.ws-tag.d{background:rgba(37,99,235,.12);color:#0A193F}
 .ws-tag.c{background:rgba(217,176,90,.18);color:#8A6A1F}
-.ws-add{font-size:11.5px;font-weight:700;color:#1D4ED8;border:1px dashed rgba(37,99,235,.45);border-radius:99px;padding:3px 11px}
+.ws-add{font-size:11.5px;font-weight:700;color:#0A193F;border:1px dashed rgba(37,99,235,.45);border-radius:99px;padding:3px 11px}
 .ws-rows{display:flex;flex-direction:column;gap:7px}
 .ws-row{display:flex;gap:6px;align-items:center}
 .ws-acc{flex:1;min-width:0;font:inherit;font-size:12px;padding:8px 9px;border-radius:10px;
@@ -142,7 +142,7 @@ table.wp-tbl td.wp-desc{width:52%}
 .ws-diff.zero b{color:#0E7C5A}
 .ws-actions{display:flex;gap:8px;margin-top:10px}
 .ws-check{flex:1;background:#2563EB;color:#fff;font-weight:800;font-size:14px;border-radius:12px;padding:11px 14px}
-.ws-check:hover{background:#1D4ED8}
+.ws-check:hover{background:#0A193F}
 .ws-hintbtn{border:1px solid var(--line-2,rgba(0,0,0,.14));border-radius:12px;padding:11px 14px;font-size:12.5px;font-weight:700;color:var(--ink-2,#475569)}
 
 .ws-fb{margin-top:11px;border-radius:12px;padding:11px 12px;font-size:12.5px;line-height:1.75;border:1px solid}
@@ -183,7 +183,7 @@ table.ws-tbl tr.tot td{font-weight:800;border-top:1px solid var(--line-2,rgba(0,
 .ws-home-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
 .ws-home-t b{font-size:14.5px}
 .ws-home-t small{font-size:11.5px;color:var(--ink-2,#475569);line-height:1.6}
-.ws-home-go{font-size:12px;font-weight:800;color:#1D4ED8;white-space:nowrap}
+.ws-home-go{font-size:12px;font-weight:800;color:#0A193F;white-space:nowrap}
 
 @media (max-width:420px){
   .ws-amt{flex-basis:92px;width:92px}
@@ -235,7 +235,7 @@ table.ws-jrnl th,table.ws-jrnl td{vertical-align:top}
 .wp-meta{font-size:10.5px;color:#475569;margin:8px 0 6px;line-height:1.65}
 .wp-note-in{font-size:10.5px;color:#475569;margin:7px 0;line-height:1.7;background:#F8FAFC;
   border-right:3px solid #BFDBFE;padding:6px 9px;border-radius:6px}
-.wp-h4{font-size:11.5px;font-weight:800;color:#1D4ED8;margin:11px 0 4px}
+.wp-h4{font-size:11.5px;font-weight:800;color:#0A193F;margin:11px 0 4px}
 table.wp-tbl tr.wp-trow td{background:#F1F5F9;font-weight:800;font-size:11px}
 table.wp-tbl td.wp-c{font-size:10.5px;color:#64748B;white-space:nowrap}
 .wp-ch-two{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:9px}
@@ -285,11 +285,11 @@ table.ws-jlines tr.skipped td{opacity:.55}
   background:linear-gradient(180deg,rgba(37,99,235,.10),rgba(37,99,235,.03));color:inherit}
 .ws-pick-h{display:flex;align-items:center;gap:8px;margin-bottom:3px;flex-wrap:wrap}
 .ws-pick-h b{font-size:16px}
-.ws-pick-lang{font-size:10px;font-weight:800;border-radius:99px;padding:2px 9px;background:rgba(37,99,235,.14);color:#1D4ED8}
+.ws-pick-lang{font-size:10px;font-weight:800;border-radius:99px;padding:2px 9px;background:rgba(37,99,235,.14);color:#0A193F}
 .ws-pick-lang.en{background:rgba(15,23,42,.10);color:#0F172A}
 .ws-pick-sub{font-size:12px;color:var(--ink-2,#475569);line-height:1.65}
 .ws-pick-meta{font-size:11px;color:var(--ink-3,#7d90a8);margin:2px 0 8px}
-.ws-pick-prog{display:block;font-size:11.5px;font-weight:700;color:#1D4ED8;margin-top:7px}
+.ws-pick-prog{display:block;font-size:11.5px;font-weight:700;color:#0A193F;margin-top:7px}
 .wp-paper[dir="ltr"]{text-align:left}
 .wp-paper[dir="ltr"] table.wp-tbl th,.wp-paper[dir="ltr"] table.wp-tbl td{text-align:left}
 .wp-paper[dir="ltr"] .wp-note-in{border-right:0;border-left:3px solid #BFDBFE}
@@ -299,7 +299,7 @@ table.ws-jlines tr.skipped td{opacity:.55}
 
 /* ---------- علّمني + دليل الترحيل ---------- */
 .ws-tools{gap:8px}
-.ws-teach{font-size:11.5px;font-weight:800;border:1px solid rgba(37,99,235,.45);color:#1D4ED8;
+.ws-teach{font-size:11.5px;font-weight:800;border:1px solid rgba(37,99,235,.45);color:#0A193F;
   background:rgba(37,99,235,.08);border-radius:99px;padding:4px 13px}
 .ws-teach.on{background:#2563EB;color:#fff;border-color:#2563EB}
 .ws-guide{margin:10px 0 4px;border:1px solid rgba(37,99,235,.35);border-radius:14px;padding:12px 12px 10px;
@@ -317,7 +317,7 @@ table.ws-jlines tr.skipped td{opacity:.55}
   border-radius:10px;padding:8px 10px;color:#78350F}
 .ws-guide-tip span{font-weight:800}
 .ws-pg{margin:0 0 14px;border:1px solid var(--line-2,rgba(0,0,0,.12));border-radius:14px;background:var(--card,#fff);overflow:hidden}
-.ws-pg summary{cursor:pointer;padding:11px 13px;font-size:12.5px;font-weight:800;color:#1D4ED8;list-style:none}
+.ws-pg summary{cursor:pointer;padding:11px 13px;font-size:12.5px;font-weight:800;color:#0A193F;list-style:none}
 .ws-pg summary::-webkit-details-marker{display:none}
 .ws-pg summary:before{content:"؟";display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;
   background:rgba(37,99,235,.12);margin-left:8px;font-size:11px}
@@ -337,7 +337,7 @@ table.ws-jlines tr.skipped td{opacity:.55}
 .ws-co .hero{padding-top:0}
 
 /* ---------- مصطلحات داخل المستندات ---------- */
-.wp-term{font:inherit;color:#1D4ED8;border-bottom:1px dashed rgba(37,99,235,.6);
+.wp-term{font:inherit;color:#0A193F;border-bottom:1px dashed rgba(37,99,235,.6);
   padding:0;margin:0;background:none;cursor:pointer;border-radius:0}
 .wp-term:hover{background:rgba(37,99,235,.08)}
 .wp-sheet{position:fixed;inset:0;z-index:80;background:rgba(15,23,42,.35);display:flex;align-items:flex-end;justify-content:center}
@@ -347,7 +347,7 @@ table.ws-jlines tr.skipped td{opacity:.55}
   animation:sheetUp .22s ease}
 @keyframes sheetUp{from{transform:translateY(24px);opacity:.6}to{transform:none;opacity:1}}
 .wp-sheet-h{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:8px}
-.wp-sheet-t{font-size:14.5px;font-weight:800;color:#1D4ED8}
+.wp-sheet-t{font-size:14.5px;font-weight:800;color:#0A193F}
 .wp-sheet-x{width:28px;height:28px;border-radius:10px;background:#F1F5F9;font-size:15px;line-height:1}
 .wp-sheet-p{font-size:12.5px;line-height:1.8;color:#0F172A;margin:0 0 8px}
 .wp-sheet-row{font-size:12px;line-height:1.75;color:#334155;margin:0 0 6px}
@@ -366,7 +366,7 @@ table.ws-jlines tr.skipped td{opacity:.55}
 /* ---------- شيب الحساب + الدرس ---------- */
 .wp-sheet-go{display:block;margin-top:10px;text-align:center;background:#2563EB;color:#fff;
   font-weight:800;font-size:12.5px;border-radius:11px;padding:10px}
-.gl-code{font-variant-numeric:tabular-nums;background:rgba(37,99,235,.12);color:#1D4ED8;border-radius:6px;padding:0 5px;font-size:11px}
+.gl-code{font-variant-numeric:tabular-nums;background:rgba(37,99,235,.12);color:#0A193F;border-radius:6px;padding:0 5px;font-size:11px}
 .gl-row.acc p{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .gl-en{font-size:9px;font-weight:800;background:rgba(15,23,42,.08);color:#0F172A;border-radius:5px;
   padding:1px 5px;font-style:normal;margin-right:6px}

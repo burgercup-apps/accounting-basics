@@ -486,6 +486,7 @@
         '<button class="btn primary rs-c" type="button" id="rs-home-go" data-id="' + esc(lw.id) + '" data-t="' + (lw.t || 0) + '">كمّل من ' + fmt(lw.t) + '</button></section>'
       : '';
     var hero = '<div class="home-hero">' +
+      '<img class="hero-img" src="hero.png" alt="محاسبة ببساطة — المنصة المحاسبية الأسهل" width="1440" height="800" loading="eager" decoding="async">' +
       '<h1>من أول قيد لحد ما تقفل ميزانية — داخل شركة حقيقية.</h1>' +
       '<p class="lede">' + t.lessonsTotal + ' درس بالعربي، من المعادلة لحد القوائم المالية.</p></div>';
     var quick = '<div class="quick-links">' +
