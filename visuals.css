@@ -1,0 +1,23 @@
+/* رسوم تعليمية متحركة — مرحلة ب */
+.vis{background:#FFFFFF;border-radius:20px;padding:16px;margin:14px 0 6px;box-shadow:0 3px 14px rgba(23,26,31,.06)}
+.vis-h{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.vis-h b{font-size:14px;font-weight:800;color:#171A1F}
+.vis-n{font-size:11px;color:#6B6555;font-weight:700;background:#FAF9F6;border-radius:20px;padding:4px 10px}
+.vis-note{font-size:12.5px;line-height:1.8;color:#5B6474;margin:8px 0 12px}
+.vis-bars{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;align-items:end;height:150px}
+.vb{position:relative;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;border-radius:14px;background:#FAF9F6;overflow:hidden;padding:8px 4px}
+.vb-fill{position:absolute;left:0;right:0;bottom:0;height:0;border-radius:14px 14px 0 0;transition:height 520ms cubic-bezier(.2,.7,.3,1)}
+.vb-a .vb-fill{background:#CFE9D8}
+.vb-l .vb-fill{background:#FBE0A0}
+.vb-e .vb-fill{background:#C9A227;opacity:.55}
+.vb-t,.vb-v{position:relative;z-index:1}
+.vb-t{font-size:11px;font-weight:700;color:#3D424A;margin-bottom:2px}
+.vb-v{font-size:12.5px;font-weight:800;color:#171A1F}
+.vis-eq{display:flex;align-items:center;justify-content:center;gap:6px;font-size:15px;font-weight:800;color:#171A1F;margin:14px 0 0;flex-wrap:wrap}
+.vis-ok{font-size:11px;font-weight:800;color:#1F5B33;background:#E7F3E9;border-radius:20px;padding:3px 9px;margin-inline-start:6px}
+.vis-msg{font-size:12.5px;line-height:1.8;color:#4B5464;margin:10px 0 0;min-height:34px}
+.vis-acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+@media (prefers-reduced-motion: reduce){.vb-fill{transition:none}}
+
+.vis-acts .btn{font-size:13px}
+.vis-acts .btn:not(.primary){background:#F4F2EC;color:#3D424A;box-shadow:none}

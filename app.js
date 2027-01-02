@@ -676,6 +676,7 @@
           '<div class="btn-done' + (done ? " is-done" : "") + '" id="btn-done">' +
             doneText(l) + '</div>' +
         '</div>' +
+        (window.VISUAL && window.VISUAL.has(l.id) ? '<div id="visual-slot"></div>' : "") +
         '<div id="iv-slot"></div>' +
         (next ? '<a class="next" href="#/lesson/' + next.id + '"><span><small>الدرس اللي بعده</small><strong>' + esc(next.title) + '</strong></span><span class="arrow" aria-hidden="true">←</span></a>'
               : '<p class="muted" style="margin:6px 0 24px">دي آخر حلقة متاحة دلوقتي.</p>') +
@@ -715,6 +716,8 @@
       });
     });
 
+    var vs = $("#visual-slot");
+    if (vs && window.VISUAL) window.VISUAL.render(vs, l.id);
     var iv = $("#iv-slot");
     if (iv && window.INTERVIEW) window.INTERVIEW.render(iv, l.id);
     var pslot = $("#practice-slot");
