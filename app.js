@@ -488,7 +488,10 @@
     var hero = '<div class="home-hero">' +
       '<h1>من أول قيد لحد ما تقفل ميزانية — داخل شركة حقيقية.</h1>' +
       '<p class="lede">' + t.lessonsTotal + ' درس بالعربي، من المعادلة لحد القوائم المالية.</p></div>';
-    main.innerHTML = hero + rsCard +
+    var quick = '<div class="quick-links">' +
+      '<a href="#/start">خطة ٦ أسابيع <span>←</span></a>' +
+      '<a href="#/workshop">الورشة العملية <span>←</span></a></div>';
+    main.innerHTML = hero + quick + rsCard +
       (nl ? '<a class="continue big" href="#/lesson/' + nl.id + '">' +
         '<span class="play" aria-hidden="true">▶</span>' +
         '<span class="txt"><small>الدرس الجاي</small>' +
